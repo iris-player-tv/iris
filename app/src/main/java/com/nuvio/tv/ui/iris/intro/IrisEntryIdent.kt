@@ -51,10 +51,13 @@ const val IRIS_INTRO_ENABLED = true
  * L'introduction d'Iris : « Eclipse Cinema » (image et son), jouee
  * telle quelle. Rien n'est redessine : le fichier est lu par le decodeur de l'appareil.
  *
- *  - Fichier : `res/raw/iris_intro.mp4`, le master tel que livre (3840x2160, 60 i/s, 5,6 s,
- *    H.264 High 5.2 + AAC). Repli `iris_intro_1080.mp4` (1920x1080, 60 i/s, meme son copie tel
- *    quel, PSNR 59 dB) quand aucun decodeur MATERIEL ne declare le H.264 en 4K60 -- un decodage
- *    logiciel saccaderait. La fenetre d'Arc etant en 1080p, l'image affichee est la meme.
+ *  - Fichier : `res/raw/iris_intro.mp4`, le master livre (H.264 4K60) reencode en HEVC Main
+ *    (3840x2160, 60 i/s, 5,6 s, PSNR 59 dB, son copie tel quel). HEVC parce que les box Amlogic
+ *    ne declarent pas le H.264 en 4K60 : elles tombaient sur le repli (releve du 16/12).
+ *    Repli `iris_intro_1080.mp4` (H.264 1920x1080, 60 i/s, PSNR 57 dB) quand aucun decodeur
+ *    MATERIEL ne declare le HEVC en 4K60 -- un decodage logiciel saccaderait.
+ *  - Resolution : en 4K, la surface GL est fixee a la taille de la sortie HDMI (pas a celle de la
+ *    fenetre, 1080p) : la box compose ce calque a l'ecran sans le reduire.
  *  - Son : la piste du fichier, coupee si le reglage « son d'intro » est eteint.
  *  - Couleur : le violet du fichier (diaphragme et halo) suit la couleur du logo (voir
  *    [irisTintMatrix]) ; le lettrage « IRIS » garde le blanc du fichier (voir le shader de
@@ -89,6 +92,7 @@ fun IrisEntryIdent(
     var started by remember { mutableStateOf(false) }
     // Rendu sur fil GL d'abord ; la TextureView d'avant en repli si le GL refuse.
     var useGl by remember { mutableStateOf(true) }
+    val uhd = remember { irisIntroChoice(context).first == R.raw.iris_intro }
     val gl = remember { IrisIntroGlSlot() }
     val tint = remember(logo) { irisTintMatrix(logo) }
     var ended by remember { mutableStateOf(false) }
@@ -166,9 +170,16 @@ fun IrisEntryIdent(
                     // l'accueil en dessous, comme avec la TextureView.
                     setZOrderOnTop(true)
                     holder.setFormat(PixelFormat.TRANSLUCENT)
+                    // La 4K dessinee en 4K : sans taille fixe, la surface prend celle de la
+                    // fenetre (1080p) et l'image serait reduite puis agrandie par la box.
+                    val mode = if (android.os.Build.VERSION.SDK_INT >= 30) viewContext.display?.mode else null
+                    if (uhd && mode != null && minOf(mode.physicalWidth, mode.physicalHeight) >= 2160) {
+                        holder.setFixedSize(3840, 2160)
+                    }
                     holder.addCallback(object : SurfaceHolder.Callback {
                         override fun surfaceCreated(holder: SurfaceHolder) {}
                         override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                            IrisIntroDiagnostics.surface = "${width}x$height"
                             gl.renderer?.let { it.resize(width, height); return }
                             gl.renderer = IrisIntroGl(
                                 output = holder.surface,
@@ -239,10 +250,11 @@ private class IrisIntroGlSlot {
 internal object IrisIntroDiagnostics {
     @Volatile var file: String? = null
     @Volatile var renderer: String? = null
+    @Volatile var surface: String? = null
 
     fun summary(context: Context): String {
         val chosen = file ?: "pas encore jouee (${irisIntroChoice(context).second}, prevu)"
-        return "Iris intro: $chosen / rendu ${renderer ?: "-"}"
+        return "Iris intro: $chosen / rendu ${renderer ?: "-"}${surface?.let { " $it" } ?: ""}"
     }
 }
 
@@ -269,13 +281,13 @@ private fun irisIntroChoice(context: Context): Pair<Int, String> {
         android.media.MediaCodecList(android.media.MediaCodecList.REGULAR_CODECS).codecInfos.firstOrNull { info ->
             !info.isEncoder &&
                 (android.os.Build.VERSION.SDK_INT < 29 || info.isHardwareAccelerated) &&
-                info.supportedTypes.any { it.equals("video/avc", ignoreCase = true) } &&
-                info.getCapabilitiesForType("video/avc").videoCapabilities
+                info.supportedTypes.any { it.equals("video/hevc", ignoreCase = true) } &&
+                info.getCapabilitiesForType("video/hevc").videoCapabilities
                     ?.areSizeAndRateSupported(3840, 2160, 60.0) == true
         }?.name
     }.getOrNull()
-    return if (decoder != null) R.raw.iris_intro to "4K60 par $decoder"
-    else R.raw.iris_intro_1080 to "1080p (lowRam=$lowRam, pas de decodeur materiel 4K60)"
+    return if (decoder != null) R.raw.iris_intro to "4K60 HEVC par $decoder"
+    else R.raw.iris_intro_1080 to "1080p (lowRam=$lowRam, pas de decodeur materiel HEVC 4K60)"
 }
 /** Quoi qu'il arrive, l'accueil reprend la main : ses propres ecrans d'attente et d'erreur existent. */
 private const val RECOVERY_MS = 10_000L
