@@ -451,7 +451,10 @@ class IrisSagaStore @Inject constructor(
             val first = info.films.firstOrNull()?.tmdbId ?: return ""
             return fanartFrenchLogo(key, first.toString(), expectCollection = null)
         }
-        val collection = fanartFrenchLogo(key, saga.tmdbId.toString(), expectCollection = saga.tmdbId)
+        val collection = fanartFrenchLogo(
+            key, saga.tmdbId.toString(), expectCollection = saga.tmdbId,
+            sameName = irisSagaName(saga.title ?: info.name ?: "")
+        )
         if (!collection.isNullOrEmpty()) return collection
         val film = fanartFrenchLogo(key, "${saga.tmdbId}?source=tmdb_collection", expectCollection = null)
         return when {
@@ -463,9 +466,11 @@ class IrisSagaStore @Inject constructor(
 
     /**
      * Le meilleur logo francais d'une fiche fanart.tv. `expectCollection` : la fiche doit etre
-     * cette collection (un film qui aurait le meme numero TMDB ne compte pas).
+     * cette collection (un film qui aurait le meme numero TMDB ne compte pas). `sameName` : sans
+     * logo francais, un logo anglais est accepte si le nom de la saga s'ecrit pareil dans les deux
+     * langues (« Harry Potter Collection », « John Wick Collection ») -- il se lit en francais.
      */
-    private fun fanartFrenchLogo(key: String, path: String, expectCollection: Int?): String? {
+    private fun fanartFrenchLogo(key: String, path: String, expectCollection: Int?, sameName: String? = null): String? {
         val request = Request.Builder().url(FANART_MOVIES + path).header("api-key", key).build()
         return runCatching {
             http.newCall(request).execute().use { response ->
@@ -475,13 +480,19 @@ class IrisSagaStore @Inject constructor(
                 if (expectCollection != null && (root.optString("tmdb_id") != expectCollection.toString() ||
                         !root.optString("name").contains("collection", ignoreCase = true))
                 ) return@use ""
-                fun french(name: String): List<JSONObject> {
+                fun inLang(name: String, lang: String): List<JSONObject> {
                     val arr = root.optJSONArray(name) ?: return emptyList()
                     return (0 until arr.length()).map { arr.getJSONObject(it) }
-                        .filter { it.optString("lang") == "fr" }
+                        .filter { it.optString("lang") == lang }
                         .sortedByDescending { it.optString("likes").toIntOrNull() ?: 0 }
                 }
-                (french("hdmovielogo") + french("movielogo")).firstNotNullOfOrNull { logo ->
+                val english = sameName?.takeIf { it.isNotBlank() }?.let { name ->
+                    val theirs = irisSagaName(root.optString("name"))
+                    irisFold(theirs).trim() == irisFold(name).trim()
+                } == true
+                (inLang("hdmovielogo", "fr") + inLang("movielogo", "fr") +
+                    (if (english) inLang("hdmovielogo", "en") + inLang("movielogo", "en") else emptyList())
+                ).firstNotNullOfOrNull { logo ->
                     logo.optString("url").takeIf { it.startsWith("https://assets.fanart.tv/fanart/") }
                 }?.replace("/fanart/", "/bigpreview/") ?: ""
             }
