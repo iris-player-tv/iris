@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Übersetze mit KI nach %1$s (%2$s)</string>
     <string name="ai_subs_stop_models">KI-Übersetzung gestoppt: Der Dienst hat die Modelle abgelehnt</string>
     <string name="ai_subs_stop_rejected">KI-Übersetzung gestoppt: Der Dienst hat die Anfrage abgelehnt</string>
-    <string name="ai_subs_stop_failing">KI-Übersetzung gestoppt: Der Dienst lieferte immer wieder Antworten, die Arc nicht nutzen konnte</string>
+    <string name="ai_subs_stop_failing">KI-Übersetzung gestoppt: Der Dienst lieferte immer wieder Antworten, die Iris nicht nutzen konnte</string>
     <string name="ai_subs_stop_busy">KI-Übersetzung gestoppt: Der Dienst war dauerhaft ausgelastet oder nicht erreichbar</string>
     <string name="ai_subs_keys_title">KI-Schlüssel</string>
     <string name="ai_subs_keys_sub">Ihr eigener Schlüssel für KI-Untertitelübersetzung und Scout: Gemini, OpenAI, Claude oder Groq. Wird mit dem Smartphone hinzugefügt und verschlüsselt auf diesem Fernseher gespeichert.</string>

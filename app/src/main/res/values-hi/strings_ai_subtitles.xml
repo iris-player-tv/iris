@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">AI (%2$s) से %1$s में अनुवाद हो रहा है</string>
     <string name="ai_subs_stop_models">AI अनुवाद रुका: सेवा ने उसके मॉडल अस्वीकार कर दिए</string>
     <string name="ai_subs_stop_rejected">AI अनुवाद रुका: सेवा ने अनुरोध अस्वीकार कर दिया</string>
-    <string name="ai_subs_stop_failing">AI अनुवाद रुका: सेवा ऐसे जवाब देती रही जिन्हें Arc इस्तेमाल नहीं कर सका</string>
+    <string name="ai_subs_stop_failing">AI अनुवाद रुका: सेवा ऐसे जवाब देती रही जिन्हें Iris इस्तेमाल नहीं कर सका</string>
     <string name="ai_subs_stop_busy">AI अनुवाद रुका: सेवा व्यस्त रही या पहुँच से बाहर थी</string>
     <string name="ai_subs_keys_title">AI Key</string>
     <string name="ai_subs_keys_sub">AI सबटाइटल अनुवाद और Scout के लिए आपकी अपनी Key: Gemini, OpenAI, Claude या Groq। फ़ोन से जोड़ी जाती है और इस टीवी पर एन्क्रिप्टेड रहती है।</string>

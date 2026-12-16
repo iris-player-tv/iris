@@ -1,3 +1,18 @@
+# IRIS
+
+IRIS est une interface TV alternative pour **Nuvio**, construite **au-dessus de [Nuvio Arc](https://github.com/ysosrs123/NuvioTV-Fork)**.
+Le moteur de lecture, les décodeurs et la synchronisation sont ceux d'Arc ; IRIS ajoute ses propres
+écrans (accueil, fiches, sources, lecteur, bibliothèque, paramètres) à côté du code d'Arc.
+
+**Crédits.** Nuvio TV par [NuvioMedia](https://github.com/NuvioMedia) → Nuvio Arc par
+[ysosrs123](https://github.com/ysosrs123/NuvioTV-Fork) → IRIS. Tout le mérite du moteur leur revient.
+Licence : **GPL-3.0**, comme les projets d'origine (voir `LICENSE`). Le README d'Arc suit tel quel.
+
+Releases et mises à jour d'IRIS : [iris-player-tv/iris](https://github.com/iris-player-tv/iris/releases).
+Maintenance du fork : `iris-fork/MAINTENANCE.md`.
+
+---
+
 <p align="center">
   <img src="docs/readme/banner.jpg" alt="Nuvio Arc: Scout, the stats panel, thumbnails and the Calendar" width="100%">
 </p>

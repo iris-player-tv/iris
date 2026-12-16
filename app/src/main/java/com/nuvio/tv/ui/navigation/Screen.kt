@@ -148,6 +148,20 @@ sealed class Screen(val route: String) {
             return "player/$encodedUrl/$encodedTitle?streamName=$encodedStreamName&year=$encodedYear&headers=$encodedHeaders&contentId=$encodedContentId&contentType=$encodedContentType&contentName=$encodedContentName&poster=$encodedPoster&backdrop=$encodedBackdrop&logo=$encodedLogo&videoId=$encodedVideoId&season=${season ?: ""}&episode=${episode ?: ""}&episodeTitle=$encodedEpisodeTitle&bingeGroup=$encodedBingeGroup&autoPlayNav=$autoPlayNav&returnToDetailOnBack=$returnToDetailOnBack&returnToHomeOnBack=$returnToHomeOnBack&filename=$encodedFilename&videoHash=$encodedVideoHash&videoSize=${videoSize ?: ""}&startFromBeginning=$startFromBeginning&addonName=$encodedAddonName&addonLogo=$encodedAddonLogo&streamDescription=$encodedStreamDescription&infoHash=$encodedInfoHash&fileIdx=${fileIdx ?: ""}&sources=$encodedSources&contentLanguage=$encodedContentLanguage&runtimeMinutes=${runtimeMinutes ?: ""}&cloudSessionToken=$encodedCloudSessionToken&launchStartedAtMs=$launchStartedAtMs&profileId=${profileId ?: ""}&audioDelayMs=${audioDelayMs ?: ""}&audioDelayLanguage=$encodedAudioDelayLanguage&fromLinkCache=$fromLinkCache&streamType=$encodedStreamType&clearKeys=$encodedClearKeys"
         }
     }
+    /** Iris : l'accueil de reference, en donnees de demonstration. Jamais atteint en usage normal. */
+    data object IrisPreview : Screen("iris_preview")
+    /** Iris : les univers (sagas, studios, plateformes), tires des collections du profil. */
+    data object IrisUniverses : Screen("iris_universes")
+    /** Iris : le direct, tire des collections dont les sources sont des catalogues de chaines. */
+    data object IrisLive : Screen("iris_live")
+    /** Iris : une saga (« c<collection> » ou « l<liste TMDB> ») et ses films dans l'ordre. */
+    data object IrisSaga : Screen("iris_saga/{sagaKey}") {
+        fun createRoute(sagaKey: String): String = "iris_saga/$sagaKey"
+    }
+    /** Iris : « Ce soir, on regarde quoi ? », ouvert sur une envie (maquette 16). */
+    data object IrisTonight : Screen("iris_tonight/{envie}") {
+        fun createRoute(envie: String): String = "iris_tonight/$envie"
+    }
     data object Search : Screen("search")
     data object ScoutAsk : Screen("scout_ask")
     data object AiKeys : Screen("ai_keys?keysOnly={keysOnly}") {

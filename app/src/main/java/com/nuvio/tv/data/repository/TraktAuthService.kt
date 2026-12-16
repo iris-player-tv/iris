@@ -118,8 +118,14 @@ class TraktAuthService @Inject constructor(
         return BuildConfig.TRAKT_REDIRECT_URI.ifBlank { "urn:ietf:wg:oauth:2.0:oob" }
     }
 
+    /**
+     * Iris : l'identifiant suffit. Les applications Trakt d'aujourd'hui sont en PKCE et n'ont
+     * plus de secret ; le flux par code d'appareil accepte un client_secret vide (jeton obtenu
+     * puis revoque en direct sur l'API le 13/12/2026). Exiger le secret bloquait la connexion
+     * avant meme le premier appel.
+     */
     fun hasRequiredCredentials(): Boolean {
-        return BuildConfig.TRAKT_CLIENT_ID.isNotBlank() && BuildConfig.TRAKT_CLIENT_SECRET.isNotBlank()
+        return BuildConfig.TRAKT_CLIENT_ID.isNotBlank()
     }
 
     suspend fun getCurrentAuthState(): TraktAuthState = traktAuthDataStore.getCurrentState()

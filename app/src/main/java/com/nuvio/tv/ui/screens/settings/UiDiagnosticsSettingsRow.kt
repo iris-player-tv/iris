@@ -44,7 +44,8 @@ internal fun UiDiagnosticsSettingsRow() {
     fun capture() {
         report = deviceUiDiagnosticReport(context, activityView, scale.percent, scale.reason) +
             "\nVisual quality: ${quality.tier} / ${quality.reason}" +
-            "\nLive glass: ${glass.liveBlur} / radius ${glass.blurRadiusDp} dp / input ${glass.inputScale}"
+            "\nLive glass: ${glass.liveBlur} / radius ${glass.blurRadiusDp} dp / input ${glass.inputScale}" +
+            "\n" + com.nuvio.tv.ui.iris.intro.IrisIntroDiagnostics.summary(context)
         Log.i("NuvioUiDiagnostics", report.orEmpty())
     }
     fun dismiss() {

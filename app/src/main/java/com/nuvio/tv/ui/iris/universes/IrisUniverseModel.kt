@@ -1,0 +1,598 @@
+package com.nuvio.tv.ui.iris.universes
+
+import android.content.Context
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.iris.IrisFilmProgress
+import com.nuvio.tv.core.iris.IrisSagaFilmRef
+import com.nuvio.tv.core.iris.IrisSagaProgress
+import com.nuvio.tv.core.iris.IrisSagaProgressCalc
+import com.nuvio.tv.core.tmdb.TmdbIdStore
+import com.nuvio.tv.core.tmdb.TmdbService
+import com.nuvio.tv.data.local.CollectionsDataStore
+import com.nuvio.tv.data.remote.api.TmdbApi
+import com.nuvio.tv.domain.model.AddonCatalogCollectionSource
+import com.nuvio.tv.domain.model.Collection
+import com.nuvio.tv.domain.model.CollectionFolder
+import com.nuvio.tv.domain.model.TmdbCollectionMediaType
+import com.nuvio.tv.domain.model.TmdbCollectionSource
+import com.nuvio.tv.domain.model.TmdbCollectionSourceType
+import com.nuvio.tv.domain.repository.WatchProgressRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
+import java.text.Normalizer
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * UNE saga, telle que l'Univers la montre. Elle vient des collections du profil, jamais d'une
+ * liste codee en dur :
+ *  - une source TMDB de type COLLECTION, ou un catalogue « saga-<id> » de Catalogue FR (son
+ *    identifiant EST celui de la collection TMDB) -- les deux designent la meme saga ;
+ *  - une LISTE TMDB rangee dans une collection de sagas : c'est ainsi qu'on corrigeait l'ordre
+ *    des films (Harry Potter, James Bond…). Son ordre est celui de la liste.
+ * `key` les distingue : « c86311 » (collection) ou « l8714128 » (liste).
+ */
+@Immutable
+data class IrisSaga(
+    val key: String,
+    val tmdbId: Int,
+    val list: Boolean,
+    /** Le nom donne dans la collection ; null pour un catalogue d'addon (TMDB le fournira). */
+    val title: String?,
+    /** Le dossier qui la range (« Action et aventure ») : c'est lui qui fait les rangees. */
+    val shelfId: String,
+    val shelfTitle: String
+)
+
+/** Ce que TMDB dit d'une saga : une requete, gardee sur le disque. */
+@Immutable
+data class IrisSagaInfo(
+    val name: String?,
+    val overview: String?,
+    val backdrop: String?,
+    val poster: String?,
+    val films: List<IrisSagaFilm>,
+    val fetchedAt: Long = 0L
+) {
+    val firstYear: Int? get() = films.mapNotNull { it.year }.minOrNull()
+    val lastYear: Int? get() = films.mapNotNull { it.year }.maxOrNull()
+}
+
+@Immutable
+data class IrisSagaFilm(
+    val tmdbId: Int,
+    val title: String,
+    val year: Int?,
+    val released: String?,
+    val poster: String?,
+    val backdrop: String?,
+    val overview: String?
+) {
+    /** L'identifiant que la fiche d'Arc sait ouvrir (le meme que ses sources TMDB). */
+    val itemId: String get() = "tmdb:$tmdbId"
+}
+
+/** Ce que seule la page d'une saga demande : la duree, le logo, la collection du film. */
+@Immutable
+data class IrisFilmExtra(val runtime: Int?, val logo: String?, val collection: Int?)
+
+private val SAGA_CATALOG = Regex("""^saga-(\d+)$""")
+
+private fun CollectionFolder.collectionSagaIds(): List<Pair<Int, String?>> = sources.mapNotNull { source ->
+    when (source) {
+        is TmdbCollectionSource ->
+            if (source.sourceType == TmdbCollectionSourceType.COLLECTION && source.tmdbId != null) {
+                source.tmdbId to source.title.takeIf { it.isNotBlank() }
+            } else null
+        is AddonCatalogCollectionSource ->
+            SAGA_CATALOG.matchEntire(source.catalogId)?.groupValues?.get(1)?.toIntOrNull()?.let { it to null }
+        else -> null
+    }
+}
+
+/** Une collection de sagas : elle en contient au moins une, ou son nom le dit. */
+private fun Collection.holdsSagaCollection(): Boolean =
+    folders.any { it.holdsSagas() } || "saga" in irisFold(title) || "saga" in irisFold(id)
+
+/** Les sagas d'un profil, dans l'ordre de ses collections. */
+fun extractSagas(collections: List<Collection>): List<IrisSaga> {
+    val seen = HashSet<String>()
+    val out = ArrayList<IrisSaga>()
+    collections.forEach { collection ->
+        val sagaCollection = collection.holdsSagaCollection()
+        collection.folders.forEach { folder ->
+            val found = ArrayList<Triple<Boolean, Int, String?>>()
+            folder.collectionSagaIds().forEach { (id, title) -> found += Triple(false, id, title) }
+            if (sagaCollection) {
+                folder.sources.forEach { source ->
+                    if (source is TmdbCollectionSource && source.sourceType == TmdbCollectionSourceType.LIST &&
+                        source.tmdbId != null && source.mediaType == TmdbCollectionMediaType.MOVIE
+                    ) found += Triple(true, source.tmdbId, source.title.takeIf { it.isNotBlank() })
+                }
+            }
+            if (found.isEmpty()) return@forEach
+            // L'ancienne disposition : une tuile par saga. Le dossier porte alors le nom de la
+            // saga, et c'est la collection qui fait la rangee.
+            val single = found.size == 1
+            val shelfId = if (single) collection.id else folder.id
+            val shelfTitle = if (single) collection.title else folder.title
+            found.forEach { (list, id, title) ->
+                val key = (if (list) "l" else "c") + id
+                if (seen.add(key)) {
+                    out += IrisSaga(key, id, list, if (single) folder.title.ifBlank { title ?: "" }.ifBlank { null } else title, shelfId, shelfTitle)
+                }
+            }
+        }
+    }
+    return out
+}
+
+/** Un dossier qui contient au moins une saga TMDB (collection ou catalogue « saga-<id> »). */
+fun CollectionFolder.holdsSagas(): Boolean = sources.any { source ->
+    (source is TmdbCollectionSource && source.sourceType == TmdbCollectionSourceType.COLLECTION) ||
+        (source is AddonCatalogCollectionSource && SAGA_CATALOG.matches(source.catalogId))
+}
+
+/** Les dossiers des collections de sagas (listes comprises) : ils ne sont pas des « collections ». */
+internal fun sagaFolderIds(collections: List<Collection>): Set<String> =
+    collections.filter { it.holdsSagaCollection() }.flatMap { c -> c.folders.map { c.id + "/" + it.id } }.toSet()
+
+/** Pour comparer une recherche a un nom : minuscules, sans accents. */
+fun irisFold(text: String): String =
+    Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{Mn}+"), "").lowercase(Locale.ROOT)
+
+private val SAGA_SUFFIX = Regex("""\s*([-–:]\s*)?(la\s+)?(saga|collection)\s*$""", RegexOption.IGNORE_CASE)
+private val SAGA_PREFIX = Regex("""^(saga|collection)\s+""", RegexOption.IGNORE_CASE)
+
+/** « Pirates des Caraïbes - Saga » → « Pirates des Caraïbes ». */
+fun irisSagaName(raw: String): String =
+    raw.replace(SAGA_SUFFIX, "").replace(SAGA_PREFIX, "").trim().ifBlank { raw }
+
+internal fun irisToday(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+internal fun IrisSagaFilm.isReleased(today: String): Boolean = !released.isNullOrBlank() && released <= today
+
+private const val IMG = "https://image.tmdb.org/t/p/"
+private const val STALE_MS = 7L * 24 * 60 * 60 * 1000
+private const val FILE_NAME = "iris/sagas.json"
+
+/**
+ * Le cache des sagas, partage par l'Univers, la page d'une saga et la recherche.
+ *
+ * PERFORMANCES (175 sagas) : rien n'est charge en masse. Une saga n'est demandee a TMDB que
+ * quand sa carte est composee (donc visible), trois requetes au plus en meme temps, et ce qui
+ * est appris reste sur le disque (`iris/sagas.json`) : au lancement suivant, l'Univers repart
+ * de la. Les correspondances TMDB → IMDb viennent du magasin d'Arc (`TmdbIdStore`), lui aussi
+ * sur le disque ; on ne demande au reseau que celles qu'on n'a jamais vues.
+ */
+@Singleton
+class IrisSagaStore @Inject constructor(
+    @ApplicationContext context: Context,
+    private val api: TmdbApi,
+    private val tmdbService: TmdbService,
+    private val idStore: TmdbIdStore,
+    watchProgress: WatchProgressRepository
+) {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val file = File(context.filesDir, FILE_NAME)
+    private val loaded = CompletableDeferred<Unit>()
+
+    private val _infos = MutableStateFlow<Map<String, IrisSagaInfo>>(emptyMap())
+    val infos: StateFlow<Map<String, IrisSagaInfo>> = _infos.asStateFlow()
+    private val _extras = MutableStateFlow<Map<Int, IrisFilmExtra>>(emptyMap())
+    val extras: StateFlow<Map<Int, IrisFilmExtra>> = _extras.asStateFlow()
+    /** tmdbId → IMDb ; "" = TMDB n'en a pas ; absent = pas encore connu. */
+    private val _imdb = MutableStateFlow<Map<Int, String>>(emptyMap())
+    val imdb: StateFlow<Map<Int, String>> = _imdb.asStateFlow()
+
+    /** Null tant que l'historique n'a pas repondu : inconnu n'est pas zero. */
+    val watched: StateFlow<Set<String>?> = watchProgress.observeWatchedMovieIds()
+        .map<Set<String>, Set<String>?> { it }
+        .catch { emit(emptySet()) }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val started: StateFlow<Map<String, IrisFilmProgress>> = watchProgress.allProgress
+        .map { list ->
+            list.filter { it.contentType.equals("movie", ignoreCase = true) && it.isInProgress() }
+                .associate { p ->
+                    p.contentId to IrisFilmProgress(
+                        fraction = p.progressPercentage,
+                        remainingMinutes = if (p.duration > 0) (p.remainingTime / 60_000L).toInt() else null
+                    )
+                }
+        }
+        .catch { emit(emptyMap()) }
+        .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** Les films de l'historique, du plus recent au plus ancien. */
+    private val recentMovies = watchProgress.allProgress
+        .map { list ->
+            list.filter { it.contentType.equals("movie", ignoreCase = true) }
+                .sortedByDescending { it.lastWatched }
+                .map { it.contentId }
+                .distinct()
+                .take(12)
+        }
+
+    private val infoGate = Semaphore(3)
+    private val idGate = Semaphore(3)
+    private val extraGate = Semaphore(3)
+    private val pendingInfo = ConcurrentHashMap.newKeySet<String>()
+    private val pendingIds = ConcurrentHashMap.newKeySet<Int>()
+    private val pendingExtras = ConcurrentHashMap.newKeySet<Int>()
+    private var saveJob: Job? = null
+    private val saveLock = Any()
+
+    init {
+        scope.launch {
+            runCatching { readDisk() }
+            // Les IMDb deja connus d'Arc, d'un coup et sans reseau.
+            runCatching {
+                val known = HashMap<Int, String>()
+                idStore.load().forEach { (key, imdb) ->
+                    if (key.endsWith(":movie")) key.substringBefore(':').toIntOrNull()?.let { known[it] = imdb }
+                }
+                if (known.isNotEmpty()) _imdb.update { known + it }
+            }
+            loaded.complete(Unit)
+        }
+    }
+
+    private fun language(): String = Locale.getDefault().toLanguageTag().ifBlank { "fr-FR" }
+
+    /** Demande une saga ; `ids` : apprendre aussi les IMDb de ses films (pour la progression). */
+    fun request(saga: IrisSaga, ids: Boolean = true) {
+        scope.launch {
+            loaded.await()
+            val have = _infos.value[saga.key]
+            val info = if (have == null || System.currentTimeMillis() - have.fetchedAt > STALE_MS) {
+                fetch(saga) ?: have
+            } else have
+            if (info != null && ids) resolveIds(info)
+        }
+    }
+
+    /** Durees et logos des films d'une saga : seulement quand on l'ouvre. */
+    fun requestExtras(info: IrisSagaInfo) {
+        scope.launch {
+            loaded.await()
+            info.films.forEach { film -> if (!_extras.value.containsKey(film.tmdbId)) fetchExtra(film.tmdbId) }
+        }
+    }
+
+    /**
+     * Les sagas de l'historique, la plus recente d'abord : celle dont on a lance ou vu un film
+     * en dernier. On remonte les 12 derniers films ; pour chacun, une saga deja connue qui le
+     * contient (listes comprises), sinon sa collection TMDB.
+     */
+    suspend fun sagasFromHistory(sagas: List<IrisSaga>, onFound: (IrisSaga) -> Unit = {}): List<IrisSaga> {
+        loaded.await()
+        val ids = withTimeoutOrNull(4_000) { recentMovies.first() } ?: return emptyList()
+        val byCollection = sagas.filter { !it.list }.associateBy { it.tmdbId }
+        val out = LinkedHashSet<IrisSaga>()
+        for (contentId in ids) {
+            val tmdbId = contentId.removePrefix("tmdb:").toIntOrNull()
+                ?: (if (contentId.startsWith("tt")) runCatching { tmdbService.imdbToTmdb(contentId, "movie") }.getOrNull() else null)
+                ?: continue
+            val known = sagas.firstOrNull { s -> _infos.value[s.key]?.films?.any { it.tmdbId == tmdbId } == true }
+            if (known != null) { if (out.add(known)) onFound(known); continue }
+            val collection = (_extras.value[tmdbId] ?: fetchExtra(tmdbId))?.collection ?: continue
+            byCollection[collection]?.let { if (out.add(it)) onFound(it) }
+        }
+        return out.toList()
+    }
+
+    private suspend fun fetch(saga: IrisSaga): IrisSagaInfo? {
+        if (!pendingInfo.add(saga.key)) return null
+        return try {
+            infoGate.withPermit { if (saga.list) fetchList(saga.tmdbId) else fetchCollection(saga.tmdbId) }
+                ?.also { info ->
+                    _infos.update { it + (saga.key to info) }
+                    scheduleSave()
+                }
+        } finally {
+            pendingInfo.remove(saga.key)
+        }
+    }
+
+    private suspend fun fetchCollection(id: Int): IrisSagaInfo? {
+        val body = runCatching { api.getCollectionDetails(id, BuildConfig.TMDB_API_KEY, language()).body() }
+            .getOrNull() ?: return null
+        val films = body.parts.orEmpty().mapNotNull { part ->
+            val title = part.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            IrisSagaFilm(
+                tmdbId = part.id,
+                title = title,
+                year = part.releaseDate?.take(4)?.toIntOrNull(),
+                released = part.releaseDate?.takeIf { it.isNotBlank() },
+                poster = part.posterPath?.let { IMG + "w342" + it },
+                backdrop = part.backdropPath?.let { IMG + "w780" + it },
+                overview = part.overview?.takeIf { it.isNotBlank() }
+            )
+        }
+            // L'ordre de sortie, que Nuvio ne sait pas donner : les films sans date (annonces)
+            // passent a la fin.
+            .sortedWith(compareBy<IrisSagaFilm> { it.released == null }.thenBy { it.released })
+        return IrisSagaInfo(
+            name = body.name?.takeIf { it.isNotBlank() },
+            overview = body.overview?.takeIf { it.isNotBlank() },
+            backdrop = body.backdropPath?.let { IMG + "w1280" + it },
+            poster = body.posterPath?.let { IMG + "w342" + it },
+            films = films,
+            fetchedAt = System.currentTimeMillis()
+        )
+    }
+
+    /** Une liste TMDB : ses films DANS L'ORDRE DE LA LISTE (c'est pour lui qu'elle existe). */
+    private suspend fun fetchList(id: Int): IrisSagaInfo? {
+        val first = runCatching { api.getListDetails(id, BuildConfig.TMDB_API_KEY, language(), 1).body() }
+            .getOrNull() ?: return null
+        val items = first.items.orEmpty().toMutableList()
+        val pages = (first.totalPages ?: 1).coerceAtMost(3)
+        for (page in 2..pages) {
+            runCatching { api.getListDetails(id, BuildConfig.TMDB_API_KEY, language(), page).body() }
+                .getOrNull()?.items?.let { items += it }
+        }
+        val films = items
+            .filter { it.mediaType == null || it.mediaType == "movie" }
+            .mapNotNull { item ->
+                val title = (item.title ?: item.name)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                IrisSagaFilm(
+                    tmdbId = item.id,
+                    title = title,
+                    year = item.releaseDate?.take(4)?.toIntOrNull(),
+                    released = item.releaseDate?.takeIf { it.isNotBlank() },
+                    poster = item.posterPath?.let { IMG + "w342" + it },
+                    backdrop = item.backdropPath?.let { IMG + "w780" + it },
+                    overview = item.overview?.takeIf { it.isNotBlank() }
+                )
+            }
+            .distinctBy { it.tmdbId }
+        if (films.isEmpty()) return null
+        return IrisSagaInfo(
+            name = first.name?.takeIf { it.isNotBlank() },
+            overview = first.description?.takeIf { it.isNotBlank() },
+            backdrop = items.firstOrNull { it.backdropPath != null }?.backdropPath?.let { IMG + "w1280" + it },
+            poster = items.firstOrNull { it.posterPath != null }?.posterPath?.let { IMG + "w342" + it },
+            films = films,
+            fetchedAt = System.currentTimeMillis()
+        )
+    }
+
+    private suspend fun resolveIds(info: IrisSagaInfo) {
+        val today = irisToday()
+        for (film in info.films) {
+            if (!film.isReleased(today)) continue
+            val id = film.tmdbId
+            if (_imdb.value.containsKey(id) || !pendingIds.add(id)) continue
+            try {
+                idGate.withPermit {
+                    val imdb = runCatching { tmdbService.tmdbToImdb(id, "movie") }.getOrNull()
+                    // Null veut dire « pas d'IMDb » OU « le reseau a echoue » : seul le magasin
+                    // d'Arc sait faire la difference. Un echec reste inconnu.
+                    val value = imdb ?: if (idStore.hasNoImdbId("$id:movie")) "" else null
+                    if (value != null) _imdb.update { it + (id to value) }
+                }
+            } finally {
+                pendingIds.remove(id)
+            }
+        }
+    }
+
+    private suspend fun fetchExtra(id: Int): IrisFilmExtra? {
+        _extras.value[id]?.let { return it }
+        if (!pendingExtras.add(id)) return null
+        return try {
+            extraGate.withPermit {
+                val details = runCatching { api.getMovieDetails(id, BuildConfig.TMDB_API_KEY, language()).body() }
+                    .getOrNull() ?: return@withPermit null
+                val lang = Locale.getDefault().language.ifBlank { "fr" }
+                val logos = runCatching { api.getMovieImages(id, BuildConfig.TMDB_API_KEY, "$lang,en,null").body() }
+                    .getOrNull()?.logos.orEmpty().filter { !it.filePath.isNullOrBlank() }
+                val logo = (logos.firstOrNull { it.iso6391 == lang } ?: logos.firstOrNull { it.iso6391 == "en" }
+                    ?: logos.firstOrNull())?.filePath?.let { IMG + "w500" + it }
+                IrisFilmExtra(
+                    runtime = details.runtime?.takeIf { it > 0 },
+                    logo = logo,
+                    collection = details.belongsToCollection?.id
+                )
+            }?.also { extra ->
+                _extras.update { it + (id to extra) }
+                scheduleSave()
+            }
+        } finally {
+            pendingExtras.remove(id)
+        }
+    }
+
+    private fun scheduleSave() {
+        synchronized(saveLock) {
+            saveJob?.cancel()
+            saveJob = scope.launch {
+                delay(1_500)
+                runCatching { writeDisk() }
+            }
+        }
+    }
+
+    private fun writeDisk() {
+        val root = JSONObject().put("v", 1)
+        val sagas = JSONObject()
+        _infos.value.forEach { (key, info) ->
+            val films = JSONArray()
+            info.films.forEach { f ->
+                films.put(JSONObject().put("i", f.tmdbId).put("t", f.title).putOpt("r", f.released)
+                    .putOpt("p", f.poster).putOpt("b", f.backdrop).putOpt("o", f.overview))
+            }
+            sagas.put(key, JSONObject().putOpt("n", info.name).putOpt("o", info.overview)
+                .putOpt("b", info.backdrop).putOpt("p", info.poster).put("t", info.fetchedAt).put("f", films))
+        }
+        root.put("sagas", sagas)
+        val extras = JSONObject()
+        _extras.value.forEach { (id, e) ->
+            extras.put(id.toString(), JSONObject().putOpt("rt", e.runtime).putOpt("lg", e.logo).putOpt("co", e.collection))
+        }
+        root.put("films", extras)
+        file.parentFile?.mkdirs()
+        val tmp = File(file.parentFile, file.name + ".tmp")
+        tmp.writeText(root.toString())
+        if (!tmp.renameTo(file)) { file.delete(); tmp.renameTo(file) }
+    }
+
+    private fun readDisk() {
+        if (!file.exists()) return
+        val root = JSONObject(file.readText())
+        val sagas = root.optJSONObject("sagas")
+        if (sagas != null) {
+            val map = HashMap<String, IrisSagaInfo>()
+            sagas.keys().forEach { key ->
+                val o = sagas.getJSONObject(key)
+                val arr = o.optJSONArray("f") ?: JSONArray()
+                val films = (0 until arr.length()).map { i ->
+                    val f = arr.getJSONObject(i)
+                    val released = f.optStringOrNull("r")
+                    IrisSagaFilm(
+                        tmdbId = f.getInt("i"),
+                        title = f.optString("t"),
+                        year = released?.take(4)?.toIntOrNull(),
+                        released = released,
+                        poster = f.optStringOrNull("p"),
+                        backdrop = f.optStringOrNull("b"),
+                        overview = f.optStringOrNull("o")
+                    )
+                }
+                map[key] = IrisSagaInfo(o.optStringOrNull("n"), o.optStringOrNull("o"), o.optStringOrNull("b"),
+                    o.optStringOrNull("p"), films, o.optLong("t"))
+            }
+            _infos.update { map + it }
+        }
+        val films = root.optJSONObject("films")
+        if (films != null) {
+            val map = HashMap<Int, IrisFilmExtra>()
+            films.keys().forEach { key ->
+                val o = films.getJSONObject(key)
+                val id = key.toIntOrNull() ?: return@forEach
+                map[id] = IrisFilmExtra(
+                    runtime = if (o.has("rt")) o.optInt("rt") else null,
+                    logo = o.optStringOrNull("lg"),
+                    collection = if (o.has("co")) o.optInt("co") else null
+                )
+            }
+            _extras.update { map + it }
+        }
+    }
+}
+
+private fun JSONObject.optStringOrNull(name: String): String? =
+    if (has(name) && !isNull(name)) optString(name).takeIf { it.isNotBlank() } else null
+
+/** La progression d'une saga, ou null tant que l'historique n'a pas repondu. */
+internal fun sagaProgress(
+    info: IrisSagaInfo,
+    watched: Set<String>?,
+    started: Map<String, IrisFilmProgress>,
+    imdb: Map<Int, String>,
+    extras: Map<Int, IrisFilmExtra>,
+    today: String
+): IrisSagaProgress? {
+    if (watched == null) return null
+    return IrisSagaProgressCalc.compute(info.refs(extras), { imdb[it] }, watched, started, today)
+}
+
+internal fun IrisSagaInfo.refs(extras: Map<Int, IrisFilmExtra>): List<IrisSagaFilmRef> =
+    films.map { IrisSagaFilmRef(it.tmdbId, it.released, extras[it.tmdbId]?.runtime) }
+
+/** Ou l'Univers s'ouvre : la saga en cours, ou a defaut une saga a commencer. */
+@Immutable
+data class IrisSagaLandingChoice(val key: String, val fromHistory: Boolean)
+
+@HiltViewModel
+class IrisUniversesViewModel @Inject constructor(
+    collectionsDataStore: CollectionsDataStore,
+    private val store: IrisSagaStore,
+    savedStateHandle: SavedStateHandle
+) : ViewModel() {
+    /** La saga d'une page de saga (route iris_saga/{sagaKey}) ; null sur l'Univers. */
+    val sagaKey: String? = savedStateHandle.get<String>("sagaKey")
+
+    /** Null tant que le profil n'a pas repondu : on n'affiche pas « aucune saga » a tort. */
+    val collections: StateFlow<List<Collection>?> = collectionsDataStore.collections
+        .map<List<Collection>, List<Collection>?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    val infos: StateFlow<Map<String, IrisSagaInfo>> = store.infos
+    val extras: StateFlow<Map<Int, IrisFilmExtra>> = store.extras
+    val imdb: StateFlow<Map<Int, String>> = store.imdb
+    val watched: StateFlow<Set<String>?> = store.watched
+    val started: StateFlow<Map<String, IrisFilmProgress>> = store.started
+
+    private val _landing = MutableStateFlow<IrisSagaLandingChoice?>(null)
+    val landing: StateFlow<IrisSagaLandingChoice?> = _landing.asStateFlow()
+    private val _fromHistory = MutableStateFlow<List<String>>(emptyList())
+    /** Les sagas reperees dans l'historique : elles ouvrent la rangee « Commencées ». */
+    val fromHistory: StateFlow<List<String>> = _fromHistory.asStateFlow()
+
+    private var landingAsked = false
+
+    /** L'Univers seulement (pas la recherche, qui partage ce modele) : on remonte l'historique. */
+    fun prepareLanding() {
+        if (landingAsked || sagaKey != null) return
+        landingAsked = true
+        viewModelScope.launch {
+            val sagas = extractSagas(collections.filterNotNull().first())
+            if (sagas.isEmpty()) return@launch
+            // Ce que l'historique revele arrive au fil de l'eau. La premiere saga trouvee dans
+            // les 2,5 s ouvre l'Univers ; passe ce delai, on ouvre sur la premiere saga du profil
+            // (avec « Commencer ») et on ne bascule plus : rien ne saute sous les yeux.
+            launch {
+                store.sagasFromHistory(sagas) { found ->
+                    if (_landing.value == null) _landing.value = IrisSagaLandingChoice(found.key, true)
+                    _fromHistory.update { it + found.key }
+                    store.request(found)
+                }
+            }
+            delay(2_500)
+            if (_landing.value == null) _landing.value = IrisSagaLandingChoice(sagas.first().key, false)
+        }
+    }
+
+    /** Demande les infos d'une saga (sans effet si elles sont deja la ou en route). */
+    fun request(saga: IrisSaga) {
+        store.request(saga)
+    }
+
+    fun requestExtras(info: IrisSagaInfo) {
+        store.requestExtras(info)
+    }
+}

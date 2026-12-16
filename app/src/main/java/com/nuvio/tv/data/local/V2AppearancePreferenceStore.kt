@@ -50,12 +50,20 @@ object V2AppearancePreferenceStore {
     private val glassPreset = stringPreferencesKey("glass_preset")
     private val transparency = intPreferencesKey("glass_transparency_percent")
     private val blurStrength = intPreferencesKey("glass_blur_strength_percent")
+    private val irisLogoColor = androidx.datastore.preferences.core.longPreferencesKey("iris_logo_color")
+    private val irisHalo = intPreferencesKey("iris_halo_percent")
+    private val irisBorder = intPreferencesKey("iris_border_percent")
+    private val irisScale = intPreferencesKey("iris_scale_percent")
 
     internal fun decode(p: androidx.datastore.preferences.core.Preferences): V2AppearancePreferences {
-        val preset = GlassPreset.entries.firstOrNull { it.name == p[glassPreset] } ?: GlassPreset.BALANCED
+        // Iris : CLEAR = transparence 85, flou 0. Le flou du verre est ce qui faisait tomber
+        // la fluidite sur box Android TV (jank 2,69 % -> 1,19 % une fois coupe) ; la transparence,
+        // elle, ne coute presque rien. Chaque `p[...] ?: ...` ci-dessous n'est qu'un repli :
+        // une valeur deja enregistree par l'utilisateur gagne toujours.
+        val preset = GlassPreset.entries.firstOrNull { it.name == p[glassPreset] } ?: GlassPreset.CLEAR
         return V2AppearancePreferences(
-            visualStyle = VisualStyle.entries.firstOrNull { it.name == p[style] } ?: VisualStyle.CINEMATIC_GLASS,
-            navigationStyle = NavigationStyle.entries.firstOrNull { it.name == p[navigation] } ?: NavigationStyle.FLOATING_SIDEBAR,
+            visualStyle = VisualStyle.entries.firstOrNull { it.name == p[style] } ?: VisualStyle.PURE_BLACK,
+            navigationStyle = NavigationStyle.entries.firstOrNull { it.name == p[navigation] } ?: NavigationStyle.TOP_NAVIGATION,
             focusStyle = FocusStyle.entries.firstOrNull { it.name == p[focus] } ?: FocusStyle.CINEMATIC_FOCUS,
             accentMode = AccentMode.entries.firstOrNull { it.name == p[accent] } ?: AccentMode.FIXED_THEME,
             glassTintMode = GlassTintMode.entries.firstOrNull { it.name == p[tint] } ?: GlassTintMode.ACCENT,
@@ -71,7 +79,11 @@ object V2AppearancePreferenceStore {
             obsidianTexture = p[obsidianTexture] ?: true,
             obsidianEdge = p[obsidianEdge] ?: true,
             cutEdges = p[cutEdges],
-            originalObsidian = p[originalObsidian] ?: false
+            originalObsidian = p[originalObsidian] ?: false,
+            irisLogoColor = p[irisLogoColor],
+            irisHaloPercent = (p[irisHalo] ?: 35).coerceIn(0, 100),
+            irisBorderPercent = (p[irisBorder] ?: 100).coerceIn(50, 200),
+            irisScalePercent = (p[irisScale] ?: 100).coerceIn(70, 110)
         )
     }
 
@@ -104,6 +116,10 @@ object V2AppearancePreferenceStore {
         p[obsidianEdge] = next.obsidianEdge
         next.cutEdges?.let { p[cutEdges] = it } ?: p.remove(cutEdges)
         p[originalObsidian] = next.originalObsidian
+        next.irisLogoColor?.let { p[irisLogoColor] = it } ?: p.remove(irisLogoColor)
+        p[irisHalo] = next.irisHaloPercent.coerceIn(0, 100)
+        p[irisBorder] = next.irisBorderPercent.coerceIn(50, 200)
+        p[irisScale] = next.irisScalePercent.coerceIn(70, 110)
     }
 }
 

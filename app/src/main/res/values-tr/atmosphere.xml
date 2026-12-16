@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Hareketli efektler kapalı: bu cihaz onlar için fazla zayıf</string>
     <string name="atmosphere_quiet_animations_off">Bu cihazda animasyonlar kapalı olduğu için hareketli efektler kapalı</string>
     <string name="atmosphere_quiet_hot">Bu cihaz sıcakken hareketli efektler dinleniyor</string>
-    <string name="atmosphere_quiet_slow_frames">Bu cihazda yavaş kareler nedeniyle Ana Menü’de duraklatıldı, Arc yeniden başlayınca geri gelir</string>
+    <string name="atmosphere_quiet_slow_frames">Bu cihazda yavaş kareler nedeniyle Ana Menü’de duraklatıldı, Iris yeniden başlayınca geri gelir</string>
 </resources>

@@ -10,9 +10,10 @@ class LandscapePosterScopeTest {
         assertEquals(LandscapePosterScope.HOME_ONLY, LandscapePosterScope.resolve(null, true))
     }
 
-    @Test fun `switch that was off or never set stays off`() {
+    @Test fun `switch that was off stays off, never set is home only`() {
         assertEquals(LandscapePosterScope.OFF, LandscapePosterScope.resolve(null, false))
-        assertEquals(LandscapePosterScope.OFF, LandscapePosterScope.resolve(null, null))
+        assertEquals(LandscapePosterScope.HOME_ONLY, LandscapePosterScope.resolve(null, null))
+        assertEquals(LandscapePosterScope.OFF, LandscapePosterScope.resolve("OFF", null))
     }
 
     @Test fun `stored choice is used while the switch value agrees`() {
@@ -23,7 +24,7 @@ class LandscapePosterScopeTest {
 
     @Test fun `switch value changed by an install without the choice wins`() {
         assertEquals(LandscapePosterScope.OFF, LandscapePosterScope.resolve("EVERYWHERE", false))
-        assertEquals(LandscapePosterScope.OFF, LandscapePosterScope.resolve("HOME_ONLY", null))
+        assertEquals(LandscapePosterScope.HOME_ONLY, LandscapePosterScope.resolve("HOME_ONLY", null))
         assertEquals(LandscapePosterScope.HOME_ONLY, LandscapePosterScope.resolve("OFF", true))
     }
 

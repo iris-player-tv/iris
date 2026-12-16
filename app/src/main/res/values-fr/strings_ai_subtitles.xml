@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Traduction en %1$s avec l\'IA (%2$s)</string>
     <string name="ai_subs_stop_models">Traduction IA arrêtée : le service a refusé ses modèles</string>
     <string name="ai_subs_stop_rejected">Traduction IA arrêtée : le service a refusé la requête</string>
-    <string name="ai_subs_stop_failing">Traduction IA arrêtée : le service a continué à donner des réponses qu\'Arc ne pouvait pas utiliser</string>
+    <string name="ai_subs_stop_failing">Traduction IA arrêtée : le service a continué à donner des réponses qu\'Iris ne pouvait pas utiliser</string>
     <string name="ai_subs_stop_busy">Traduction IA arrêtée : le service est resté occupé ou inaccessible</string>
     <string name="ai_subs_keys_title">Clés IA</string>
     <string name="ai_subs_keys_sub">Votre propre clé pour la traduction IA des sous-titres et Scout : Gemini, OpenAI, Claude ou Groq. Ajoutée avec votre téléphone et conservée chiffrée sur cette TV.</string>

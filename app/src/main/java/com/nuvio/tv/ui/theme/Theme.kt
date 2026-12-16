@@ -145,6 +145,13 @@ fun NuvioTheme(
         com.nuvio.tv.ui.v2.components.LocalPopupGlassBackdrop provides remember { com.nuvio.tv.ui.v2.components.PopupGlassBackdrop() },
         com.nuvio.tv.ui.v2.components.LocalGlassBackdrop provides remember { dev.chrisbanes.haze.HazeState() },
         LocalV2Appearance provides appearance,
+        com.nuvio.tv.ui.iris.LocalIrisTheme provides com.nuvio.tv.ui.iris.IrisTheme.of(
+            accent = colorScheme.Secondary,
+            logoArgb = (appearance ?: presentation?.appearance)?.irisLogoColor,
+            haloPercent = (appearance ?: presentation?.appearance)?.irisHaloPercent ?: 35,
+            borderPercent = (appearance ?: presentation?.appearance)?.irisBorderPercent ?: 100,
+            scalePercent = (appearance ?: presentation?.appearance)?.irisScalePercent ?: 100
+        ),
         LocalVisualQuality provides quality,
         LocalGlassTokens provides glassTokens,
         LocalDeviceUiPreferences provides (presentation?.device ?: DeviceUiPreferences()),

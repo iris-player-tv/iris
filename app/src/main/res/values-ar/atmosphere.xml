@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">التأثيرات المتحركة متوقفة: هذا الجهاز أضعف من أن يشغّلها</string>
     <string name="atmosphere_quiet_animations_off">التأثيرات المتحركة متوقفة لأن الرسوم المتحركة مُطفأة على هذا الجهاز</string>
     <string name="atmosphere_quiet_hot">التأثيرات المتحركة في استراحة ما دام هذا الجهاز ساخنًا</string>
-    <string name="atmosphere_quiet_slow_frames">متوقفة مؤقتًا في الرئيسية بعد إطارات بطيئة على هذا الجهاز، وتعود عند إعادة تشغيل Arc</string>
+    <string name="atmosphere_quiet_slow_frames">متوقفة مؤقتًا في الرئيسية بعد إطارات بطيئة على هذا الجهاز، وتعود عند إعادة تشغيل Iris</string>
 </resources>

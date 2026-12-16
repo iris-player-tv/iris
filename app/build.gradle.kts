@@ -200,8 +200,9 @@ android {
         buildConfigField("String", "SPONSOR_NAMES", buildConfigString(sponsorNames))
 
         // One beta stream for this fork, including GitHub prereleases.
-        buildConfigField("String", "GITHUB_OWNER", "\"ysosrs123\"")
-        buildConfigField("String", "GITHUB_REPO", "\"NuvioTV-Fork\"")
+        // Iris : l'updater interroge NOTRE depot, et downloadPrefixes n'accepte que ses releases.
+        buildConfigField("String", "GITHUB_OWNER", "\"iris-player-tv\"")
+        buildConfigField("String", "GITHUB_REPO", "\"iris\"")
         buildConfigField("String", "GITHUB_REPO_NEW_NAME", "\"Nuvio-Arc\"")
         buildConfigField("boolean", "UPDATE_CHECK_ENABLED", "true")
     }
@@ -227,6 +228,19 @@ android {
     }
 
     signingConfigs {
+        // Iris : keystore de debug permanent fourni par la CI, pour que les versions
+        // successives s'installent par-dessus la precedente.
+        getByName("debug") {
+            System.getenv("IRIS_DEBUG_KEYSTORE")?.takeIf { it.isNotBlank() }?.let { path ->
+                // Mot de passe fourni par la CI (secret), jamais ecrit dans le depot.
+                val pass = System.getenv("IRIS_KEYSTORE_PASSWORD").orEmpty()
+                storeFile = file(path)
+                storeType = "PKCS12"
+                storePassword = pass
+                keyAlias = System.getenv("IRIS_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "iris"
+                keyPassword = pass
+            }
+        }
         create("release") {
             keyAlias = releaseKeyAliasValue
             keyPassword = releaseKeyPasswordValue

@@ -83,6 +83,8 @@ data class MetaDetailsUiState(
     val showFullReleaseDate: Boolean = true,
     val moreLikeThis: List<MetaPreview> = emptyList(),
     val moreLikeThisSource: MoreLikeThisSource? = null,
+    /** Iris : la recherche de suggestions a rendu son verdict (meme vide). */
+    val moreLikeThisResolved: Boolean = false,
     val collection: List<MetaPreview> = emptyList(),
     val collectionName: String? = null,
     val relatedWatchedStatus: Map<String, Boolean> = emptyMap(),

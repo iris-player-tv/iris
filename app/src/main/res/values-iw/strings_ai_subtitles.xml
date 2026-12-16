@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">מתרגם ל%1$s עם AI (%2$s)</string>
     <string name="ai_subs_stop_models">תרגום AI נעצר: השירות דחה את המודלים שלו</string>
     <string name="ai_subs_stop_rejected">תרגום AI נעצר: השירות דחה את הבקשה</string>
-    <string name="ai_subs_stop_failing">תרגום AI נעצר: השירות המשיך להחזיר תשובות ש-Arc לא הצליח להשתמש בהן</string>
+    <string name="ai_subs_stop_failing">תרגום AI נעצר: השירות המשיך להחזיר תשובות ש-Iris לא הצליח להשתמש בהן</string>
     <string name="ai_subs_stop_busy">תרגום AI נעצר: השירות נשאר עמוס או בלתי זמין</string>
     <string name="ai_subs_keys_title">מפתחות AI</string>
     <string name="ai_subs_keys_sub">המפתח האישי שלכם לתרגום כתוביות ב-AI ול-Scout: Gemini, OpenAI, Claude או Groq. מתווסף מהטלפון ונשמר מוצפן בטלוויזיה הזו.</string>

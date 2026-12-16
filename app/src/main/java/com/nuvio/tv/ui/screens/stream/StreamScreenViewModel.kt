@@ -71,6 +71,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
@@ -134,7 +135,8 @@ class StreamScreenViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val ratingLimits: com.nuvio.tv.core.ratinglimit.RatingLimitGate,
     private val profileSync: com.nuvio.tv.core.sync.ProfileSyncService,
-    private val profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore
+    private val profileLocks: com.nuvio.tv.data.local.ProfileLockStateDataStore,
+    private val irisIdentityCheck: com.nuvio.tv.core.iris.IrisIdentityCheck
 ) : ViewModel() {
 
     private val _mixHasNoSources = MutableStateFlow(false)
@@ -275,6 +277,17 @@ class StreamScreenViewModel @Inject constructor(
     private val logo: String? = savedStateHandle.getOptionalString("logo")
     private val season: Int? = savedStateHandle.get<String>("season")?.toIntOrNull()
     private val episode: Int? = savedStateHandle.get<String>("episode")?.toIntOrNull()
+
+    /**
+     * Iris : le titre attendu (noms du film, ou saison et episode), cherche des l'ouverture pour
+     * etre pret avant les liens. Il ecarte de la lecture automatique un fichier qui designe un
+     * autre titre, et la liste le signale.
+     */
+    private val irisIdentityTarget = viewModelScope.async {
+        runCatching { irisIdentityCheck.target(videoId, contentType, season, episode) }.getOrNull()
+    }
+    private val _irisIdentity = MutableStateFlow<com.nuvio.tv.core.iris.IrisIdentityTarget?>(null)
+    val irisIdentity: StateFlow<com.nuvio.tv.core.iris.IrisIdentityTarget?> = _irisIdentity.asStateFlow()
 
     val pluginSearchSummary: StateFlow<PluginSearchSummary?> = pluginManager
         .searchSummary(pluginSearchKey(contentType, videoId, season, episode))
@@ -433,6 +446,9 @@ class StreamScreenViewModel @Inject constructor(
     }
 
     init {
+        // Iris : « Mes preferences » se reglent par genre (film / serie / anime).
+        com.nuvio.tv.core.iris.IrisLanguagePreferences.kind =
+            com.nuvio.tv.core.iris.IrisTitleKind.of(contentType, contentId ?: videoId, genres)
         if (usenetSourceSettings.available) viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             // Links kept by earlier versions still hold their indexer's API key: take it out.
             runCatching {
@@ -783,6 +799,7 @@ class StreamScreenViewModel @Inject constructor(
             // already a snapshot: playerSettings from one .first(),
             // installedAddonOrder from one getInstalledAddons().first(),
             // persistedBingeGroup from one cache read.
+            val irisIdentity = irisIdentityTarget.await().also { _irisIdentity.value = it }
             val autoPlayInputs = AutoPlaySelection.Inputs(
                 mode = playerSettings.streamAutoPlayMode,
                 regexPattern = playerSettings.streamAutoPlayRegex,
@@ -790,7 +807,8 @@ class StreamScreenViewModel @Inject constructor(
                 installedAddonNames = installedAddonOrder.toSet(),
                 selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
                 selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
-                preferredBingeGroup = persistedBingeGroup
+                preferredBingeGroup = persistedBingeGroup,
+                irisIdentity = irisIdentity
             )
             val usenetHoldUntilMs = if (!directAutoPlayFlowEnabledForSession) 0L else UsenetBestQualityWait.holdUntilMs(
                 mode = playerSettings.streamAutoPlayMode,

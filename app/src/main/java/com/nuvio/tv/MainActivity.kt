@@ -63,6 +63,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.movableContentOf
@@ -379,6 +381,10 @@ open class MainActivity : ComponentActivity() {
 
     @Inject
     lateinit var calendarSettingsDataStore: com.nuvio.tv.core.calendar.CalendarSettingsDataStore
+
+    /** Iris : seulement pour l'option de lancement « irisPauseOverlay » de l'emulateur. */
+    @Inject
+    lateinit var irisPlayerSettingsDataStore: com.nuvio.tv.data.local.PlayerSettingsDataStore
 
     @Inject
     lateinit var calendarReminders: com.nuvio.tv.core.calendar.CalendarReminderCenter
@@ -980,7 +986,7 @@ open class MainActivity : ComponentActivity() {
                         val pickerView = LocalView.current
                         DisposableEffect(Unit) { onDispose { com.nuvio.tv.ui.brand.ArcIntroPrep.leftEarlyScreen() } }
                         LaunchedEffect(pickerPalette, pickerStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
-                            if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
+                            if (!com.nuvio.tv.ui.iris.intro.IRIS_INTRO_ENABLED && mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
                                 device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
                                 // After the page's own first frames, and at background priority, so the page is not held up.
                                 repeat(3) { withFrameNanos { } }
@@ -1008,7 +1014,7 @@ open class MainActivity : ComponentActivity() {
                         com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current?.visualStyle, introPalette)
                     val rootView = LocalView.current
                     LaunchedEffect(introPalette, introStone, mainUiPrefs.experienceModeLoaded, device.interfaceExperience, appearance.introAnimationEnabled) {
-                        if (mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
+                        if (!com.nuvio.tv.ui.iris.intro.IRIS_INTRO_ENABLED && mainUiPrefs.experienceModeLoaded && appearance.introAnimationEnabled && !profileEntry.hasRunThisSession &&
                             device.interfaceExperience == com.nuvio.tv.domain.model.InterfaceExperience.NUVIO_V2) {
                             com.nuvio.tv.ui.brand.ArcIntroPrep.warm(context, introPalette, rootView.width, rootView.height, stone = introStone)
                             com.nuvio.tv.ui.brand.ArcIntroPrep.hurry()
@@ -1096,7 +1102,18 @@ open class MainActivity : ComponentActivity() {
                     } else mainUiPrefs.modernSidebarBlurPref && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S
                     val hideBuiltInHeadersForFloatingPill = modernSidebarEnabled && !sidebarCollapsed
 
+                    // Iris : « am start ... --ez irisPreview true » ouvre l'accueil de
+                    // reference. Aucun chemin de l'application n'y mene.
+                    val irisPreview = intent?.getBooleanExtra("irisPreview", false) == true
+                    // Meme principe pour la page Apparence : « --ez irisAppearance true ». Sert a la
+                    // capture de l'emulateur ; dans l'application on y va par les parametres.
+                    val irisAppearance = intent?.getBooleanExtra("irisAppearance", false) == true
+                    // Et pour la page Parametres d'Iris : « --ez irisSettings true ».
+                    val irisSettings = intent?.getBooleanExtra("irisSettings", false) == true
                     val startDestination = when {
+                        irisPreview -> Screen.IrisPreview.route
+                        irisAppearance -> Screen.ThemeSettings.route
+                        irisSettings -> Screen.Settings.route
                         needsExperienceSelection -> Screen.ExperienceModeSelection.route
                         layoutChosen -> Screen.Home.route
                         // The fork has one layout, so the layout picker is bypassed.
@@ -1127,6 +1144,39 @@ open class MainActivity : ComponentActivity() {
                     val visibleEntries by navController.visibleEntries.collectAsState()
                     LaunchedEffect(actualRoute) {
                         com.nuvio.tv.data.repository.ArcBreadcrumbs.note("screen ${actualRoute?.substringBefore('?') ?: "none"}")
+                    }
+                    // Iris : « am start ... --es irisPlayerUrl <url> » ouvre le lecteur sur un flux
+                    // de test, pour la capture de l'emulateur. Aucun chemin de l'application n'y mene.
+                    val irisPlayerUrl = remember { intent?.getStringExtra("irisPlayerUrl") }
+                    LaunchedEffect(irisPlayerUrl, actualRoute != null) {
+                        val url = irisPlayerUrl ?: return@LaunchedEffect
+                        val route = actualRoute ?: return@LaunchedEffect
+                        // « --ez irisPauseOverlay true » allume la pause prolongee d'Arc (reglage
+                        // eteint par defaut), pour capturer l'ecran de pause a l'emulateur.
+                        if (intent?.getBooleanExtra("irisPauseOverlay", false) == true) {
+                            irisPlayerSettingsDataStore.setPauseOverlayEnabled(true)
+                        }
+                        if (route.startsWith("player")) return@LaunchedEffect
+                        // Options facultatives : un vrai titre, pour que le lecteur charge ses
+                        // metadonnees (logo, resume, distribution) comme depuis une fiche.
+                        val extras = intent
+                        val season = extras?.getIntExtra("irisSeason", -1)?.takeIf { it > 0 }
+                        val episode = extras?.getIntExtra("irisEpisode", -1)?.takeIf { it > 0 }
+                        val contentId = extras?.getStringExtra("irisContentId")
+                        navController.navigate(
+                            Screen.Player.createRoute(
+                                streamUrl = url,
+                                title = extras?.getStringExtra("irisTitle") ?: "Big Buck Bunny",
+                                year = extras?.getStringExtra("irisYear") ?: "2008",
+                                contentId = contentId,
+                                contentType = extras?.getStringExtra("irisContentType"),
+                                contentName = extras?.getStringExtra("irisTitle"),
+                                logo = extras?.getStringExtra("irisLogo"),
+                                videoId = if (contentId != null && season != null && episode != null) "$contentId:$season:$episode" else null,
+                                season = season,
+                                episode = episode
+                            )
+                        )
                     }
                     SideEffect {
                         playbackUiActive = isPlayerUiVisible(
@@ -1433,6 +1483,8 @@ open class MainActivity : ComponentActivity() {
                     val strNavSettings = stringResource(R.string.nav_settings)
                     val strNavCalendar = stringResource(R.string.nav_calendar)
                     val strNavScout = stringResource(R.string.scout_title)
+                    val strIrisUniverses = stringResource(R.string.iris_nav_universes)
+                    val strIrisLive = stringResource(R.string.iris_nav_live)
                     val drawerItems = remember(
                         strNavHome,
                         strNavDiscover,
@@ -1440,6 +1492,8 @@ open class MainActivity : ComponentActivity() {
                         strNavLibrary,
                         strNavSettings,
                         strNavCalendar,
+                        strIrisUniverses,
+                        strIrisLive,
                         discoverLocation,
                         calendarInMenu,
                         scoutInMenu
@@ -1471,6 +1525,8 @@ open class MainActivity : ComponentActivity() {
                             if (scoutInMenu) {
                                 add(DrawerItem(route = Screen.Scout.route, label = strNavScout, iconRes = R.raw.sidebar_scout))
                             }
+                            // Iris : Univers, entre la recherche et la bibliotheque.
+                            add(DrawerItem(route = Screen.IrisUniverses.route, label = strIrisUniverses, icon = Icons.Default.Layers))
                             add(
                                 DrawerItem(
                                     route = Screen.Library.route,
@@ -1478,6 +1534,8 @@ open class MainActivity : ComponentActivity() {
                                     iconRes = R.raw.sidebar_library
                                 )
                             )
+                            // Iris : le direct.
+                            add(DrawerItem(route = Screen.IrisLive.route, label = strIrisLive, icon = Icons.Default.LiveTv))
                             if (calendarInMenu) {
                                 add(
                                     DrawerItem(
@@ -1660,7 +1718,17 @@ open class MainActivity : ComponentActivity() {
                             LaunchedEffect(currentRoute, profileEntry.pending) {
                                 if (currentRoute != null && currentRoute != Screen.Home.route) profileEntry.finish()
                             }
-                            if (profileEntry.pending && !playbackUiActive) {
+                            if (profileEntry.pending && !playbackUiActive && com.nuvio.tv.ui.iris.intro.IRIS_INTRO_ENABLED) {
+                                // Iris : le pack d'intro valide (animation + son), a la place des eclairs d'Arc.
+                                com.nuvio.tv.ui.iris.intro.IrisEntryIdent(
+                                    profileEntry,
+                                    soundEnabled = appearance.introSoundEnabled,
+                                    startPicture = startPicture
+                                ) {
+                                    v2ProfilePickerRequested = true
+                                    hasSelectedProfileThisSession = false
+                                }
+                            } else if (profileEntry.pending && !playbackUiActive) {
                                 val opening by rememberUpdatedState(com.nuvio.tv.ui.v2.atmosphere.LocalAtmosphere.current?.active)
                                 com.nuvio.tv.ui.v2.profile.ProfileEntryIdent(
                                     profileEntry,
@@ -3166,6 +3234,8 @@ internal fun appRootRoutes(discoverInSidebar: Boolean, calendarInMenu: Boolean, 
     add(Screen.Search.route)
     if (scoutInMenu) add(Screen.Scout.route)
     add(Screen.Library.route)
+    add(Screen.IrisUniverses.route)
+    add(Screen.IrisLive.route)
     if (calendarInMenu) add(Screen.Calendar.route)
     add(Screen.Settings.route)
     if (discoverInSidebar) add(Screen.Discover.route)

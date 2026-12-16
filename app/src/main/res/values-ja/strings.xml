@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Nuvio Arc</string>
+    <string name="app_name">Nuvio Iris</string>
     <string name="tv_channel_continue_watching">視聴を続ける</string>
     <string name="type_movie">映画</string>
     <string name="type_movies">映画</string>
@@ -601,7 +601,7 @@
     <string name="playback_player_auto">自動(コンテンツに最適化)</string>
     <string name="playback_player_auto_desc">映画やドラマにはExoPlayer・アニメにはMPV</string>
     <string name="playback_engine_exoplayer_desc">現在のNuvio Arc機能との互換性が最も高い。</string>
-    <string name="playback_engine_mvplayer_desc">Nuvio Arc OSDコントロール付きのlibmpvを使用。実験的。</string>
+    <string name="playback_engine_mvplayer_desc">Nuvio Iris OSDコントロール付きのlibmpvを使用。実験的。</string>
 
     <string name="video_section">映像</string>
     <string name="playback_true_black_letterbox">完全な黒いバー</string>
@@ -1997,7 +1997,7 @@
     <string name="cd_preview">プレビュー</string>
     <string name="cd_test">テスト</string>
     <string name="cd_unlink">リンク解除</string>
-    <string name="cd_nuvio_logo">Nuvio Arc</string>
+    <string name="cd_nuvio_logo">Nuvio Iris</string>
     <string name="cd_trakt_logo">Traktロゴ</string>
     <string name="cd_trakt_qr">Trakt認証QR</string>
     <string name="cd_imdb">IMDb</string>
@@ -3472,7 +3472,7 @@
     <string name="playback_afr_closed">閉じている</string>
     <string name="audio_tunneled_sub_prefer_app">「デコーダー優先度」が「アプリデコーダーを優先」に設定されている間は利用できません</string>
     <string name="audio_use_system_passthrough">システムパススルー</string>
-    <string name="audio_use_system_passthrough_sub">TrueHD、DTS-HD、DTSをNuvio Arc（IEC経路）ではなくAndroid（システム経路）経由でレシーバーに送ります。デバイスやオーディオ環境によっては、DTS-HDとDTS:Xが標準DTSに制限されたり、音が出なくなったりすることがあります。ロスレス形式でノイズ、ずれ、無音が起きる場合にのみ使用してください。</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD、DTS-HD、DTSをNuvio Iris（IEC経路）ではなくAndroid（システム経路）経由でレシーバーに送ります。デバイスやオーディオ環境によっては、DTS-HDとDTS:Xが標準DTSに制限されたり、音が出なくなったりすることがあります。ロスレス形式でノイズ、ずれ、無音が起きる場合にのみ使用してください。</string>
     <string name="audio_dtshd_tv_passthrough">DTS-HD と DTS:X のパススルー</string>
     <string name="audio_dtshd_tv_passthrough_sub">サウンドバーに通常の DTS と表示される、または DTS-HD や DTS:X の映画で音が出ない場合は「テレビ経由のパススルー」を選択してください。</string>
     <string name="audio_dtshd_tv_passthrough_standard">標準</string>
@@ -3585,8 +3585,8 @@
     <string name="floppy_client_name">%2$s の %1$s</string>
     <string name="floppy_tracking_description">視聴内容を自分の Floppy サーバーに送信</string>
     <string name="floppy_connected_to">%1$s に接続済み</string>
-    <string name="floppy_connected_description">このプロフィールで視聴した内容は Floppy に送られます。視聴中は「Now Playing」に、見終えた作品は履歴に、停止した作品は再開位置付きで。「視聴済みにする」も反映されます。ここで映画のマークを外すと、Floppy でその映画のすべての視聴がリセットされます。エピソードの場合は、最新の再生だけが取り消されます。古い Floppy サーバーでは、Arc が映画に追加した再生だけが削除されます。</string>
-    <string name="floppy_qr_description">Floppy で Nuvio Arc を承認するための QR コード</string>
+    <string name="floppy_connected_description">このプロフィールで視聴した内容は Floppy に送られます。視聴中は「Now Playing」に、見終えた作品は履歴に、停止した作品は再開位置付きで。「視聴済みにする」も反映されます。ここで映画のマークを外すと、Floppy でその映画のすべての視聴がリセットされます。エピソードの場合は、最新の再生だけが取り消されます。古い Floppy サーバーでは、Iris が映画に追加した再生だけが削除されます。</string>
+    <string name="floppy_qr_description">Floppy で Nuvio Iris を承認するための QR コード</string>
     <string name="floppy_address_instruction">ブラウザで Floppy を開くときのアドレスを入力してください。</string>
     <string name="floppy_token_instruction">Floppy で Settings、Integrations、App tokens を開き、このテレビ用のトークンを作成してください。</string>
     <string name="floppy_address_placeholder">サーバーアドレス (例: 192.168.1.20:8000)</string>
@@ -3618,7 +3618,7 @@
     <string name="debrid_resolve_first_description">サービスが指定されていないトレントで最初に問い合わせます。Torbox、Premiumize、Real-Debrid、AllDebrid が指定された結果は、常にそのサービスを使います。</string>
     <string name="debrid_stream_release_groups_preferred">優先リリースグループ</string>
     <string name="settings_stream_badges_in_player_title">プレーヤーで表示</string>
-    <string name="settings_stream_badges_in_player_description">プレーヤーにバッジを表示します。再生中のものはタイトルの下に、切り替え先のソースにも表示します。タイトルの下では Arc 独自のバッジ、または 2160p や Atmos のような文字に一致する場合はあなたのバッジパックを使います。</string>
+    <string name="settings_stream_badges_in_player_description">プレーヤーにバッジを表示します。再生中のものはタイトルの下に、切り替え先のソースにも表示します。タイトルの下では Iris 独自のバッジ、または 2160p や Atmos のような文字に一致する場合はあなたのバッジパックを使います。</string>
     <string name="settings_stream_player_badges_title">プレーヤーバッジ</string>
     <string name="settings_stream_player_badges_description">プレーヤーが使用するバッジパックを選択します。</string>
     <string name="settings_stream_player_badges_same">ストリームバッジと同じ</string>
@@ -3937,7 +3937,7 @@
     <string name="subtitle_bitmap_mpv_note">MPVは画像字幕のサイズ変更に対応していません。テキストとは別に画像字幕のサイズを調整するにはExoPlayerを使用してください。</string>
     <string name="subtitle_style_image_size">画像字幕のサイズ</string>
     <string name="v2_accent_fixed_hint">アートワークのアクセントを選択しない限り、カラーテーマを使用します。</string>
-    <string name="about_fork_updates_subtitle">GitHub の Nuvio Arc リリースからのアップデート。</string>
+    <string name="about_fork_updates_subtitle">GitHub の Nuvio Iris リリースからのアップデート。</string>
     <string name="playback_speculative_stream_search">再生前にソースを検索</string>
     <string name="playback_speculative_stream_search_sub">閲覧中にアドオンを検索し、ソース選択を速くします。アドオンによっては検索時にコンテンツを追加または取得する場合があります。オフでは再生を押すまで待ちます。メディアリンクとプロバイダーの解決は再生の選択まで行いません。ただしエピソードの終わり近くでは、シーク用サムネイルが次のエピソードを準備します。</string>
     <string name="playback_source_line_badges">詳細ページのソースバッジ</string>
@@ -4142,7 +4142,7 @@
     <string name="party_kind_nuvio">Nuvioアプリのユーザーと</string>
     <string name="party_experimental">実験的</string>
     <string name="party_nuvio_headline">Nuvioアプリでフレンドと一緒に視聴。</string>
-    <string name="party_nuvio_lead">どのNuvioアプリでも最大3人：テレビ・スマホ・パソコンのNuvio、LGやSamsungのテレビ、Arc。Nuvioのサインインを使います。</string>
+    <string name="party_nuvio_lead">どのNuvioアプリでも最大3人：テレビ・スマホ・パソコンのNuvio、LGやSamsungのテレビ、Iris。Nuvioのサインインを使います。</string>
     <string name="party_nuvio_server_note">Nuvioアプリ自体のパーティーと同じく、Nuvioのサーバーを経由します：名前、タイトル、再生位置がサーバーに見えます。実験的：Nuvioがパーティーを変更すると、動作しなくなる場合があります。</string>
     <string name="party_nuvio_signin_headline">サインインしてNuvioアプリのユーザーと視聴しましょう。</string>
     <string name="party_nuvio_signin_lead">NuvioアプリとのパーティーはNuvioのサーバーを経由し、Nuvioアカウントが必要です。Arcパーティーはアカウントなしで使えます。</string>
@@ -4266,7 +4266,7 @@
     <string name="format_check_failed">失敗</string>
     <string name="format_check_not_tested">未テスト</string>
     <string name="format_check_why_not_tested">このクリップの前でチェックが止まりました。</string>
-    <string name="format_check_why_failed">Arc が 2 回試しましたが、このクリップは再生できませんでした。</string>
+    <string name="format_check_why_failed">Iris が 2 回試しましたが、このクリップは再生できませんでした。</string>
     <string name="format_check_why_mpv">メインプレーヤーで再生できなかったため、ArcがMPVに自動で切り替えました。高解像度ではソフトウェアデコードが追いつかないことがあります。</string>
     <string name="format_check_why_slow">数秒の間に%1$dフレームが落ちたため、カクつくおそれがあります。</string>
     <string name="format_check_why_showed">報告された内容: %1$s。</string>
@@ -4351,7 +4351,7 @@
     <string name="layout_hero_description_auto_scroll">説明文を自動スクロール</string>
     <string name="layout_hero_description_auto_scroll_sub">ホーム画面の長い説明文を途中で切らずにゆっくりスクロールします。</string>
     <string name="player_dts_hd_decoding_notice">ロスレスDTS-HD出力が機能しなくなったため、このタイトルの音声はNuvio Arc自身がデコードしています。</string>
-    <string name="player_sound_return_notice">音声が出なくなったため、Nuvio Arc が音声を復帰させ、このタイトルでは自分でデコードします。</string>
+    <string name="player_sound_return_notice">音声が出なくなったため、Nuvio Iris が音声を復帰させ、このタイトルでは自分でデコードします。</string>
     <string name="addon_health_debrid">Debrid</string>
     <string name="addon_health_metadata">メタデータ</string>
     <string name="addon_health_ok">正常</string>
@@ -4553,7 +4553,7 @@
     <string name="display_mode_measured_off">画面は %2$s Hz ではなく %1$s Hz で動作中</string>
     <string name="qms_hint_title">テレビが映画のフレームレートを維持していません</string>
     <string name="qms_hint_way_tv">最もなめらか: テレビの QMS をオフにする</string>
-    <string name="qms_hint_way_tv_hint">テレビ本体の設定で、この HDMI 入力に対して行います。映画の開始時に画面が一瞬暗くなります。Arc からは変更できません。</string>
+    <string name="qms_hint_way_tv_hint">テレビ本体の設定で、この HDMI 入力に対して行います。映画の開始時に画面が一瞬暗くなります。Iris からは変更できません。</string>
     <string name="qms_hint_way_film">画面が暗くならない: フレームレートマッチングをオフにし、テレビの映画向け設定を使う</string>
     <string name="qms_hint_way_film_hint">ボックスは 60 Hz のままで、テレビ自身がカクつきを取り除きます: LG は Real Cinema (QMS オフ時のみ)、Sony は CineMotion、Samsung・TCL・Hisense は Judder Reduction を低めに。ボックスに独自のフレームレート設定があれば、それもオフにしてください。</string>
     <string name="qms_hint_off">フレームレートマッチングをオフ</string>
@@ -4571,11 +4571,11 @@
     <string name="playback_afr_allow_low_rates_sub">テレビが対応していれば、25fpsと30fpsの動画を50Hz・60Hzではなく25Hz・30Hzで再生します。</string>
     <string name="playback_afr_other_sizes">必要に応じて別の解像度を使う</string>
     <string name="playback_afr_other_sizes_sub">この解像度に合うリフレッシュレートがテレビにない場合、Arcは合うレートのある解像度（4K・24Hzなど）に切り替えます。動画より低くはしません。停止するといつもの解像度に戻ります。</string>
-    <string name="qms_hint_body_v2">Arc は %1$s Hz を要求しましたが、画面は %2$s Hz で動作しています。%3$s</string>
-    <string name="qms_hint_body_qms_v2">Arc は %1$s Hz を要求しました。テレビは完全な切り替えなしにレートを変更し (QMS)、%2$s Hz で動作しています。%3$s</string>
+    <string name="qms_hint_body_v2">Iris は %1$s Hz を要求しましたが、画面は %2$s Hz で動作しています。%3$s</string>
+    <string name="qms_hint_body_qms_v2">Iris は %1$s Hz を要求しました。テレビは完全な切り替えなしにレートを変更し (QMS)、%2$s Hz で動作しています。%3$s</string>
     <string name="qms_hint_effect_repeat">約 %1$d 秒ごとに同じコマが繰り返されることがあります。</string>
     <string name="qms_hint_effect_judder">一定のカクつきとして見えます。</string>
-    <string name="qms_hint_mode_tip">一部のボックスや AV アンプには正確な映画レート (23.976 Hz) の設定があり、分数レートと呼ばれることがあります。Arc からは変更できません。</string>
+    <string name="qms_hint_mode_tip">一部のボックスや AV アンプには正確な映画レート (23.976 Hz) の設定があり、分数レートと呼ばれることがあります。Iris からは変更できません。</string>
     <string name="qms_hint_ok">OK</string>
     <string name="about_update_optimize_install_title">インストール時にアップデートを最適化</string>
     <string name="about_update_optimize_install_subtitle">アップデート後の初回起動が速くなりますが、インストール中は約1分間アプリが閉じます。オフにするとAndroidのインストーラー画面を使用します</string>

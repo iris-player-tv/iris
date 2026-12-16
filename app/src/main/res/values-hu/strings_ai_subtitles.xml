@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Fordítás ide: %1$s, MI-vel (%2$s)</string>
     <string name="ai_subs_stop_models">Az MI-fordítás leállt: a szolgáltatás elutasította a modelljeit</string>
     <string name="ai_subs_stop_rejected">Az MI-fordítás leállt: a szolgáltatás elutasította a kérést</string>
-    <string name="ai_subs_stop_failing">Az MI-fordítás leállt: a szolgáltatás folyton olyan választ adott, amelyet az Arc nem tudott használni</string>
+    <string name="ai_subs_stop_failing">Az MI-fordítás leállt: a szolgáltatás folyton olyan választ adott, amelyet az Iris nem tudott használni</string>
     <string name="ai_subs_stop_busy">Az MI-fordítás leállt: a szolgáltatás elfoglalt vagy elérhetetlen maradt</string>
     <string name="ai_subs_keys_title">MI-kulcsok</string>
     <string name="ai_subs_keys_sub">Saját kulcs az MI feliratfordításhoz és a Scouthoz: Gemini, OpenAI, Claude vagy Groq. A telefonoddal adod hozzá, és titkosítva tárolódik ezen a tévén.</string>

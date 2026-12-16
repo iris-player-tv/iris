@@ -126,14 +126,14 @@ internal enum class IntegrationSettingsSection {
 }
 
 /** A visit to the Quality rules page from Playback's Quality rules row, and the way back to it. */
-private enum class QualityRulesTrip {
+internal enum class QualityRulesTrip {
     None,
     Out,
     Back
 }
 
 /** A visit to Atmosphere's page from Appearance's Atmosphere row, and the way back to it. */
-private enum class AtmosphereTrip {
+internal enum class AtmosphereTrip {
     None,
     Out,
     Back
@@ -1116,7 +1116,7 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SettingsDetailPane(
+internal fun SettingsDetailPane(
     selectedCategory: SettingsCategory,
     // False while this page is still on screen after the menu has moved on; its own Back handling then stays out.
     isCurrent: Boolean,

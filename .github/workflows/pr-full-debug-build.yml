@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: pr-full-debug-build-${{ github.event.pull_request.number || github.ref }}
@@ -17,6 +17,9 @@ jobs:
   full-debug-build:
     name: Build fullDebug APK
     runs-on: ubuntu-latest
+    env:
+      # Mot de passe du keystore d'IRIS : secret, lu par build.gradle.kts.
+      IRIS_KEYSTORE_PASSWORD: ${{ secrets.IRIS_KEYSTORE_PASSWORD }}
 
     steps:
       - name: Checkout
@@ -33,12 +36,38 @@ jobs:
         env:
           LOCAL_PROPERTIES_BASE64: ${{ secrets.LOCAL_PROPERTIES_BASE64 }}
           LOCAL_DEV_PROPERTIES_BASE64: ${{ secrets.LOCAL_DEV_PROPERTIES_BASE64 }}
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
         run: |
           if [ -n "$LOCAL_PROPERTIES_BASE64" ]; then
             printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
           else
             touch local.properties
           fi
+
+          # Iris : clés fournies une par une, en clair, pour ne pas avoir a re-encoder
+          # tout le fichier a chaque ajout.
+          if [ -n "$TMDB_API_KEY" ]; then
+            echo "TMDB_API_KEY=$TMDB_API_KEY" >> local.properties
+            echo "Cle TMDB fournie."
+          else
+            echo "::warning::Pas de cle TMDB : les collections TMDB resteront introuvables."
+          fi
+
+          # Trakt : application PKCE, aucun secret emis. Le flux par code d'appareil
+          # accepte un client_secret vide, verifie en direct sur l'API le 13/12.
+          if [ -n "$TRAKT_CLIENT_ID" ]; then
+            echo "TRAKT_CLIENT_ID=$TRAKT_CLIENT_ID" >> local.properties
+            echo "TRAKT_CLIENT_SECRET=" >> local.properties
+            echo "Identifiant Trakt fourni."
+          fi
+
+          # Scout : decouverte personnalisee, 16 607 lignes deja ecrites, mais
+          # compilees hors de l'app tant que ce drapeau est faux (defaut du build.gradle).
+          # Aucune cle propre : il tourne sur TMDB_API_KEY, deja fournie ci-dessus.
+          # Active : entree pour l'instant dans la
+          # colonne de la Recherche ; sa place sur l'accueil reste a decider ensemble.
+          echo "SCOUT_ENABLED=true" >> local.properties
 
           if [ -n "$LOCAL_DEV_PROPERTIES_BASE64" ]; then
             printf '%s' "$LOCAL_DEV_PROPERTIES_BASE64" | base64 --decode > local.dev.properties
@@ -66,19 +95,123 @@ jobs:
             echo "NUVIO_RELEASE_STORE_PASSWORD=android"
           } >> "$GITHUB_ENV"
 
+      - name: Signature de debug permanente
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "IRIS_DEBUG_KEYSTORE=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"
+            echo "Keystore de debug permanent installé."
+          else
+            echo "::warning::Aucun keystore fourni, signature instable d'une compilation a l'autre."
+          fi
+
+      # Le cache de Gradle garde les sorties de taches ; celui-ci garde l'etat
+      # de compilation incrementale de Kotlin, qui vit dans les repertoires de
+      # build. C'est lui qui evite de tout recompiler pour un fichier change.
+      - name: Cache de compilation incrementale
+        uses: actions/cache@v4
+        with:
+          path: |
+            .gradle
+            app/build/tmp/kotlin-classes
+            app/build/kotlin
+            build/kotlin
+          key: iris-kotlin-${{ github.sha }}
+          restore-keys: |
+            iris-kotlin-
+
+      - name: Version d'Iris
+        run: |
+          # L'updater compare des versionCode. 1568 est celui de la base Arc : on repart
+          # au-dessus, et le numero de build garantit que chaque version est plus haute.
+          # Le depot a demenage le 16/12/2026 apres l'iris.75 : le compteur des builds y
+          # repart a 1, d'ou le decalage, pour que la numerotation continue (iris.76, 77…).
+          N=$(( 75 + GITHUB_RUN_NUMBER ))
+          echo "IRIS_VERSION_CODE=$(( 1568 + N ))" >> "$GITHUB_ENV"
+          echo "IRIS_VERSION_NAME=1.1.1-iris.${N}" >> "$GITHUB_ENV"
+
       - name: Verify Usenet Android sidecars
         run: |
           python3 -m unittest discover -s tests -p 'usenet_prebuilts_test.py'
           python3 native/usenet/scripts/fetch_prebuilts.py
           python3 native/usenet/scripts/check_prebuilts.py
 
+      # NewznabClientTest tombe une fois sur deux sur une IOException : c'est un
+      # test de l'amont, sans rapport avec Iris, et il passe au coup suivant avec
+      # le meme code. On lui laisse une seconde chance avant de faire echouer le
+      # build -- sans jamais le desactiver.
       - name: Test updater and Usenet and build fullDebug APK
-        run: ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.updater.*' --tests '*Usenet*' --tests '*Newznab*' --tests '*NntpProvider*' --tests '*UnplayableReleases*' --tests '*StreamFallbackSession*' --tests '*StreamAutoPlaySelector*' --tests '*StreamRepositoryPluginIsolation*' --tests '*PlayerPlayPauseTest' --tests '*PlayerStartupPlaybackPolicyTest' :app:assembleFullDebug --stacktrace
+        run: ./gradlew :app:testFullDebugUnitTest --tests 'com.nuvio.tv.updater.*' --tests '*Usenet*' --tests '*Newznab*' --tests '*NntpProvider*' --tests '*UnplayableReleases*' --tests '*StreamFallbackSession*' --tests '*StreamAutoPlaySelector*' --tests '*StreamRepositoryPluginIsolation*' --tests '*PlayerPlayPauseTest' --tests '*PlayerStartupPlaybackPolicyTest' --tests 'com.nuvio.tv.core.iris.*' :app:assembleFullDebug -PnuvioAppIdSuffix=.iris -ParcVersionCode=$IRIS_VERSION_CODE -ParcVersionName=$IRIS_VERSION_NAME --stacktrace \
+          || { echo "::warning::premiere tentative en echec, on reessaie une fois"; ./gradlew :app:cleanTestFullDebugUnitTest :app:testFullDebugUnitTest --tests 'com.nuvio.tv.updater.*' --tests '*Usenet*' --tests '*Newznab*' --tests '*NntpProvider*' --tests '*UnplayableReleases*' --tests '*StreamFallbackSession*' --tests '*StreamAutoPlaySelector*' --tests '*StreamRepositoryPluginIsolation*' --tests '*PlayerPlayPauseTest' --tests '*PlayerStartupPlaybackPolicyTest' --tests 'com.nuvio.tv.core.iris.*' :app:assembleFullDebug -PnuvioAppIdSuffix=.iris -ParcVersionCode=$IRIS_VERSION_CODE -ParcVersionName=$IRIS_VERSION_NAME --stacktrace; }
+
+      - name: Verifier l'APK avant envoi
+        run: |
+          APK=app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk
+          ls -la "$APK"
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -1)
+          PKG=$("$AAPT" dump packagename "$APK")
+          echo "paquet : $PKG"
+          [ "$PKG" = "com.nuvio.tv.test.iris" ] || { echo "::error::paquet inattendu : $PKG"; exit 1; }
+          # Empreinte SHA-256 du certificat de signature (publique : elle se lit dans chaque APK).
+          "$APKSIGNER" verify --print-certs "$APK" | grep -qi "SHA-256 digest: f3e8dfeed27e3ee2b6657c3fd0b287c1d5676c9f28b920199b7c94eee2e3afaa" \
+            || { echo "::error::ce n est pas notre certificat"; exit 1; }
+          echo "--- architectures embarquees ---"
+          unzip -l "$APK" | grep -oE 'lib/[^/]+' | sort -u
+
+      # L'arm64 sort deja de la meme compilation : on le garde pour pouvoir le
+      # lancer dans un emulateur et regarder l'ecran nous-memes.
+      - name: Upload APK arm64 (pour l'emulateur)
+        uses: actions/upload-artifact@v7
+        with:
+          name: iris-arm64
+          path: app/build/outputs/apk/full/debug/app-full-arm64-v8a-debug.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
 
       - name: Upload fullDebug APK
         uses: actions/upload-artifact@v7
         with:
-          path: app/build/outputs/apk/full/debug/app-full-universal-debug.apk
+          path: app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk
           archive: false
           if-no-files-found: error
           retention-days: 7
+
+      # Seul main publie : la box surveille ces releases et proposerait la mise a jour.
+      # Une branche de travail se compile et se regarde dans l'emulateur, sans rien livrer.
+      - name: Publier la release, pour la mise a jour dans l'appli
+        if: github.ref == 'refs/heads/main'
+        # Un refus de GitHub ici (403 vu le 15/12 alors que le jeton a contents: write) ne doit
+        # plus perdre le build : les APK sont deja envoyes, la release se refait a la main.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Journal des appels a l'API : en cas de refus, l'en-tete X-Accepted-GitHub-Permissions
+          # dit quelle permission GitHub attendait, au lieu de la deviner.
+          GH_DEBUG: api
+        run: |
+          APK=app/build/outputs/apk/full/debug/app-full-armeabi-v7a-debug.apk
+          # AbiSelector.chooseBestApkAsset n'accepte QUE ce nom exact.
+          cp "$APK" app-full-armeabi-v7a-release.apk
+          TAG="v${IRIS_VERSION_NAME}"
+          # ReleaseSelector lit ce marqueur dans le corps de la release.
+          printf 'Iris %s\n\n<!-- nuvio-fork-version-code: %s -->\n' \
+            "$IRIS_VERSION_NAME" "$IRIS_VERSION_CODE" > notes.md
+          # BROUILLON d'abord. L'appli verifie les mises a jour des son lancement et ignore les
+          # brouillons (ReleaseSelector) : la box ne propose donc une version qu'une fois
+          # qu'elle a ete regardee a l'emulateur, puis publiee a la main avec
+          #   gh release edit <tag> --draft=false
+          # L'APK est joint a la creation : aucun appel de plus sur un brouillon.
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --notes-file notes.md
+            gh release upload "$TAG" app-full-armeabi-v7a-release.apk --clobber
+          else
+            gh release create "$TAG" app-full-armeabi-v7a-release.apk --draft \
+              --target "$GITHUB_SHA" --title "Iris $IRIS_VERSION_NAME" --notes-file notes.md
+          fi
+          echo "Release $TAG en brouillon, versionCode $IRIS_VERSION_CODE. A publier apres verification."

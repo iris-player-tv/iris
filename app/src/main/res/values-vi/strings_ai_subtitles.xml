@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Đang dịch sang %1$s bằng AI (%2$s)</string>
     <string name="ai_subs_stop_models">Dịch AI đã dừng: dịch vụ từ chối các mô hình của nó</string>
     <string name="ai_subs_stop_rejected">Dịch AI đã dừng: dịch vụ từ chối yêu cầu</string>
-    <string name="ai_subs_stop_failing">Dịch AI đã dừng: dịch vụ liên tục trả về phản hồi mà Arc không dùng được</string>
+    <string name="ai_subs_stop_failing">Dịch AI đã dừng: dịch vụ liên tục trả về phản hồi mà Iris không dùng được</string>
     <string name="ai_subs_stop_busy">Dịch AI đã dừng: dịch vụ luôn bận hoặc không kết nối được</string>
     <string name="ai_subs_keys_title">Khóa AI</string>
     <string name="ai_subs_keys_sub">Khóa riêng của bạn cho dịch phụ đề bằng AI và Scout: Gemini, OpenAI, Claude hoặc Groq. Thêm bằng điện thoại và được mã hóa trên TV này.</string>

@@ -458,6 +458,8 @@ fun PlayerScreen(
     val handleBackPress = handleBackPress@{
         if (externalHandoffInProgress) return@handleBackPress
         if (viewModel.cancelSeekSettle()) return@handleBackPress
+        // Iris : un menu ou la rangee des chapitres d'Iris se ferme d'abord.
+        if (com.nuvio.tv.ui.iris.player.IrisPlayerBack.handler?.invoke() == true) return@handleBackPress
         // "Generate thumbnails before play": Back = start watching now.
         if (SeekThumbnails.prepareUi.value !is SeekThumbnails.PrepareUi.Hidden) {
             SeekThumbnails.startWatchingNow()
@@ -2038,7 +2040,26 @@ fun PlayerScreen(
                 )
             }
 
-            PauseOverlay(
+            // Iris : notre ecran de pause prolongee. Quand il s'affiche et comment on en sort
+            // (reprise a la telecommande), comme la protection OLED, restent a Arc.
+            if (com.nuvio.tv.ui.iris.player.IRIS_PLAYER_ENABLED) com.nuvio.tv.ui.iris.player.IrisPauseScreen(
+                visible = uiState.showPauseOverlay && uiState.error == null &&
+                    !uiState.showLoadingOverlay && !postPlayRecommendationState.isVisible && !prepareVisible,
+                viewModel = viewModel,
+                title = uiState.title,
+                logo = uiState.logo,
+                episodeTitle = uiState.currentEpisodeTitle,
+                season = uiState.currentSeason,
+                episode = uiState.currentEpisode,
+                year = uiState.releaseYear,
+                type = uiState.contentType,
+                description = uiState.description,
+                cast = uiState.castMembers,
+                showClock = !uiState.isLive && uiState.osdClockEnabled,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(2.5f)
+            ) else PauseOverlay(
                 visible = uiState.showPauseOverlay && uiState.error == null &&
                     !uiState.showLoadingOverlay && !postPlayRecommendationState.isVisible && !prepareVisible,
                 onClose = { viewModel.onEvent(PlayerEvent.OnDismissPauseOverlay) },
@@ -2464,7 +2485,8 @@ fun PlayerScreen(
                     .zIndex(2.2f)
             )
 
-            val showClockOverlay = uiState.showControls &&
+            // Iris dessine sa propre heure dans sa barre du haut.
+            val showClockOverlay = !com.nuvio.tv.ui.iris.player.IRIS_PLAYER_ENABLED && uiState.showControls &&
                 (!isV2 || !uiState.showPlaybackStatsOverlay) &&
                 uiState.osdClockEnabled &&
                 uiState.error == null &&
@@ -3732,6 +3754,28 @@ private fun PlayerControlsOverlay(
             onDismiss = { showEngineSwitchConfirm = false }
         )
     }
+    // Iris (maquette 11) : notre overlay, sur les actions, la barre et les panneaux d'Arc.
+    val irisLayout = uiState.controlLayout
+    if (com.nuvio.tv.ui.iris.player.IRIS_PLAYER_ENABLED && irisLayout != null) {
+        com.nuvio.tv.ui.iris.player.IrisPlayerControls(
+            state = uiState, viewModel = viewModel, layout = irisLayout, available = customAvailable,
+            focus = customFocus, progressFocus = progressBarFocusRequester, hasSeekTimeline = customHasTimeline,
+            playerBadges = playerBadges, onSkipAnchorChanged = reportSkipAnchor,
+            actions = V2PlayerActions(
+                playPause = onPlayPause, playNext = onPlayNextEpisode, seekToStart = {
+                    onSeekTo(0L)
+                    if (!uiState.isPlaying && !uiState.isExoBufferingWithPlayIntent) onPlayPause()
+                }, episodes = onShowEpisodesPanel, chapters = onShowChaptersPanel, sources = onShowSourcesPanel,
+                audio = onShowAudioDialog, subtitles = onShowSubtitleDialog, speed = onShowSpeedDialog,
+                aspect = onToggleAspectRatio, engine = requestEngineSwitch, report = onReportPlaybackIssue,
+                more = onToggleMoreActions, external = onOpenInExternalPlayer, info = onShowStreamInfo,
+                stats = onTogglePlaybackStats, interaction = onResetHideTimer, hide = onHideControls,
+                party = { viewModel.onEvent(PlayerEvent.OnShowPartyPanel) }, discTitles = onShowDiscTitles),
+            onSeekBackward = onSeekBackward, onSeekForward = onSeekForward, onBack = onBack,
+            reportCodeVisible = reportCodeVisible
+        )
+        return
+    }
     uiState.controlLayout?.let { layout ->
         PlayerCustomControls(uiState, viewModel, layout, customAvailable, customFocus,
             progressBarFocusRequester, progressBarUpFocusRequester, containerFocusRequester, customHasTimeline,
@@ -4496,7 +4540,10 @@ private fun ProgressBar(
     chapterFractions: List<Float> = emptyList(),
     warming: Boolean = false
 ) {
-    val v2ProgressBrush = if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
+    // Iris : notre peinture (epaisseur, or, curseur) quand l'overlay d'Iris la fournit.
+    val irisStyle = com.nuvio.tv.ui.iris.player.LocalIrisProgressStyle.current
+    val v2ProgressBrush = if (irisStyle != null) irisStyle.playedBrush
+    else if (com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null) {
         com.nuvio.tv.ui.theme.createThemeBrush(com.nuvio.tv.ui.v2.appearance.v2AccentColors())
     } else androidx.compose.ui.graphics.SolidColor(Color.White)
     val geometry = PlaybackTimelineGeometry.from(playbackPosition, currentPosition, bufferedPosition, duration)
@@ -4627,7 +4674,9 @@ private fun ProgressBar(
     ) {
         val trackWidth = maxWidth
         val trackHeight by animateDpAsState(
-            targetValue = if (isFocused) 8.dp else 4.dp,
+            targetValue = if (irisStyle != null) {
+                if (isFocused) irisStyle.trackFocused else irisStyle.track
+            } else if (isFocused) 8.dp else 4.dp,
             animationSpec = tween(160),
             label = "trackHeight"
         )
@@ -4663,7 +4712,9 @@ private fun ProgressBar(
         }
         }
         if (geometry.hasDuration) {
-            val markerSize = if (isFocused && !geometry.isPreviewing) 12.dp else 8.dp
+            val markerSize = if (irisStyle != null) {
+                if (isFocused && !geometry.isPreviewing) irisStyle.markerFocused else irisStyle.marker
+            } else if (isFocused && !geometry.isPreviewing) 12.dp else 8.dp
             Box(
                 modifier = Modifier.align(Alignment.CenterStart)
                     .offset {
@@ -4674,7 +4725,7 @@ private fun ProgressBar(
                             0
                         )
                     }
-                    .size(markerSize).clip(CircleShape).background(Color.White)
+                    .size(markerSize).clip(CircleShape).background(irisStyle?.markerColor ?: Color.White)
             )
             if (geometry.isPreviewing) {
                 // A hollow seek cursor leaves the solid marker at actual playback.

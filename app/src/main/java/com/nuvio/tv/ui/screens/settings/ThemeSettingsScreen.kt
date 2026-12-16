@@ -268,6 +268,7 @@ fun ThemeSettingsContent(
                 )
             }
             if (isV2) {
+                item(key = "iris_appearance") { IrisAppearanceSettings(viewModel) }
                 item(key = "v2_quality") { V2PreferenceControls(V2PreferencePart.QUALITY) }
                 item(key = "v2_scale") { V2PreferenceControls(V2PreferencePart.SCALE) }
             }

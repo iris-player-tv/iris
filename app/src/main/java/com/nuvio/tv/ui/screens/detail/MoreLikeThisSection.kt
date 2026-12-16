@@ -24,6 +24,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.geometry.Rect
@@ -117,10 +118,20 @@ fun MoreLikeThisSection(
         )
     })
 
+    // Iris (maquette 02) : des cartes paysage de 340 x 191, le titre DANS l'image -- celui de La
+    // Regie quand elle sert une vignette, sinon incruste sur le fond. Toute la mecanique d'Arc
+    // (fenetre de rangee, retour du focus, appui long) reste celle d'en dessous.
+    val iris = IRIS_DETAIL_ENABLED
+    val sc = com.nuvio.tv.ui.iris.rememberIrisScale()
+    val startInset = detailStartInset
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = NuvioTheme.spacing.sm, bottom = NuvioTheme.spacing.sm)
+            .padding(
+                top = if (iris) NuvioTheme.spacing.none else NuvioTheme.spacing.sm,
+                bottom = if (iris) NuvioTheme.spacing.none else NuvioTheme.spacing.sm
+            )
     ) {
         LazyRow(
             state = listState,
@@ -135,8 +146,13 @@ fun MoreLikeThisSection(
                     }
                 }
                 .focusGroup(),
-            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            contentPadding = if (iris) {
+                // 22 au-dessus et 24 en dessous : la place du halo et de l'agrandissement au focus.
+                PaddingValues(start = startInset, end = startInset, top = sc.d(22), bottom = sc.d(24))
+            } else {
+                PaddingValues(start = startInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp)
+            },
+            horizontalArrangement = Arrangement.spacedBy(if (iris) sc.d(18) else NuvioTheme.spacing.md)
         ) {
             itemsIndexed(
                 items = items,
@@ -163,6 +179,37 @@ fun MoreLikeThisSection(
                         }
                     )
                 ) {
+                    val onCardFocused = {
+                        onLastFocusedItemIdChange(item.id)
+                        onItemFocused(item)
+                        if (isRestoreTarget && !restoreItemId.isNullOrBlank()) {
+                            restorePending = false
+                            onRestoreFocusHandled()
+                        }
+                    }
+                    if (iris) {
+                        val regie = item.landscapePoster?.takeIf { it.isNotBlank() }
+                        com.nuvio.tv.ui.iris.IrisCard(
+                            sc = sc,
+                            width = 340,
+                            height = 191,
+                            image = regie ?: item.background ?: item.poster,
+                            title = item.name,
+                            subtitle = item.releaseInfo,
+                            caption = regie == null,
+                            captionOnFallback = regie != null,
+                            cornerLabel = if (isItemWatched(item)) "\u2713" else null,
+                            modifier = Modifier
+                                .focusRequester(focusRequester)
+                                .focusProperties {
+                                    if (upFocusRequester != null) up = upFocusRequester
+                                    if (downFocusRequester != null) down = downFocusRequester
+                                },
+                            onFocused = onCardFocused,
+                            onLongClick = { onItemLongPress(item) },
+                            onClick = { onItemClick(item) }
+                        )
+                    } else {
                     GridContentCard(
                         item = item,
                         onClick = { onItemClick(item) },
@@ -174,17 +221,11 @@ fun MoreLikeThisSection(
                         focusRequester = focusRequester,
                         upFocusRequester = upFocusRequester,
                         downFocusRequester = downFocusRequester,
-                        onFocused = {
-                            onLastFocusedItemIdChange(item.id)
-                            onItemFocused(item)
-                            if (isRestoreTarget && !restoreItemId.isNullOrBlank()) {
-                                restorePending = false
-                                onRestoreFocusHandled()
-                            }
-                        }
+                        onFocused = onCardFocused
                     )
+                    }
                     val year = item.releaseInfo
-                    if (!year.isNullOrBlank()) {
+                    if (!iris && !year.isNullOrBlank()) {
                         Text(
                             text = year,
                             style = MaterialTheme.typography.bodySmall,

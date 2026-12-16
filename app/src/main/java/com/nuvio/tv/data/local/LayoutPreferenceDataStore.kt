@@ -275,7 +275,7 @@ class LayoutPreferenceDataStore @Inject constructor(
     }
 
     val modernLandscapePostersEnabled: Flow<Boolean> = profileFlow { prefs ->
-        prefs[modernLandscapePostersEnabledKey] ?: false
+        LandscapePosterScope.resolve(prefs[landscapePosterScopeKey], prefs[modernLandscapePostersEnabledKey]).onHome
     }
 
     val modernHeroFullScreenBackdropEnabled: Flow<Boolean> = profileFlow { prefs ->

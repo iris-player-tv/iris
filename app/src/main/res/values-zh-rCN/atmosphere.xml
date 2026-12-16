@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">动态效果已关闭：此设备性能不足</string>
     <string name="atmosphere_quiet_animations_off">此设备已关闭动画，因此动态效果已关闭</string>
     <string name="atmosphere_quiet_hot">设备过热，动态效果暂停中</string>
-    <string name="atmosphere_quiet_slow_frames">此设备上画面帧过慢，首页已暂停效果，重启 Arc 后恢复</string>
+    <string name="atmosphere_quiet_slow_frames">此设备上画面帧过慢，首页已暂停效果，重启 Iris 后恢复</string>
 </resources>

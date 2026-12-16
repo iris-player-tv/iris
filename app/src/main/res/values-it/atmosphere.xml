@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Gli effetti animati sono disattivati: questo dispositivo è troppo limitato per loro</string>
     <string name="atmosphere_quiet_animations_off">Gli effetti animati sono disattivati perché le animazioni sono disattivate su questo dispositivo</string>
     <string name="atmosphere_quiet_hot">Gli effetti animati sono a riposo mentre questo dispositivo è caldo</string>
-    <string name="atmosphere_quiet_slow_frames">In pausa su Home dopo fotogrammi lenti su questo dispositivo, torna al riavvio di Arc</string>
+    <string name="atmosphere_quiet_slow_frames">In pausa su Home dopo fotogrammi lenti su questo dispositivo, torna al riavvio di Iris</string>
 </resources>

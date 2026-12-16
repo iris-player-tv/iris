@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Traduzione in %1$s con l\'AI (%2$s)</string>
     <string name="ai_subs_stop_models">Traduzione AI interrotta: il servizio ha rifiutato i suoi modelli</string>
     <string name="ai_subs_stop_rejected">Traduzione AI interrotta: il servizio ha rifiutato la richiesta</string>
-    <string name="ai_subs_stop_failing">Traduzione AI interrotta: il servizio continuava a dare risposte che Arc non poteva usare</string>
+    <string name="ai_subs_stop_failing">Traduzione AI interrotta: il servizio continuava a dare risposte che Iris non poteva usare</string>
     <string name="ai_subs_stop_busy">Traduzione AI interrotta: il servizio è rimasto occupato o irraggiungibile</string>
     <string name="ai_subs_keys_title">Chiavi AI</string>
     <string name="ai_subs_keys_sub">La tua chiave per la traduzione AI dei sottotitoli e per Scout: Gemini, OpenAI, Claude o Groq. Si aggiunge con il telefono e resta cifrata su questa TV.</string>

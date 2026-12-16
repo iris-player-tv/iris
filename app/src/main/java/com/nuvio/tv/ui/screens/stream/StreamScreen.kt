@@ -172,6 +172,8 @@ fun StreamScreen(
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     var focusedStreamIndex by rememberSaveable { mutableStateOf(0) }
+    // Iris : Cinema (une ligne par version) ou Precision (toutes les lignes d'Arc).
+    var irisSourceMode by rememberSaveable { mutableStateOf(com.nuvio.tv.ui.iris.sources.IrisSourceModeStore.read(context)) }
     var restoreFocusedStream by rememberSaveable { mutableStateOf(false) }
     var pendingRestoreOnResume by rememberSaveable { mutableStateOf(false) }
     var showPlayerChoiceDialog by remember { mutableStateOf(false) }
@@ -516,16 +518,14 @@ fun StreamScreen(
     Box(
         modifier = Modifier.fillMaxSize()
     ) {
-        // Full screen backdrop
-        StreamBackdrop(
-            backdrop = uiState.backdrop ?: uiState.poster,
-            isLoading = uiState.isLoading,
-            modifier = if (streamHazeState != null && uiState.autoPlayDecided && !showOverlay) {
-                Modifier.hazeSource(state = streamHazeState)
-            } else {
-                Modifier
-            }
-        )
+        // Full screen backdrop. La page des sources d'Iris pose le sien : celui d'Arc ne sert
+        // qu'aux ecrans d'attente, inutile de le dessiner dessous.
+        if (!uiState.autoPlayDecided || showOverlay) {
+            StreamBackdrop(
+                backdrop = uiState.backdrop ?: uiState.poster,
+                isLoading = uiState.isLoading
+            )
+        }
 
         if (!uiState.autoPlayDecided) {
             LoadingOverlay(
@@ -551,59 +551,31 @@ fun StreamScreen(
                 modifier = Modifier.fillMaxSize()
             )
         } else {
-            // Content overlay
-            Row(
-                modifier = Modifier.fillMaxSize()
-            ) {
-                // Left side - Title/Logo (centered vertically)
-                LeftContentSection(
-                    title = uiState.title,
-                    logo = uiState.logo,
-                    isEpisode = uiState.isEpisode,
-                    season = uiState.season,
-                    episode = uiState.episode,
-                    episodeName = uiState.episodeName,
-                    runtime = uiState.runtime,
-                    genres = uiState.genres,
-                    year = uiState.year,
-                    modifier = Modifier
-                        .weight(0.4f)
-                        .fillMaxHeight()
-                )
-
-                // Right side - Streams container
-                RightStreamSection(
-                    runtimeMinutes = uiState.runtime,
-                    pluginFooter = pluginSearchSummary?.takeIf { it.total > 0 }?.let { summary ->
-                        { PluginSearchSummaryRow(summary = summary, onClick = { showPluginBreakdown = true }) }
-                    },
-                    isLoading = uiState.isLoading,
-                    resumeText = resumeText,
-                    error = uiState.error,
-                    streams = uiState.filteredStreams,
-                    partyFingerprint = viewModel.partyFingerprint,
-                    availableAddons = uiState.availableAddons,
-                    sourceChips = uiState.sourceChips,
-                    selectedAddonFilter = uiState.selectedAddonFilter,
-                    showFileSizeBadges = streamBadgeSettings.showFileSizeBadges,
-                    showAddonLogo = streamBadgeSettings.showAddonLogo,
-                    badgePlacement = streamBadgeSettings.badgePlacement,
-                    hasBadgeRules = streamBadgeSettings.rules.hasImport,
-                    onAddonFilterSelected = { viewModel.onEvent(StreamScreenEvent.OnAddonFilterSelected(it)) },
-                    onRefresh = { viewModel.onEvent(StreamScreenEvent.OnRefresh) },
-                    onStreamSelected = { stream ->
-                        if (streamSelectJob?.isActive == true) return@RightStreamSection
+            // La page des sources d'Iris (maquettes 09 et 10). Elle dessine ; la recherche, le
+            // filtre par addon, la resolution du lien et le choix du lecteur restent ceux d'Arc.
+            val pluginSummaryFooter: (@Composable () -> Unit)? = pluginSearchSummary?.takeIf { it.total > 0 }?.let { summary ->
+                { PluginSearchSummaryRow(summary = summary, onClick = { showPluginBreakdown = true }) }
+            }
+            val irisIdentity by viewModel.irisIdentity.collectAsStateWithLifecycle()
+            com.nuvio.tv.ui.iris.sources.IrisSourcesPage(
+                identity = irisIdentity,
+                state = uiState,
+                mode = irisSourceMode,
+                onMode = { irisSourceMode = it },
+                resumeText = resumeText,
+                partyFingerprint = viewModel.partyFingerprint,
+                focusedIndex = focusedStreamIndex,
+                restoreFocus = restoreFocusedStream,
+                onRestoreHandled = {
+                    restoreFocusedStream = false
+                    if (restoreSourceSelection) {
+                        onSourceSelectionRestoreHandled()
+                    }
+                },
+                onPlay = { stream, index ->
+                    if (streamSelectJob?.isActive != true) {
                         TtffTrace.begin("press_manual")
-                        val currentIndex = uiState.filteredStreams.indexOfFirst {
-                            it.url == stream.url &&
-                                it.infoHash == stream.infoHash &&
-                                it.ytId == stream.ytId &&
-                                it.serverTarget == stream.serverTarget &&
-                                it.addonName == stream.addonName
-                        }
-                        if (currentIndex >= 0) {
-                            focusedStreamIndex = currentIndex
-                        }
+                        focusedStreamIndex = index
                         streamSelectJob = scope.coroutineLaunch {
                             val playbackInfo = viewModel.resolveStreamForPlayback(
                                 stream = stream,
@@ -618,25 +590,14 @@ fun StreamScreen(
                                 viewModel.onEvent(StreamScreenEvent.OnAutoPlayConsumed)
                             }
                         }
-                    },
-                    // Focus is not playback consent. Even direct URLs may trigger a grab.
-                    onStreamFocused = {},
-                    focusedStreamIndex = focusedStreamIndex,
-                    shouldRestoreFocusedStream = restoreFocusedStream,
-                    onRestoreFocusedStreamHandled = {
-                        restoreFocusedStream = false
-                        if (restoreSourceSelection) {
-                            onSourceSelectionRestoreHandled()
-                        }
-                    },
-                    onRetry = { viewModel.onEvent(StreamScreenEvent.OnRetry) },
-                    onExpandStreams = { viewModel.expandFilteredStreamsIfNeeded() },
-                    hazeState = streamHazeState,
-                    modifier = Modifier
-                        .weight(0.6f)
-                        .fillMaxHeight()
-                )
-            }
+                    }
+                },
+                onAddonFilter = { viewModel.onEvent(StreamScreenEvent.OnAddonFilterSelected(it)) },
+                onRefresh = { viewModel.onEvent(StreamScreenEvent.OnRefresh) },
+                onRetry = { viewModel.onEvent(StreamScreenEvent.OnRetry) },
+                onExpand = { viewModel.expandFilteredStreamsIfNeeded() },
+                footer = pluginSummaryFooter
+            )
         }
 
         RewatchPromptOverlay(
@@ -791,7 +752,8 @@ private fun LeftContentSection(
     runtime: Int?,
     genres: String?,
     year: String?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    footer: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
     var logoLoadFailed by remember(logo) { mutableStateOf(false) }
@@ -887,6 +849,7 @@ private fun LeftContentSection(
                     )
                 }
             }
+            footer()
         }
     }
 }
@@ -921,7 +884,8 @@ private fun RightStreamSection(
     hazeState: HazeState?,
     modifier: Modifier = Modifier,
     runtimeMinutes: Int? = null,
-    pluginFooter: (@Composable () -> Unit)? = null
+    pluginFooter: (@Composable () -> Unit)? = null,
+    onLeftEdge: () -> Unit = {}
 ) {
     val isRtl = isRtlLayout()
     var enter by remember { mutableStateOf(false) }
@@ -1131,7 +1095,8 @@ private fun RightStreamSection(
                             onFocusChanged = { listHasFocus = it },
                             onExpandStreams = onExpandStreams,
                             runtimeMinutes = runtimeMinutes,
-                            footer = pluginFooter
+                            footer = pluginFooter,
+                            onLeftEdge = onLeftEdge
                         )
                     }
                 }
@@ -1290,7 +1255,8 @@ private fun StreamsList(
     onFocusChanged: (Boolean) -> Unit = {},
     onExpandStreams: () -> Unit = {},
     runtimeMinutes: Int? = null,
-    footer: (@Composable () -> Unit)? = null
+    footer: (@Composable () -> Unit)? = null,
+    onLeftEdge: () -> Unit = {}
 ) {
     val isRtl = isRtlLayout()
     val formatRulesContext = LocalContext.current
@@ -1423,7 +1389,7 @@ private fun StreamsList(
                             if (currentIdx < allOptions.lastIndex) { onAddonFilterSelected(allOptions[currentIdx + 1]); true } else true
                         } else {
                             if (currentIdx > 0) { onAddonFilterSelected(allOptions[currentIdx - 1]); true }
-                            else { true }
+                            else { onLeftEdge(); true }
                         }
                     }
                     Key.DirectionRight -> {
@@ -1600,6 +1566,12 @@ private fun StreamCard(
                     Spacer(modifier = Modifier.height(NuvioTheme.spacing.xxs))
                 }
 
+                com.nuvio.tv.ui.iris.sources.IrisVersionBadge(
+                    stream = stream,
+                    modifier = Modifier
+                        .align(streamName.contentTextDirection().toAbsoluteAlignment())
+                        .padding(bottom = 3.dp)
+                )
                 Text(
                     text = streamName,
                     modifier = Modifier.align(streamName.contentTextDirection().toAbsoluteAlignment()),

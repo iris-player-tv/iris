@@ -81,6 +81,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.text.font.FontWeight
+import com.nuvio.tv.ui.iris.s as irisSp
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.lazy.LazyListState
@@ -1187,6 +1189,7 @@ fun MetaDetailsScreen(
                     isMovieWatchedPending = uiState.isMovieWatchedPending,
                     moreLikeThis = uiState.moreLikeThis,
                     moreLikeThisSource = uiState.moreLikeThisSource,
+                    moreLikeThisResolved = uiState.moreLikeThisResolved,
                     posterCardCornerRadiusDp = posterCardCornerRadiusDp,
                     collection = uiState.collection,
                     collectionName = uiState.collectionName,
@@ -1554,6 +1557,7 @@ private fun MetaDetailsContent(
     isMovieWatchedPending: Boolean,
     moreLikeThis: List<MetaPreview>,
     moreLikeThisSource: MoreLikeThisSource?,
+    moreLikeThisResolved: Boolean = false,
     posterCardCornerRadiusDp: Int = 12,
     collection: List<MetaPreview>,
     collectionName: String?,
@@ -1692,7 +1696,9 @@ private fun MetaDetailsContent(
     val selectedSeasonFocusRequester = remember { FocusRequester() }
     val heroPlayButtonFocusRequester = remember { FocusRequester() }
     var synopsisTruncated by remember(meta.id, meta.description) { mutableStateOf(false) }
-    val heroPlayFocusRequester = if (synopsisTruncated || !(shufflePoolEmpty || isPlayEnabled)) null else heroPlayButtonFocusRequester
+    // Iris : le synopsis est AU-DESSUS des actions, il ne s'intercale donc plus entre elles et la suite.
+    val synopsisBelowActions = synopsisTruncated && !IRIS_DETAIL_ENABLED
+    val heroPlayFocusRequester = if (synopsisBelowActions || !(shufflePoolEmpty || isPlayEnabled)) null else heroPlayButtonFocusRequester
     val randomEpisodeFocusRequester = remember { FocusRequester() }
     val castTabFocusRequester = remember { FocusRequester() }
     val moreLikeTabFocusRequester = remember { FocusRequester() }
@@ -2271,6 +2277,13 @@ private fun MetaDetailsContent(
     )
 
     LaunchedEffect(isScrolledPastHero) { onScrollPastHero(isScrolledPastHero) }
+    if (IRIS_DETAIL_ENABLED) {
+        val navAllowed = !isTrailerPlaying && !isScrolledPastHero
+        DisposableEffect(navAllowed) {
+            com.nuvio.tv.ui.iris.IrisDetailChrome.navAllowed = navAllowed
+            onDispose { com.nuvio.tv.ui.iris.IrisDetailChrome.navAllowed = true }
+        }
+    }
     val people = if (secondaryReady) peopleState.value else DetailPeopleState(emptyList(), emptyList(), emptyList(), emptyList())
     val parentalGuide = if (secondaryReady) parentalGuideState.value else emptyList()
     val parentalGuidePending = secondaryReady && parentalGuidePendingState.value
@@ -2323,6 +2336,13 @@ private fun MetaDetailsContent(
             ).joinToString("|") in leadingKeys
         }
     }
+    val irisLeadNames = remember(directorWriterMembers) {
+        directorWriterMembers.map { it.name.trim() }.filter { it.isNotBlank() }.distinct().take(2)
+    }
+    val irisCastNames = remember(normalCastMembers, irisLeadNames) {
+        normalCastMembers.filterNot { isLeadCreditRole(it.character) }
+            .map { it.name.trim() }.filter { it.isNotBlank() && it !in irisLeadNames }.distinct().take(3)
+    }
     val isTvShow = remember(meta.type, meta.apiType) {
         meta.type == ContentType.SERIES ||
             meta.type == ContentType.TV ||
@@ -2330,6 +2350,11 @@ private fun MetaDetailsContent(
     }
     val hasCastSection = directorWriterMembers.isNotEmpty() || normalCastMembers.isNotEmpty()
     val hasMoreLikeThisSection = moreLikeThis.isNotEmpty()
+    // Iris, fiche film : « Dans le meme esprit » appartient au premier ecran, que nous dessinons.
+    // Ce n'est donc plus un onglet d'Arc ; ses onglets (distribution, bande-annonce, saga)
+    // commencent sous l'ecran. Les series gardent la page d'Arc pour l'instant.
+    val irisOwnSimilarRow = IRIS_DETAIL_ENABLED && !isSeries
+    val irisFirstRowFocus = moreLikeSectionFocusRequester.takeIf { irisOwnSimilarRow && hasMoreLikeThisSection }
     val hasTrailerSection = remember(meta.trailers) { meta.trailers.any { !it.ytId.isNullOrBlank() } }
     val showEpisodeImdbRatings = detailImdbRatingsVisibility.showEpisodeRatings
     val visibleEpisodeImdbRatings = remember(
@@ -2348,7 +2373,9 @@ private fun MetaDetailsContent(
     val hasRatingsSection = isTvShow && showEpisodeImdbRatings
     val strTabCast = stringResource(R.string.detail_tab_cast)
     val strTabRatings = stringResource(R.string.detail_tab_ratings)
-    val strTabMoreLikeThis = stringResource(R.string.detail_tab_more_like_this)
+    val strTabMoreLikeThis = stringResource(
+        if (IRIS_DETAIL_ENABLED) R.string.iris_detail_more_like else R.string.detail_tab_more_like_this
+    )
     val strTabTrailer = stringResource(R.string.detail_tab_trailer)
     val strTabCollection = stringResource(R.string.tmdb_collections_title)
     val moreLikeThisSourceLabel = when (moreLikeThisSource) {
@@ -2359,6 +2386,7 @@ private fun MetaDetailsContent(
         null -> null
     }
     val peopleTabItems = remember(
+        irisOwnSimilarRow,
         hasCastSection,
         hasMoreLikeThisSection,
         hasTrailerSection,
@@ -2390,7 +2418,7 @@ private fun MetaDetailsContent(
                     )
                 )
             }
-            if (hasMoreLikeThisSection) {
+            if (hasMoreLikeThisSection && !irisOwnSimilarRow) {
                 add(
                     PeopleTabItem(
                         tab = PeopleSectionTab.MORE_LIKE_THIS,
@@ -2420,8 +2448,13 @@ private fun MetaDetailsContent(
         }
     }
     val availablePeopleTabs = remember(peopleTabItems) { peopleTabItems.map { it.tab } }
+    // Iris (maquette 02) : sous le haut de la fiche, « Dans le meme esprit » vient d'abord.
+    val irisFirstPeopleTab = if (IRIS_DETAIL_ENABLED && PeopleSectionTab.MORE_LIKE_THIS in availablePeopleTabs) {
+        PeopleSectionTab.MORE_LIKE_THIS
+    } else PeopleSectionTab.CAST
     val shouldSplitCollection = peopleTabItems.size > 3 && peopleTabItems.any { it.tab == PeopleSectionTab.COLLECTION }
-    val visiblePeopleTabItems = if (shouldSplitCollection) peopleTabItems.filterNot { it.tab == PeopleSectionTab.COLLECTION } else peopleTabItems
+    val visiblePeopleTabItems = (if (shouldSplitCollection) peopleTabItems.filterNot { it.tab == PeopleSectionTab.COLLECTION } else peopleTabItems)
+        .let { items -> if (irisFirstPeopleTab == PeopleSectionTab.MORE_LIKE_THIS) items.sortedBy { if (it.tab == irisFirstPeopleTab) 0 else 1 } else items }
     val hasVisiblePeopleSection = visiblePeopleTabItems.isNotEmpty()
     val hasVisiblePeopleTabs = visiblePeopleTabItems.size > 1
     val showParentalGuide = parentalGuide.isNotEmpty() || parentalGuidePending
@@ -2445,6 +2478,7 @@ private fun MetaDetailsContent(
     }
     val detailV2 = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val initialPeopleTab = when {
+        availablePeopleTabs.contains(irisFirstPeopleTab) -> irisFirstPeopleTab
         availablePeopleTabs.contains(PeopleSectionTab.CAST) -> PeopleSectionTab.CAST
         availablePeopleTabs.isNotEmpty() -> availablePeopleTabs.first()
         else -> PeopleSectionTab.RATINGS
@@ -2524,8 +2558,8 @@ private fun MetaDetailsContent(
     val visiblePeopleTabsList = visiblePeopleTabItems.map { it.tab }
     LaunchedEffect(visiblePeopleTabsList, pendingRestoreType, shouldSplitCollection) {
         if (!peopleTabInteracted && pendingRestoreType == null &&
-            listState.firstVisibleItemIndex == 0 && PeopleSectionTab.CAST in visiblePeopleTabsList) {
-            activePeopleTab = PeopleSectionTab.CAST
+            listState.firstVisibleItemIndex == 0 && irisFirstPeopleTab in visiblePeopleTabsList) {
+            activePeopleTab = irisFirstPeopleTab
             return@LaunchedEffect
         }
         if (visiblePeopleTabsList.isEmpty() || activePeopleTab in visiblePeopleTabsList) return@LaunchedEffect
@@ -2538,7 +2572,9 @@ private fun MetaDetailsContent(
 
     LaunchedEffect(pendingRestoreType, shouldSplitCollection) {
         when (pendingRestoreType) {
-            RestoreTarget.MORE_LIKE_THIS -> activePeopleTab = PeopleSectionTab.MORE_LIKE_THIS
+            RestoreTarget.MORE_LIKE_THIS -> {
+                if (!irisOwnSimilarRow) activePeopleTab = PeopleSectionTab.MORE_LIKE_THIS
+            }
             RestoreTarget.COLLECTION -> {
                 if (!shouldSplitCollection) {
                     activePeopleTab = PeopleSectionTab.COLLECTION
@@ -2642,6 +2678,7 @@ private fun MetaDetailsContent(
     }
 
     val heroDownTarget = when {
+        IRIS_DETAIL_ENABLED && isSeries && seasonDownFocusRequester != null -> seasonDownFocusRequester
         isSeries && seasons.isNotEmpty() && !(seasons.size == 1 && meta.apiType.equals("other", true)) -> selectedSeasonFocusRequester
         isSeries && seasonDownFocusRequester != null -> seasonDownFocusRequester
         hasVisiblePeopleTabs -> activePeopleTabFocusRequester
@@ -2708,44 +2745,30 @@ private fun MetaDetailsContent(
     val backdropHeightPx = remember(localContext) { localContext.resources.displayMetrics.heightPixels.coerceAtLeast(1) }
     val leftGradientBitmap = remember(backgroundColor, backdropWidthPx, backdropHeightPx, isRtl) {
         val w = backdropWidthPx.coerceAtLeast(1)
-        val h = backdropHeightPx.coerceAtLeast(1)
-        val transparent = backgroundColor.copy(alpha = 0f).toArgb()
         val bmp = android.graphics.Bitmap.createBitmap(w, 2, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bmp)
         val fadeWidth = w * LEFT_GRADIENT_FADE_FRACTION
+        // Iris : le voile horizontal du hero de l'accueil (.98 / .92 a 18 % / .72 a 35 % / .34 a
+        // 52 % / .06 a 70 % de la largeur), ramene a la largeur du fondu. C'est lui qui donne a la
+        // maquette 02 son cote gauche sombre, ou le texte se lit sur n'importe quelle image.
+        val alphas = if (IRIS_DETAIL_ENABLED) {
+            floatArrayOf(0.98f, 0.95f, 0.92f, 0.72f, 0.52f, 0.34f, 0.17f, 0.06f, 0f)
+        } else {
+            floatArrayOf(1f, 0.95f, 0.84f, 0.70f, 0.52f, 0.34f, 0.18f, 0.07f, 0f)
+        }
+        val stops = if (IRIS_DETAIL_ENABLED) {
+            floatArrayOf(0f, 0.12f, 0.23f, 0.45f, 0.56f, 0.667f, 0.79f, 0.90f, 1f)
+        } else {
+            floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f)
+        }
+        val colors = IntArray(alphas.size) { backgroundColor.copy(alpha = alphas[it]).toArgb() }
         val shader = if (isRtl) {
             android.graphics.LinearGradient(
-                w.toFloat(), 0f, w - fadeWidth, 0f,
-                intArrayOf(
-                    backgroundColor.copy(alpha = 1f).toArgb(),
-                    backgroundColor.copy(alpha = 0.95f).toArgb(),
-                    backgroundColor.copy(alpha = 0.84f).toArgb(),
-                    backgroundColor.copy(alpha = 0.70f).toArgb(),
-                    backgroundColor.copy(alpha = 0.52f).toArgb(),
-                    backgroundColor.copy(alpha = 0.34f).toArgb(),
-                    backgroundColor.copy(alpha = 0.18f).toArgb(),
-                    backgroundColor.copy(alpha = 0.07f).toArgb(),
-                    transparent
-                ),
-                floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-                android.graphics.Shader.TileMode.CLAMP
+                w.toFloat(), 0f, w - fadeWidth, 0f, colors, stops, android.graphics.Shader.TileMode.CLAMP
             )
         } else {
             android.graphics.LinearGradient(
-                0f, 0f, fadeWidth, 0f,
-                intArrayOf(
-                    backgroundColor.copy(alpha = 1f).toArgb(),
-                    backgroundColor.copy(alpha = 0.95f).toArgb(),
-                    backgroundColor.copy(alpha = 0.84f).toArgb(),
-                    backgroundColor.copy(alpha = 0.70f).toArgb(),
-                    backgroundColor.copy(alpha = 0.52f).toArgb(),
-                    backgroundColor.copy(alpha = 0.34f).toArgb(),
-                    backgroundColor.copy(alpha = 0.18f).toArgb(),
-                    backgroundColor.copy(alpha = 0.07f).toArgb(),
-                    transparent
-                ),
-                floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-                android.graphics.Shader.TileMode.CLAMP
+                0f, 0f, fadeWidth, 0f, colors, stops, android.graphics.Shader.TileMode.CLAMP
             )
         }
         canvas.drawRect(0f, 0f, w.toFloat(), 2f, android.graphics.Paint().apply {
@@ -2754,27 +2777,26 @@ private fun MetaDetailsContent(
         bmp.asImageBitmap()
     }
     val bottomGradientBitmap = remember(backgroundColor, backdropWidthPx, backdropHeightPx) {
-        val w = backdropWidthPx.coerceAtLeast(1)
         val h = backdropHeightPx.coerceAtLeast(1)
-        val transparent = backgroundColor.copy(alpha = 0f).toArgb()
         val bmp = android.graphics.Bitmap.createBitmap(2, h, android.graphics.Bitmap.Config.ARGB_8888)
         val canvas = android.graphics.Canvas(bmp)
-        val startY = h * 0.38f
+        // Iris : UN voile vertical pour toute la hauteur. En haut, il assoit la barre de
+        // navigation ; a partir de 30 % il descend vers le noir, atteint a 82 % -- mesure sur la
+        // maquette 02, ou la rangee « Dans le meme esprit » est posee sur du noir, pas sur l'image.
+        val alphas = if (IRIS_DETAIL_ENABLED) {
+            floatArrayOf(0.66f, 0.40f, 0f, 0f, 0.16f, 0.42f, 0.70f, 0.88f, 0.97f, 1f, 1f)
+        } else {
+            floatArrayOf(0f, 0.05f, 0.18f, 0.38f, 0.60f, 0.78f, 0.91f, 0.97f, 1f)
+        }
+        val stops = if (IRIS_DETAIL_ENABLED) {
+            floatArrayOf(0f, 0.07f, 0.15f, 0.30f, 0.40f, 0.50f, 0.60f, 0.68f, 0.75f, 0.82f, 1f)
+        } else {
+            floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f)
+        }
+        val colors = IntArray(alphas.size) { backgroundColor.copy(alpha = alphas[it]).toArgb() }
+        val startY = if (IRIS_DETAIL_ENABLED) 0f else h * 0.38f
         val shader = android.graphics.LinearGradient(
-            0f, startY, 0f, h.toFloat(),
-            intArrayOf(
-                transparent,
-                backgroundColor.copy(alpha = 0.05f).toArgb(),
-                backgroundColor.copy(alpha = 0.18f).toArgb(),
-                backgroundColor.copy(alpha = 0.38f).toArgb(),
-                backgroundColor.copy(alpha = 0.60f).toArgb(),
-                backgroundColor.copy(alpha = 0.78f).toArgb(),
-                backgroundColor.copy(alpha = 0.91f).toArgb(),
-                backgroundColor.copy(alpha = 0.97f).toArgb(),
-                backgroundColor.copy(alpha = 1f).toArgb()
-            ),
-            floatArrayOf(0f, 0.10f, 0.22f, 0.36f, 0.52f, 0.66f, 0.78f, 0.90f, 1f),
-            android.graphics.Shader.TileMode.CLAMP
+            0f, startY, 0f, h.toFloat(), colors, stops, android.graphics.Shader.TileMode.CLAMP
         )
         canvas.drawRect(0f, 0f, 2f, h.toFloat(), android.graphics.Paint().apply {
             this.shader = shader
@@ -3080,7 +3102,48 @@ private fun MetaDetailsContent(
                         hideLogoDuringTrailer = hideLogoDuringTrailer,
                         isTrailerPlaying = isTrailerPlaying,
                         playButtonFocusRequester = heroPlayButtonFocusRequester,
-                        onMoveDownFromActions = if (synopsisTruncated) {
+                        onChooseVersion = if (isPlayEnabled && !shufflePoolEmpty) heroPlayManualClick else null,
+                        irisLeadNames = irisLeadNames,
+                        irisCastNames = irisCastNames,
+                        // Tant qu'on ne sait pas s'il y a des suggestions, la place leur est gardee.
+                        irisFullScreen = irisOwnSimilarRow && (hasMoreLikeThisSection || !moreLikeThisResolved),
+                        irisFullScreenModifier = Modifier.fillParentMaxHeight(),
+                        irisFirstRowTitle = strTabMoreLikeThis,
+                        irisFirstRowFocus = irisFirstRowFocus,
+                        irisFirstRow = if (irisOwnSimilarRow && hasMoreLikeThisSection) {
+                            {
+                                MoreLikeThisSection(
+                                    items = moreLikeThis,
+                                    listState = moreLikeThisListState,
+                                    sourceLabel = null,
+                                    posterCardCornerRadius = posterCardCornerRadiusDp.dp,
+                                    upFocusRequester = heroPlayFocusRequester,
+                                    downFocusRequester = null,
+                                    sectionFocusRequester = moreLikeSectionFocusRequester,
+                                    restoreItemId = if (!childOverlayVisible && pendingRestoreType == RestoreTarget.MORE_LIKE_THIS) pendingRestoreMoreLikeItemId else null,
+                                    restoreFocusToken = if (pendingRestoreType == RestoreTarget.MORE_LIKE_THIS) restoreFocusToken else 0,
+                                    blockDefaultRestore = pendingRestoreType != null && pendingRestoreType != RestoreTarget.MORE_LIKE_THIS,
+                                    lastFocusedItemId = lastFocusedMoreLikeItemId,
+                                    onLastFocusedItemIdChange = { lastFocusedMoreLikeItemId = it },
+                                    onRestoreFocusHandled = {
+                                        clearPendingRestore()
+                                    },
+                                    isItemWatched = { item -> relatedWatchedStatus["${item.id}|${item.apiType}"] == true },
+                                    onItemFocused = {
+                                        restorePinnedDetailPageIfNudge()
+                                    },
+                                    onItemClick = { item ->
+                                        markMoreLikeThisRestore(item.id)
+                                        onNavigateToDetail(item.id, item.apiType, null)
+                                    },
+                                    windowResetKey = meta.id,
+                                    onItemLongPress = { item ->
+                                        onPosterLongPress(item)
+                                    }
+                                )
+                            }
+                        } else null,
+                        onMoveDownFromActions = if (synopsisBelowActions) {
                             null
                         } else {
                             {
@@ -3119,7 +3182,7 @@ private fun MetaDetailsContent(
                 // Season tabs and episodes for series
                 val showSeasonTabs = isSeries && seasons.isNotEmpty() && !(seasons.size == 1 && meta.apiType.equals("other", ignoreCase = true))
                 val showEpisodesRow = isSeries && seasons.isNotEmpty()
-                if (showSeasonTabs) {
+                if (showSeasonTabs && !IRIS_DETAIL_ENABLED) {
                     detailSection(key = "season_tabs", contentType = "season_tabs", immediate = revealSecondaryImmediately) {
                         Column {
                             Box(
@@ -3157,7 +3220,7 @@ private fun MetaDetailsContent(
                     }
                 }
                 if (showEpisodesRow) {
-                    detailSection(key = "episodes_$selectedSeason", contentType = "episodes", immediate = revealSecondaryImmediately) {
+                    detailSection(key = if (IRIS_DETAIL_ENABLED) "episodes_iris" else "episodes_$selectedSeason", contentType = "episodes", immediate = revealSecondaryImmediately) {
                         val seasonOrder = remember(seasons) { seasonTabOrder(seasons) }
                         val seasonFade = remember {
                             val shown = episodeRowShownSeason.intValue
@@ -3193,6 +3256,164 @@ private fun MetaDetailsContent(
                                         focusHeroFromOffscreen()
                                 }
                         ) {
+                            val arcSeasonEdge: (Int) -> Boolean = onSeasonEdgeReached@{ direction ->
+                                    if (pendingSeasonEdgeFocus != null) return@onSeasonEdgeReached true
+                                    if (pendingRestoreType == RestoreTarget.EPISODE) {
+                                        return@onSeasonEdgeReached false
+                                    }
+                                    val currentIndex = seasonOrder.indexOf(selectedSeason)
+                                    val targetSeason = seasonOrder.getOrNull(currentIndex + direction)
+                                    if (currentIndex < 0 || targetSeason == null) return@onSeasonEdgeReached false
+                                    seasonEdgePageScroll = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
+                                    seasonEdgeFromSeason = selectedSeason
+                                    seasonEdgeKeyLockAt = SystemClock.uptimeMillis()
+                                    // The row is a new list item per season, so the focused card goes away.
+                                    runCatching { seasonEdgeFocusHolder.requestFocus() }
+                                    pendingSeasonEdgeFocus = targetSeason to direction
+                                    onSeasonSelected(targetSeason)
+                                    true
+                                }
+                            val arcRestoreHandled: () -> Unit = {
+                                    val isStaleEpisodeRestore =
+                                        pendingRestoreType == RestoreTarget.EPISODE &&
+                                            pendingRestoreEpisodeId != null &&
+                                            visibleEpisodeRestoreId != null &&
+                                            pendingRestoreEpisodeId != visibleEpisodeRestoreId
+                                    if (!isStaleEpisodeRestore) {
+                                        clearPendingRestore()
+                                    }
+                                }
+                            val arcEpisodeFocused: (Video) -> Unit = { focusedEpisode ->
+                                    lastFocusedEpisodeIdBySeason[selectedSeason] = focusedEpisode.id
+                                    onEpisodeFocusedForPrefetch(focusedEpisode)
+                                    if (lastDetailDpadKey == KeyEvent.KEYCODE_DPAD_UP && !showSeasonTabs) {
+                                        val episodeListItemIndex = 1 + if (showSeasonTabs) 1 else 0
+                                        val episodeItem = listState.layoutInfo.visibleItemsInfo
+                                            .firstOrNull { it.index == episodeListItemIndex }
+                                        if (episodeItem == null || episodeItem.offset < 0) {
+                                            coroutineScope.launch {
+                                                listState.animateScrollToItem(episodeListItemIndex)
+                                            }
+                                        }
+                                    }
+                                }
+                            val arcScrollToEpisodeId: String? = if (lastFocusedEpisodeIdBySeason[selectedSeason] != null) {
+                                    null
+                                } else if (!initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {
+                                    val ntwId = nextToWatch?.nextVideoId
+                                        ?: nextToWatch?.let { ntw -> episodesForSeason.firstOrNull { it.season == ntw.nextSeason && it.episode == ntw.nextEpisode }?.id }
+                                    if (ntwId != null) {
+                                        ntwId
+                                    } else if (nextToWatch != null) {
+                                        // nextToWatch resolved but target is in a different season — mark done and fall through.
+                                        initialEpisodeScrollDone = true
+                                        defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
+                                    } else {
+                                        // nextToWatch not yet calculated — emit null so LaunchedEffect waits.
+                                        null
+                                    }
+                                } else if (lastFocusedEpisodeIdBySeason[selectedSeason] == null && !initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {
+                                    // Initial scroll not yet done; fall back to default only if user hasn't focused anything yet.
+                                    defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
+                                } else null
+                            if (IRIS_DETAIL_ENABLED) {
+                                // Iris (maquettes 07 / 08) : notre dessin, les donnees et le focus d'Arc.
+                                val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
+                                val irisSeasonCounts = remember(meta.videos) {
+                                    meta.videos.distinctBy { it.id }.groupingBy { it.season ?: -1 }.eachCount()
+                                }
+                                val irisWatchedInSeason = episodesForSeason.distinctBy { it.id }.count { v ->
+                                    val k = v.season?.let { s -> v.episode?.let { e -> s to e } }
+                                    k != null && (episodeProgressMap[k]?.isCompleted() == true || watchedEpisodes.contains(k))
+                                }
+                                Row(Modifier.padding(start = detailStartInset)) {
+                                    if (showSeasonTabs) {
+                                        com.nuvio.tv.ui.iris.detail.IrisSeasonRail(
+                                            sc = irisSc,
+                                            seasons = seasonOrder,
+                                            selectedSeason = selectedSeason,
+                                            episodeCount = { s -> irisSeasonCounts[s] ?: 0 },
+                                            isFullyWatched = isSeasonFullyWatched,
+                                            onSeasonSelected = onSeasonSelected,
+                                            onSeasonLongPress = { seasonOptionsDialogSeason = it },
+                                            selectedFocusRequester = selectedSeasonFocusRequester,
+                                            rightFocusRequester = seasonDownFocusRequester,
+                                            upFocusRequester = heroPlayFocusRequester,
+                                            onUpFromTop = { focusHeroFromOffscreen() },
+                                            isFocusEnabled = pendingRestoreType != RestoreTarget.EPISODE,
+                                            height = 360
+                                        )
+                                        Spacer(Modifier.width(irisSc.d(com.nuvio.tv.ui.iris.detail.IRIS_SEASON_RAIL_GAP)))
+                                    }
+                                    Column(Modifier.weight(1f)) {
+                                        com.nuvio.tv.ui.iris.detail.IrisSeasonHeader(
+                                            sc = irisSc,
+                                            season = selectedSeason,
+                                            watched = irisWatchedInSeason,
+                                            total = episodesForSeason.distinctBy { it.id }.size
+                                        )
+                                        Box(
+                                            Modifier.onPreviewKeyEvent { event ->
+                                                val native = event.nativeKeyEvent
+                                                native.keyCode == KeyEvent.KEYCODE_DPAD_UP &&
+                                                    native.action == KeyEvent.ACTION_DOWN &&
+                                                    native.repeatCount == 0 &&
+                                                    focusHeroFromOffscreen()
+                                            }
+                                        ) {
+                                            androidx.compose.runtime.key(selectedSeason) {
+                                                com.nuvio.tv.ui.iris.detail.IrisEpisodesRow(
+                                                    sc = irisSc,
+                                                    episodes = episodesForSeason,
+                                                    episodeProgressMap = episodeProgressMap,
+                                                    episodeRatings = visibleEpisodeImdbRatings,
+                                                    watchedEpisodes = watchedEpisodes,
+                                                    rewatchedEpisodes = rewatchEpisodes,
+                                                    episodeWatchedPendingKeys = episodeWatchedPendingKeys,
+                                                    blurUnwatchedEpisodes = blurUnwatchedEpisodes,
+                                                    episodeOptionsOverlayStyle = episodeOptionsOverlayStyle,
+                                                    onEpisodeClick = episodeClick,
+                                                    canPlayEpisode = canPlayEpisode,
+                                                    onEpisodeManualPlayClick = episodeManualClick,
+                                                    onEpisodeStartFromBeginningClick = { video ->
+                                                        if (canPlayEpisode(video)) markEpisodeRestore(video.id)
+                                                        onEpisodeStartFromBeginningClick(video)
+                                                    },
+                                                    onToggleEpisodeWatched = onToggleEpisodeWatched,
+                                                    onMarkEpisodeRewatched = onMarkEpisodeRewatched,
+                                                    onUnmarkEpisodeRewatched = onUnmarkEpisodeRewatched,
+                                                    showManualPlayOption = showManualPlayOption,
+                                                    onMarkSeasonWatched = onMarkSeasonWatched,
+                                                    onMarkSeasonUnwatched = onMarkSeasonUnwatched,
+                                                    isSeasonFullyWatched = isSeasonFullyWatched(selectedSeason),
+                                                    selectedSeason = selectedSeason,
+                                                    onOpenEpisodeComments = episodeCommentsClick,
+                                                    showOpenEpisodeComments = shouldShowCommentsSection,
+                                                    onMarkPreviousEpisodesWatched = onMarkPreviousEpisodesWatched,
+                                                    upFocusRequester = heroPlayFocusRequester,
+                                                    downFocusRequester = episodesDownFocusRequester,
+                                                    leftFocusRequester = if (showSeasonTabs) selectedSeasonFocusRequester else null,
+                                                    episodeFocusRequesters = seasonEpisodeFocusRequesters,
+                                                    restoreEpisodeId = visibleEpisodeRestoreId,
+                                                    restoreFocusToken = if (pendingRestoreType == RestoreTarget.EPISODE) restoreFocusToken else 0,
+                                                    onRestoreFocusHandled = arcRestoreHandled,
+                                                    onEpisodeFocused = arcEpisodeFocused,
+                                                    scrollToEpisodeId = arcScrollToEpisodeId,
+                                                    onScrollToEpisodeHandled = { initialEpisodeScrollDone = true },
+                                                    anchorEpisodeId = lastFocusedEpisodeIdBySeason[selectedSeason],
+                                                    windowResetKey = meta.id,
+                                                    ratingMedia = { video -> meta.ratingReference(video) },
+                                                    // A gauche du premier episode, on rejoint la colonne des saisons ;
+                                                    // a droite du dernier, la saison suivante, comme chez Arc.
+                                                    onSeasonEdgeReached = { direction ->
+                                                        if (direction < 0 && showSeasonTabs) false else arcSeasonEdge(direction)
+                                                    }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            } else
                             EpisodesRow(
                                 episodes = episodesForSeason,
                                 episodeProgressMap = episodeProgressMap,
@@ -3226,68 +3447,12 @@ private fun MetaDetailsContent(
                                 upFocusRequester = if (showSeasonTabs) selectedSeasonFocusRequester else heroPlayFocusRequester,
                                 downFocusRequester = episodesDownFocusRequester,
                                 episodeFocusRequesters = seasonEpisodeFocusRequesters,
-                                onSeasonEdgeReached = onSeasonEdgeReached@{ direction ->
-                                    if (pendingSeasonEdgeFocus != null) return@onSeasonEdgeReached true
-                                    if (pendingRestoreType == RestoreTarget.EPISODE) {
-                                        return@onSeasonEdgeReached false
-                                    }
-                                    val currentIndex = seasonOrder.indexOf(selectedSeason)
-                                    val targetSeason = seasonOrder.getOrNull(currentIndex + direction)
-                                    if (currentIndex < 0 || targetSeason == null) return@onSeasonEdgeReached false
-                                    seasonEdgePageScroll = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
-                                    seasonEdgeFromSeason = selectedSeason
-                                    seasonEdgeKeyLockAt = SystemClock.uptimeMillis()
-                                    // The row is a new list item per season, so the focused card goes away.
-                                    runCatching { seasonEdgeFocusHolder.requestFocus() }
-                                    pendingSeasonEdgeFocus = targetSeason to direction
-                                    onSeasonSelected(targetSeason)
-                                    true
-                                },
+                                onSeasonEdgeReached = arcSeasonEdge,
                                 restoreEpisodeId = visibleEpisodeRestoreId,
                                 restoreFocusToken = if (pendingRestoreType == RestoreTarget.EPISODE) restoreFocusToken else 0,
-                                onRestoreFocusHandled = {
-                                    val isStaleEpisodeRestore =
-                                        pendingRestoreType == RestoreTarget.EPISODE &&
-                                            pendingRestoreEpisodeId != null &&
-                                            visibleEpisodeRestoreId != null &&
-                                            pendingRestoreEpisodeId != visibleEpisodeRestoreId
-                                    if (!isStaleEpisodeRestore) {
-                                        clearPendingRestore()
-                                    }
-                                },
-                                onEpisodeFocused = { focusedEpisode ->
-                                    lastFocusedEpisodeIdBySeason[selectedSeason] = focusedEpisode.id
-                                    onEpisodeFocusedForPrefetch(focusedEpisode)
-                                    if (lastDetailDpadKey == KeyEvent.KEYCODE_DPAD_UP && !showSeasonTabs) {
-                                        val episodeListItemIndex = 1 + if (showSeasonTabs) 1 else 0
-                                        val episodeItem = listState.layoutInfo.visibleItemsInfo
-                                            .firstOrNull { it.index == episodeListItemIndex }
-                                        if (episodeItem == null || episodeItem.offset < 0) {
-                                            coroutineScope.launch {
-                                                listState.animateScrollToItem(episodeListItemIndex)
-                                            }
-                                        }
-                                    }
-                                },
-                                scrollToEpisodeId = if (lastFocusedEpisodeIdBySeason[selectedSeason] != null) {
-                                    null
-                                } else if (!initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {
-                                    val ntwId = nextToWatch?.nextVideoId
-                                        ?: nextToWatch?.let { ntw -> episodesForSeason.firstOrNull { it.season == ntw.nextSeason && it.episode == ntw.nextEpisode }?.id }
-                                    if (ntwId != null) {
-                                        ntwId
-                                    } else if (nextToWatch != null) {
-                                        // nextToWatch resolved but target is in a different season — mark done and fall through.
-                                        initialEpisodeScrollDone = true
-                                        defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
-                                    } else {
-                                        // nextToWatch not yet calculated — emit null so LaunchedEffect waits.
-                                        null
-                                    }
-                                } else if (lastFocusedEpisodeIdBySeason[selectedSeason] == null && !initialEpisodeScrollDone && pendingRestoreType != RestoreTarget.EPISODE) {
-                                    // Initial scroll not yet done; fall back to default only if user hasn't focused anything yet.
-                                    defaultSeriesVideo?.id?.takeIf { defaultId -> episodesForSeason.any { it.id == defaultId } }
-                                } else null,
+                                onRestoreFocusHandled = arcRestoreHandled,
+                                onEpisodeFocused = arcEpisodeFocused,
+                                scrollToEpisodeId = arcScrollToEpisodeId,
                                 onScrollToEpisodeHandled = {
                                     initialEpisodeScrollDone = true
                                 },
@@ -3299,7 +3464,9 @@ private fun MetaDetailsContent(
                     }
                 }
 
-                if (showParentalGuide) {
+                // Iris : le guide parental quitte le premier ecran, il passe sous les onglets.
+                // Il ne prend pas le focus : aucune navigation n'en depend.
+                if (showParentalGuide && !IRIS_DETAIL_ENABLED) {
                     detailSection(key = "parental_guide", contentType = "parental_guide", immediate = revealSecondaryImmediately) {
                         ParentalGuideSlot(entries = parentalGuide)
                     }
@@ -3309,19 +3476,16 @@ private fun MetaDetailsContent(
                 if (hasVisiblePeopleSection) {
                     if (hasVisiblePeopleTabs) {
                         detailSection(key = "cast_more_like_tabs", contentType = "horizontal_row", immediate = revealSecondaryImmediately) {
-                            PeopleSectionTabs(
-                                activeTab = activePeopleTab,
-                                tabs = visiblePeopleTabItems,
-                                tabsCanFocus = pendingRestoreType != RestoreTarget.COMPANY_OR_NETWORK,
-                                upFocusRequester = seasonDownFocusRequester ?: heroPlayFocusRequester,
-                                contentFocusRequester = when (activePeopleTab) {
+                            val tabsCanFocusArc = pendingRestoreType != RestoreTarget.COMPANY_OR_NETWORK
+                            val tabsUpArc = irisFirstRowFocus ?: seasonDownFocusRequester ?: heroPlayFocusRequester
+                            val tabsContentArc = when (activePeopleTab) {
                                     PeopleSectionTab.CAST -> castSectionFocusRequester
                                     PeopleSectionTab.MORE_LIKE_THIS -> moreLikeSectionFocusRequester
                                     PeopleSectionTab.TRAILER -> trailerSectionFocusRequester
                                     PeopleSectionTab.COLLECTION -> collectionSectionFocusRequester
                                     PeopleSectionTab.RATINGS -> ratingsContentFocusRequester
-                                },
-                                onTabFocused = { tab ->
+                                }
+                            val onTabFocusedArc: (PeopleSectionTab) -> Unit = { tab ->
                                     peopleTabInteracted = true
                                     val lockedTab = when (pendingRestoreType) {
                                         RestoreTarget.MORE_LIKE_THIS -> PeopleSectionTab.MORE_LIKE_THIS
@@ -3336,6 +3500,28 @@ private fun MetaDetailsContent(
                                         activePeopleTab = tab
                                     }
                                 }
+                            if (IRIS_DETAIL_ENABLED) {
+                                // Iris (maquette 07) : nos onglets, le contrat d'Arc.
+                                val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
+                                com.nuvio.tv.ui.iris.detail.IrisDetailTabs(
+                                    sc = irisSc,
+                                    tabs = visiblePeopleTabItems.map {
+                                        com.nuvio.tv.ui.iris.detail.IrisDetailTab(it.tab, it.label, it.focusRequester)
+                                    },
+                                    activeId = activePeopleTab,
+                                    canFocus = tabsCanFocusArc,
+                                    upFocusRequester = tabsUpArc,
+                                    contentFocusRequester = tabsContentArc,
+                                    onTabFocused = { id -> (id as? PeopleSectionTab)?.let(onTabFocusedArc) },
+                                    modifier = Modifier.padding(start = detailStartInset, top = irisSc.d(18), bottom = irisSc.d(6))
+                                )
+                            } else PeopleSectionTabs(
+                                activeTab = activePeopleTab,
+                                tabs = visiblePeopleTabItems,
+                                tabsCanFocus = tabsCanFocusArc,
+                                upFocusRequester = tabsUpArc,
+                                contentFocusRequester = tabsContentArc,
+                                onTabFocused = onTabFocusedArc
                             )
                         }
                     }
@@ -3494,6 +3680,12 @@ private fun MetaDetailsContent(
                                 }
                             }
                         }
+                    }
+                }
+
+                if (showParentalGuide && IRIS_DETAIL_ENABLED) {
+                    detailSection(key = "parental_guide", contentType = "parental_guide", immediate = revealSecondaryImmediately) {
+                        ParentalGuideSlot(entries = parentalGuide)
                     }
                 }
 
@@ -4145,6 +4337,18 @@ private fun BackdropLayer(
                                 alpha = gradientAlphaState.value,
                                 filterQuality = androidx.compose.ui.graphics.FilterQuality.Low
                             )
+                            if (IRIS_DETAIL_ENABLED) {
+                                // Deux pixels de large, etires : un seul rectangle texture de plus.
+                                drawImage(
+                                    bottomGradient,
+                                    srcOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                                    srcSize = androidx.compose.ui.unit.IntSize(bottomGradient.width, bottomGradient.height),
+                                    dstOffset = androidx.compose.ui.unit.IntOffset.Zero,
+                                    dstSize = androidx.compose.ui.unit.IntSize(size.width.toInt(), size.height.toInt()),
+                                    alpha = gradientAlphaState.value,
+                                    filterQuality = androidx.compose.ui.graphics.FilterQuality.Low
+                                )
+                            }
                         }
                     }
                 }
@@ -4166,7 +4370,7 @@ private fun PeopleSectionTabs(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 20.dp, start = detailStartInset, end = NuvioTheme.spacing.xxxl),
+            .padding(top = if (IRIS_DETAIL_ENABLED) 2.dp else 20.dp, start = detailStartInset, end = NuvioTheme.spacing.xxxl),
         verticalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.sm)
     ) {
         @Composable
@@ -4175,9 +4379,9 @@ private fun PeopleSectionTabs(
                 if (index > 0) {
                     Spacer(
                         modifier = Modifier
-                            .padding(horizontal = 10.dp)
+                            .padding(horizontal = if (IRIS_DETAIL_ENABLED) 14.dp else 10.dp)
                             .width(1.dp)
-                            .height(16.dp)
+                            .height(if (IRIS_DETAIL_ENABLED) 18.dp else 16.dp)
                             .background(NuvioTheme.colors.TextPrimary.copy(alpha = 0.45f))
                     )
                 }
@@ -4251,15 +4455,41 @@ private fun PeopleSectionTabButton(
         ),
         scale = CardDefaults.scale(focusedScale = 1.03f)
     ) {
+        // Iris : l'onglet courant EST le titre de section de la maquette (28 px, 500). Au focus,
+        // un filet d'accent le souligne : chez Arc le focus d'un onglet se voyait a peine.
+        val irisAccent = com.nuvio.tv.ui.iris.LocalIrisTheme.current.accent
+        val irisStyle = if (IRIS_DETAIL_ENABLED) {
+            val sc = com.nuvio.tv.ui.iris.rememberIrisScale()
+            androidx.compose.ui.text.TextStyle(
+                fontFamily = com.nuvio.tv.ui.iris.IrisFont,
+                fontSize = sc.irisSp(28),
+                lineHeight = sc.irisSp(36),
+                fontWeight = if (selected || isFocused) FontWeight.Medium else FontWeight.Normal
+            )
+        } else null
         Text(
             text = label,
-            style = MaterialTheme.typography.titleLarge,
+            style = irisStyle ?: MaterialTheme.typography.titleLarge,
             color = when {
                 isFocused -> NuvioTheme.colors.TextPrimary
                 selected -> NuvioTheme.colors.TextPrimary.copy(alpha = 0.92f)
                 else -> NuvioTheme.colors.TextPrimary.copy(alpha = 0.55f)
             },
-            modifier = Modifier.padding(horizontal = NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.xxs)
+            modifier = Modifier
+                .padding(horizontal = NuvioTheme.spacing.xxs, vertical = NuvioTheme.spacing.xxs)
+                .then(
+                    if (IRIS_DETAIL_ENABLED) Modifier.drawWithContent {
+                        drawContent()
+                        if (isFocused) {
+                            val t = 3.dp.toPx()
+                            drawRect(
+                                irisAccent,
+                                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - t),
+                                size = androidx.compose.ui.geometry.Size(size.width, t)
+                            )
+                        }
+                    } else Modifier
+                )
         )
     }
 }

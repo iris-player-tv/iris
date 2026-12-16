@@ -35,7 +35,9 @@ object AutoPlaySelection {
         val installedAddonNames: Set<String>,
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
-        val preferredBingeGroup: String?
+        val preferredBingeGroup: String?,
+        /** Iris : le titre attendu ; un lien qui en designe un autre n'est pas lance. Null = pas de jugement. */
+        val irisIdentity: com.nuvio.tv.core.iris.IrisIdentityTarget? = null
     ) {
         /** A server set to go first is allowed even when the allowed sources list leaves it out. */
         fun allowing(names: Set<String>): Inputs =
@@ -54,7 +56,10 @@ object AutoPlaySelection {
         debridStreamPreferences: DebridStreamPreferences?,
         bingeGroupOnly: Boolean = false
     ): Stream? = StreamAutoPlaySelector.selectAutoPlayStream(
-        streams = streams,
+        // Iris : la preference de langue reduit d'abord les candidats a la meilleure version
+        // disponible. Ce point de passage etant unique, tout le monde choisit pareil.
+        // Avant elle, l'identite : un lien qui designe un autre titre n'est pas un candidat.
+        streams = com.nuvio.tv.core.iris.IrisLanguagePreferences.narrow(inputs.irisIdentity?.filter(streams) ?: streams),
         mode = inputs.mode,
         regexPattern = inputs.regexPattern,
         source = inputs.source,

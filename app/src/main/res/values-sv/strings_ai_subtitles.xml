@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Översätter till %1$s med AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-översättningen stoppades: tjänsten avvisade modellerna</string>
     <string name="ai_subs_stop_rejected">AI-översättningen stoppades: tjänsten avvisade begäran</string>
-    <string name="ai_subs_stop_failing">AI-översättningen stoppades: tjänsten fortsatte ge svar som Arc inte kunde använda</string>
+    <string name="ai_subs_stop_failing">AI-översättningen stoppades: tjänsten fortsatte ge svar som Iris inte kunde använda</string>
     <string name="ai_subs_stop_busy">AI-översättningen stoppades: tjänsten förblev upptagen eller onåbar</string>
     <string name="ai_subs_keys_title">AI-nycklar</string>
     <string name="ai_subs_keys_sub">Din egen nyckel för AI-översättning av undertexter och Scout: Gemini, OpenAI, Claude eller Groq. Läggs till med telefonen och lagras krypterad på den här tv:n.</string>

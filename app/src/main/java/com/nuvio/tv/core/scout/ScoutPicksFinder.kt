@@ -411,6 +411,10 @@ class ScoutPicksFinder @Inject constructor(
     suspend fun discoverSeries(f: TmdbCollectionFilters, page: Int, sortBy: String): List<ScoutPick> =
         discover(f, true, sortBy, page, tmdbSettings.settings.first().language)
 
+    /** Iris (« Ce soir ») : la meme chose pour les films. */
+    suspend fun discoverMovies(f: TmdbCollectionFilters, page: Int, sortBy: String): List<ScoutPick> =
+        discover(f, false, sortBy, page, tmdbSettings.settings.first().language)
+
     private suspend fun discover(f: TmdbCollectionFilters, tv: Boolean, sortBy: String?, page: Int, language: String): List<ScoutPick> {
         val key = BuildConfig.TMDB_API_KEY
         val body = runCatching {

@@ -152,7 +152,9 @@ fun LibraryScreen(
     showBuiltInHeader: Boolean = true,
     onNavigateToDetail: (String, String, String?) -> Unit,
     onNavigateToCatalogSeeAll: (String, String, String) -> Unit = { _, _, _ -> },
-    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {}
+    onCloudPlaybackResolved: (CloudLibraryPlaybackInfo) -> Unit = {},
+    /** Iris : le calendrier n'est plus un onglet de la navigation, on y entre par ici. */
+    onOpenCalendar: (() -> Unit)? = null
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -424,6 +426,21 @@ fun LibraryScreen(
                                     stringResource(R.string.cloud_library_refresh)
                                 }
                             )
+                        }
+                    }
+                } else if (onOpenCalendar != null) {
+                    {
+                        Button(
+                            onClick = onOpenCalendar,
+                            modifier = Modifier.nuvioControlSurface(RoundedCornerShape(12.dp)),
+                            colors = ButtonDefaults.colors(
+                                containerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.BackgroundCard,
+                                focusedContainerColor = if (LocalV2Appearance.current != null) Color.Transparent else NuvioTheme.colors.FocusBackground,
+                                focusedContentColor = if (LocalV2Appearance.current != null) Color.White else NuvioTheme.colors.Primary,
+                                contentColor = NuvioTheme.colors.TextPrimary
+                            )
+                        ) {
+                            Text(stringResource(R.string.nav_calendar))
                         }
                     }
                 } else {

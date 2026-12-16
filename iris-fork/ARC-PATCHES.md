@@ -1,0 +1,87 @@
+# Fichiers d'Arc modifiés par IRIS
+
+Registre tenu à la main. **Toute modification d'un fichier d'Arc ajoute ou met à jour sa ligne ici,
+dans le même commit.** Un fichier d'Arc absent de ce registre ne doit pas différer de `ARC_BASE`.
+
+Pour le vérifier : `git diff --name-status $ARC_BASE HEAD | awk '$1=="M"'` (voir `UPSTREAM`).
+
+Légende du **type** de modification :
+- **aiguillage** : un `if (IRIS_…_ENABLED)` qui appelle notre bloc à la place de celui d'Arc. Peu de lignes, se rejoue facilement.
+- **défaut** : une valeur par défaut d'Arc changée pour Iris. Une ligne, se rejoue facilement.
+- **branchement** : un appel ajouté vers `core/iris` ou `ui/iris`, ou une donnée exposée pour nous.
+- **réécriture** : du code d'Arc modifié sur place. C'est **ce qu'il faut faire disparaître** progressivement.
+
+**Conflit au 15/12** = le fichier est en conflit dans une fusion d'essai avec `arc/main` du 14/12
+(`git merge-tree`, rien d'écrit). Mesure à refaire à chaque intégration.
+
+## Code Kotlin
+
+| fichier (sous `app/src/main/java/com/nuvio/tv/`) | lignes | type | pourquoi | conflit au 15/12 |
+|---|---|---|---|---|
+| `ui/screens/detail/MetaDetailsScreen.kt` | 458 | **réécriture** + aiguillage | Fiche : premier écran Iris, onglets, épisodes, voiles (maquette 02) | **oui** |
+| `ui/v2/navigation/V2TopNavigation.kt` | 371 | **réécriture** | Barre du haut redessinée (logo, onglets, échelle) ; Bibliothèque en plein écran | non |
+| `ui/screens/stream/StreamScreen.kt` | 143 | aiguillage + réécriture | Page Sources Iris (maquettes 09 et 10), mode Cinéma / Précision mémorisé ; lignes d'un autre titre signalées | non |
+| `MainActivity.kt` | 76 | branchement | Intro, pack d'apparence, extras de l'émulateur (`irisPlayerUrl`, `irisPauseOverlay`) | **oui** |
+| `ui/screens/detail/MoreLikeThisSection.kt` | 65 | réécriture | Rangée « Similaires » au format de la maquette 02 | non |
+| `ui/screens/player/PlayerScreen.kt` | 63 | aiguillage | Contrôles Iris, écran de pause Iris, Retour des menus, style de la barre | non |
+| `ui/navigation/NuvioNavHost.kt` | 153 | branchement + aiguillage | Routes Iris (accueil, univers, saga, Ce soir, direct, paramètres), actions du hero ; Recherche Iris (`IRIS_SEARCH_ENABLED`) avec Demande à Scout ; **Bibliothèque Iris** (maquette 12) à la place de celle d'Arc, gardée sur la route morte `arc_library` (15/12) ; **Live Iris** (maquette 14), OK lance le flux sans page des sources | non |
+| `ui/screens/detail/HeroSection.kt` | 50 | aiguillage | Le hero de fiche devient `IrisDetailHero` | **oui** |
+| `ui/screens/detail/MetaDetailsViewModel.kt` | 45 | branchement | Version recommandée, contrôle d'identité du fichier, genre du titre pour « Mes préférences » | non |
+| `core/stream/PrefetchSelectionSupplier.kt` | 58 | branchement | Lecture VFF/VFQ/VOSTFR d'un lien, préférence de langue (et préférences par genre) ; contrôle d'identité ; « aucun lien » | non |
+| `ui/screens/stream/StreamScreenViewModel.kt` | 21 | branchement | Genre du titre (film / série / animé) pour « Mes préférences » ; titre attendu (contrôle d'identité) | non |
+| `ui/screens/player/PlayerRuntimeControllerStreams.kt` | 9 | branchement | Épisode suivant : contrôle d'identité (saison / épisode) | `À VÉRIFIER` |
+| `ui/screens/settings/UiDiagnosticsSettingsRow.kt` | 3 | branchement | Ligne « Iris intro » : fichier choisi (4K60 / 1080p) et chemin de rendu | non |
+| `ui/v2/components/V2Wordmark.kt` | 34 | réécriture | Logo Iris (pack v2) | non |
+| `data/local/V2AppearancePreferenceStore.kt` | 24 | défaut + branchement | Défauts d'apparence Iris (dont la taille de l'interface), sans écraser un réglage existant | **oui** |
+| `ui/screens/library/LibraryScreen.kt` | 19 | branchement | Calendrier depuis la bibliothèque | non |
+| `ui/screens/home/HomeScreen.kt` | 16 | aiguillage | L'accueil devient `IrisHomeRoute` | non |
+| `ui/screens/account/AuthQrSignInScreen.kt` | 14 | réécriture | Restes de la marque Arc | **oui** |
+| `ui/screens/settings/V2PreferenceControls.kt` | 13 | branchement | Réglages Iris (langue, apparence) | non |
+| `ui/components/Synopsis.kt` | 12 | réécriture | Proportions de la maquette 02 | **oui** |
+| `core/stream/SourcePrefetchSignal.kt` | 14 | branchement | Signal de version recommandée ; « aucun lien » pour « Me prévenir » | non |
+| `domain/model/CustomThemeColors.kt` | 11 | défaut | Couleurs Iris | non |
+| `domain/model/LandscapePosterScope.kt` | 10 | défaut | Cartes paysage par défaut | non |
+| `domain/model/V2Appearance.kt` | 10 | défaut | Apparence Iris (halo, bordures, taille de l'interface) | **oui** |
+| `data/repository/TraktAuthService.kt` | 8 | réécriture | Connexion Trakt PKCE sans secret | non |
+| `ui/screens/detail/DetailContentInsets.kt` | 7 | défaut | Marges de la fiche Iris | non |
+| `ui/theme/Theme.kt` | 7 | branchement | Thème Iris (dont la taille de l'interface) | non |
+| `ui/screens/settings/SettingsScreen.kt` | 6 | aiguillage | Page de paramètres Iris (maquette 13) | non |
+| `ui/navigation/Screen.kt` | 14 | branchement | Déclaration des routes Iris (dont `iris_saga/{sagaKey}`, `iris_tonight/{envie}`) | non |
+| `core/scout/ScoutPicksFinder.kt` | 4 | branchement | `discoverMovies` : le moteur de Scout pour les films de « Ce soir » (maquettes 15/16) | non |
+| `domain/model/ThemeAccess.kt` | 4 | défaut | Thème Iris accessible | **oui** |
+| `core/player/AutoPlaySelection.kt` | 9 | branchement | Version recommandée sans lecture automatique ; contrôle d'identité (un lien d'un autre titre n'est pas lancé) | non |
+| `ui/screens/detail/MetaDetailsUiState.kt` | 2 | branchement | Champ exposé à la fiche Iris | non |
+| `data/local/LayoutPreferenceDataStore.kt` | 2 | défaut | Cartes paysage par défaut | non |
+| `data/local/ScoutStore.kt` | 9 | défaut | Scout : onglet du menu, rangées d'accueil et « Comment c'était ? » éteints par défaut (`IRIS_SCOUT_EXTRAS_DEFAULT`, 15/12), sauf « Parce que vous avez regardé » qui reste allumée | à voir |
+| `ui/screens/settings/ThemeSettingsScreen.kt` | 1 | branchement | Entrée apparence Iris | **oui** |
+| `ui/screens/home/ModernHomeModels.kt` | 1 | défaut | Suffixe de type retiré | non |
+| `NuvioApplication.kt` | 1 | branchement | Chargement des préférences de langue Iris | non |
+| `app/src/full/…/updater/UpdateViewModel.kt` | 7 | réécriture | Mise à jour proposée au lancement | non |
+
+Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
+`ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.
+`NewznabClientTest` (15/12) : une réponse de plus dans « film and TV searches… use one name ».
+Bug du test d'Arc, pas d'Iris : une série lance deux requêtes en parallèle (épisode + saison)
+pour une seule réponse préparée, et le test échouait une fois sur deux. Toujours présent sur
+`arc/main` au 15/12 — à signaler à l'auteur.
+
+## Build et distribution
+
+| fichier | pourquoi | conflit au 15/12 |
+|---|---|---|
+| `app/build.gradle.kts` | Updater sur **notre** dépôt (`GITHUB_OWNER`), keystore de debug permanent (`IRIS_DEBUG_KEYSTORE`) | non |
+| `gradle.properties` | Cache Gradle et build parallèle (CI) | non |
+| `.github/workflows/pr-full-debug-build.yml` | Paquet `.iris`, numéro de version `1.1.1-iris.<n>`, contrôle du paquet et de la signature, brouillon de release, tests `core.iris`, **`SCOUT_ENABLED=true`** (15/12) | non |
+
+Le paquet `com.nuvio.tv.test.iris` ne demande **aucune** modification de code : c'est
+`-PnuvioAppIdSuffix=.iris`, une option qu'Arc prévoit déjà. À garder ainsi.
+
+## Ressources
+
+| quoi | pourquoi | conflit au 15/12 |
+|---|---|---|
+| `app_name` et « Nuvio Arc » → « Nuvio Iris » dans **~35 langues** (~700 fichiers `values-*/*.xml`) | Identité | **oui, 74 fichiers** (`strings.xml`, `strings_error_cards.xml` dans 37 langues) |
+| Logos et bannière (`drawable-nodpi/app_logo_wordmark*.png`, `arc_launcher_foreground.webp`, `mipmap-*/banner.webp`) | Identité | **oui, 5 fichiers**, à résoudre en gardant les nôtres |
+| `values/iris.xml`, `values-fr/iris.xml`, `drawable-nodpi/iris_*` | Nouveaux, à nous | jamais |
+
+Le renommage dans les traductions est **la première source de conflits** : voir `MAINTENANCE.md`, chantier 1.

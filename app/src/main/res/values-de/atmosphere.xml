@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Bewegte Effekte sind aus: Dieses Gerät ist dafür zu schwach</string>
     <string name="atmosphere_quiet_animations_off">Bewegte Effekte sind aus, weil Animationen auf diesem Gerät ausgeschaltet sind</string>
     <string name="atmosphere_quiet_hot">Bewegte Effekte pausieren, solange dieses Gerät heiß ist</string>
-    <string name="atmosphere_quiet_slow_frames">Auf der Startseite nach langsamen Bildern auf diesem Gerät pausiert, zurück nach einem Neustart von Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Auf der Startseite nach langsamen Bildern auf diesem Gerät pausiert, zurück nach einem Neustart von Iris</string>
 </resources>

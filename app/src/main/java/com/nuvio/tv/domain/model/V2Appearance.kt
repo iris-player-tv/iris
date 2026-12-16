@@ -46,7 +46,15 @@ data class V2AppearancePreferences(
     /** Obsidian's cut edge on Cinematic Glass and Pure Liquid Dark menus and pop-ups; null follows the quality level. */
     val cutEdges: Boolean? = null,
     /** Nuvio Original: pop-ups in Obsidian's black glass. */
-    val originalObsidian: Boolean = false
+    val originalObsidian: Boolean = false,
+    /** Iris : couleur du logo, en ARGB. Null = elle suit l'accent du theme. */
+    val irisLogoColor: Long? = null,
+    /** Iris : intensite du halo de focus, 0 a 100. Le Design System pose 35. */
+    val irisHaloPercent: Int = 35,
+    /** Iris : epaisseur des bordures de focus, en % de celles du Design System (50 a 200). */
+    val irisBorderPercent: Int = 100,
+    /** Iris : taille de l'interface, en % de la maquette (70 a 110). */
+    val irisScalePercent: Int = 100
 ) {
     fun withGlassPreset(preset: GlassPreset) = copy(
         glassPreset = preset,

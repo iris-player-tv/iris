@@ -974,12 +974,14 @@ private fun Modifier.authGradientBackground(): Modifier = drawWithCache {
     )
     val brush = Brush.linearGradient(
         colorStops = arrayOf(
-            0f to Color(0xFF21113B),
-            0.14f to Color(0xFF21113B),
-            0.26f to Color(0xFF1A0E2F),
-            0.36f to Color(0xFF130A23),
-            0.48f to Color(0xFF0A060F),
-            0.60f to Color(0xFF050408),
+            // Iris : le violet d'Arc, retourne vers notre ambre. Memes paliers,
+            // memes luminances : seule la teinte change.
+            0f to Color(0xFF2E1D08),
+            0.14f to Color(0xFF2E1D08),
+            0.26f to Color(0xFF241706),
+            0.36f to Color(0xFF191004),
+            0.48f to Color(0xFF0D0803),
+            0.60f to Color(0xFF060402),
             0.70f to Color.Black,
             1f to Color.Black
         ),

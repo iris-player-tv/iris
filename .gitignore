@@ -64,3 +64,11 @@ AGENTS.md
 docs/
 status-page/
 sentry.properties
+
+# IRIS : cles et secrets, jamais versionnes
+*.jks
+*.keystore
+*.p12
+*.pem
+.env
+.env.*

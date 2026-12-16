@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Перевод на %1$s с помощью ИИ (%2$s)</string>
     <string name="ai_subs_stop_models">Перевод ИИ остановлен: сервис отклонил модели</string>
     <string name="ai_subs_stop_rejected">Перевод ИИ остановлен: сервис отклонил запрос</string>
-    <string name="ai_subs_stop_failing">Перевод ИИ остановлен: сервис продолжал выдавать ответы, которые Arc не смог использовать</string>
+    <string name="ai_subs_stop_failing">Перевод ИИ остановлен: сервис продолжал выдавать ответы, которые Iris не смог использовать</string>
     <string name="ai_subs_stop_busy">Перевод ИИ остановлен: сервис перегружен или недоступен</string>
     <string name="ai_subs_keys_title">Ключи ИИ</string>
     <string name="ai_subs_keys_sub">Ваш собственный ключ для перевода субтитров ИИ и Scout: Gemini, OpenAI, Claude или Groq. Добавляется с телефона и хранится на этом телевизоре в зашифрованном виде.</string>

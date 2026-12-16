@@ -1,0 +1,71 @@
+name: Garde-fuites
+
+# Bloque un push qui ferait entrer dans ce depot public une cle, un mot de passe ou une
+# information personnelle. Deux controles :
+#  - gitleaks, sur les commits du push (formats de cles connus) ;
+#  - une liste de mots interdits gardee dans le secret IRIS_DENYLIST (un terme par ligne).
+#    La liste n'est jamais ecrite dans le depot ni dans le journal : seuls les fichiers
+#    fautifs sont nommes.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  garde:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Commits a controler
+        id: range
+        run: |
+          BEFORE="${{ github.event.before }}"
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.sha }}"
+          elif [ -n "$BEFORE" ] && ! echo "$BEFORE" | grep -qE '^0+$' && git cat-file -e "$BEFORE" 2>/dev/null; then
+            RANGE="$BEFORE..${{ github.sha }}"
+          else
+            RANGE="${{ github.sha }}~1..${{ github.sha }}"
+          fi
+          echo "range=$RANGE" >> "$GITHUB_OUTPUT"
+          echo "Commits controles : $RANGE ($(git rev-list --count "$RANGE"))"
+
+      - name: gitleaks
+        run: |
+          V=8.21.2
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${V}/gitleaks_${V}_linux_x64.tar.gz" | tar -xz gitleaks
+          ./gitleaks git --no-banner --redact --log-opts="${{ steps.range.outputs.range }}" .
+
+      - name: Mots interdits
+        env:
+          IRIS_DENYLIST: ${{ secrets.IRIS_DENYLIST }}
+        run: |
+          if [ -z "$IRIS_DENYLIST" ]; then
+            echo "::warning::secret IRIS_DENYLIST absent, controle saute"; exit 0
+          fi
+          printf '%s\n' "$IRIS_DENYLIST" | sed '/^[[:space:]]*$/d' > "$RUNNER_TEMP/deny"
+          RANGE="${{ steps.range.outputs.range }}"
+          FAIL=0
+          # Identites des commits (auteur et committer).
+          if git log --format='%an%n%ae%n%cn%n%ce' "$RANGE" | grep -qiF -f "$RUNNER_TEMP/deny"; then
+            echo "::error::une identite de commit contient un terme interdit"; FAIL=1
+          fi
+          # Messages de commit.
+          if git log --format='%B' "$RANGE" | grep -qiF -f "$RUNNER_TEMP/deny"; then
+            echo "::error::un message de commit contient un terme interdit"; FAIL=1
+          fi
+          # Lignes ajoutees, fichier par fichier.
+          for f in $(git diff --name-only --diff-filter=AM "$RANGE"); do
+            if git diff "$RANGE" -- "$f" | grep '^+' | grep -qiF -f "$RUNNER_TEMP/deny"; then
+              echo "::error file=$f::terme interdit dans les lignes ajoutees"; FAIL=1
+            fi
+          done
+          rm -f "$RUNNER_TEMP/deny"
+          exit $FAIL

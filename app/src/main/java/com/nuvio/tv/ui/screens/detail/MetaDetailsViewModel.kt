@@ -179,7 +179,8 @@ class MetaDetailsViewModel @Inject constructor(
     private val addonRepository: com.nuvio.tv.domain.repository.AddonRepository,
     private val calendarComingUp: com.nuvio.tv.ui.screens.home.CalendarComingUpSource,
     private val screensaverController: com.nuvio.tv.core.player.ScreensaverController,
-    private val localizedTitleLookup: com.nuvio.tv.core.tmdb.LocalizedTitleLookup
+    private val localizedTitleLookup: com.nuvio.tv.core.tmdb.LocalizedTitleLookup,
+    private val irisIdentity: com.nuvio.tv.core.iris.IrisIdentityCheck
 ) : ViewModel() {
     private val traceSetup = com.nuvio.tv.core.performance.DetailEntryTrace.mark("viewmodel_setup")
     private val itemId: String = savedStateHandle["itemId"] ?: ""
@@ -228,21 +229,31 @@ class MetaDetailsViewModel @Inject constructor(
 
     /** Fork: details-page source line. Key of the hero-target prefetch; SEARCHING until the supplier signals. */
     private val heroSourceKey = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    /** Iris : tous les noms du film ouvert, pour reperer un fichier qui en designe un autre. Null = inconnu. */
+    private val irisMovieNames = kotlinx.coroutines.flow.MutableStateFlow<Pair<String, com.nuvio.tv.core.usenet.UsenetSearchRequest>?>(null)
     val heroSourceSignal: kotlinx.coroutines.flow.StateFlow<com.nuvio.tv.core.stream.SourcePrefetchSignal?> =
         kotlinx.coroutines.flow.combine(
             heroSourceKey,
             prefetchSelectionSupplier.uiSignals,
             playerSettingsDataStore.playerSettings,
-            streamBadgeSettingsDataStore.settings
-        ) { key, sig, settings, badgeSettings ->
+            streamBadgeSettingsDataStore.settings,
+            irisMovieNames
+        ) { key, sig, settings, badgeSettings, movieNames ->
             when {
-                key == null || !heroSourceLineOn(settings.speculativeStreamSearchEnabled, settings.streamAutoPlayMode) -> null
+                key == null || !irisSourceLineOn(settings.speculativeStreamSearchEnabled, settings.streamAutoPlayMode) -> null
                 sig?.uiKey != key -> com.nuvio.tv.core.stream.SourcePrefetchSignal(
                     key, com.nuvio.tv.core.stream.SourcePrefetchPhase.SEARCHING, null
                 )
-                sig.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.EMPTY -> null
+                // Iris affiche « aucune version retenue » ; la ligne d'Arc, elle, ne dessine rien pour EMPTY.
+                sig.phase == com.nuvio.tv.core.stream.SourcePrefetchPhase.EMPTY -> if (IRIS_DETAIL_ENABLED) sig else null
                 else -> sig.withFileSizeVisibility(badgeSettings.showFileSizeBadges)
             }.withSourceLineVisibility(settings.showSourceLineBadges, settings.showSourceLineReleaseGroup)
+                ?.let { shown ->
+                    val names = movieNames?.takeIf { it.first == key }?.second
+                    if (com.nuvio.tv.core.iris.IrisIdentityCheck.isAnotherMovie(names, shown.releaseName)) {
+                        shown.copy(identitySuspect = true)
+                    } else shown
+                }
         }.stateIn(
             viewModelScope,
             kotlinx.coroutines.flow.SharingStarted.Eagerly,
@@ -250,7 +261,7 @@ class MetaDetailsViewModel @Inject constructor(
         )
 
     val heroSourceLineEnabled: kotlinx.coroutines.flow.StateFlow<Boolean> = playerSettingsDataStore.playerSettings
-        .map { heroSourceLineOn(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode) }
+        .map { irisSourceLineOn(it.speculativeStreamSearchEnabled, it.streamAutoPlayMode) }
         .distinctUntilChanged()
         .stateIn(viewModelScope, kotlinx.coroutines.flow.SharingStarted.Eagerly, false)
 
@@ -310,6 +321,16 @@ class MetaDetailsViewModel @Inject constructor(
         if (key == lastStreamPrefetchKey) return
         lastStreamPrefetchKey = key
         if (source != "episode_focus") heroSourceKey.value = key
+        // Iris : la version recommandee suit les preferences du genre de CE titre.
+        com.nuvio.tv.core.iris.IrisLanguagePreferences.kind = com.nuvio.tv.core.iris.IrisTitleKind.of(
+            type, _uiState.value.meta?.id ?: videoId, _uiState.value.meta?.genres?.joinToString(",")
+        )
+        // Iris : les noms du film, demandes une fois, pour le controle d'identite du lien retenu.
+        if (IRIS_DETAIL_ENABLED && season == null && episode == null && source != "episode_focus") {
+            viewModelScope.launch {
+                irisIdentity.movieNames(videoId, type)?.let { irisMovieNames.value = key to it }
+            }
+        }
         streamPrefetchJob?.cancel()
         streamPrefetchJob = viewModelScope.launch {
             presentationGate.awaitPresentation()
@@ -1208,6 +1229,7 @@ class MetaDetailsViewModel @Inject constructor(
                     tmdbRating = null,
                     moreLikeThis = emptyList(),
                     moreLikeThisSource = null,
+                    moreLikeThisResolved = false,
                     collection = emptyList(),
                     collectionName = null,
                     comments = emptyList(),
@@ -1792,7 +1814,7 @@ class MetaDetailsViewModel @Inject constructor(
                 else -> {
                     val settings = tmdbSettingsDataStore.settings.first()
                     if (!shouldLoadMoreLikeThis(settings)) {
-                        _uiState.update { it.copy(moreLikeThis = emptyList(), moreLikeThisSource = null) }
+                        _uiState.update { it.copy(moreLikeThis = emptyList(), moreLikeThisSource = null, moreLikeThisResolved = true) }
                         return@launch
                     }
                     MoreLikeThisSource.TMDB
@@ -1842,7 +1864,7 @@ class MetaDetailsViewModel @Inject constructor(
                     val tmdbId = tmdbService.ensureTmdbId(meta.id, tmdbLookupType, fallbackImdbId = meta.imdbId)
                         ?: tmdbService.ensureTmdbId(itemId, itemType, fallbackImdbId = meta.imdbId)
                     if (tmdbId.isNullOrBlank()) {
-                        _uiState.update { it.copy(moreLikeThis = emptyList(), moreLikeThisSource = null) }
+                        _uiState.update { it.copy(moreLikeThis = emptyList(), moreLikeThisSource = null, moreLikeThisResolved = true) }
                         return@launch
                     }
 
@@ -1874,7 +1896,8 @@ class MetaDetailsViewModel @Inject constructor(
                 if (state.meta == null || state.meta.id == meta.id) {
                     state.copy(
                         moreLikeThis = recommendations,
-                        moreLikeThisSource = source.takeIf { recommendations.isNotEmpty() }
+                        moreLikeThisSource = source.takeIf { recommendations.isNotEmpty() },
+                        moreLikeThisResolved = true
                     )
                 } else {
                     state
@@ -4272,6 +4295,10 @@ internal fun withTmdbSeasonPosters(meta: Meta, posters: Map<Int, String>): Meta 
     }
     return meta.copy(seasonPosters = meta.seasonPosters + posters, videos = videos)
 }
+
+/** Iris : la version recommandee s'affiche des que la pre-recherche tourne, lecture automatique ou non. */
+internal fun irisSourceLineOn(preSearch: Boolean, autoPlayMode: com.nuvio.tv.data.local.StreamAutoPlayMode): Boolean =
+    if (IRIS_DETAIL_ENABLED) preSearch else heroSourceLineOn(preSearch, autoPlayMode)
 
 internal fun heroSourceLineOn(preSearch: Boolean, autoPlayMode: com.nuvio.tv.data.local.StreamAutoPlayMode): Boolean =
     preSearch && autoPlayMode != com.nuvio.tv.data.local.StreamAutoPlayMode.MANUAL

@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">動くエフェクトはオフです。このデバイスでは性能が足りません</string>
     <string name="atmosphere_quiet_animations_off">このデバイスでアニメーションがオフになっているため、動くエフェクトはオフです</string>
     <string name="atmosphere_quiet_hot">このデバイスが熱いあいだ、動くエフェクトは休止しています</string>
-    <string name="atmosphere_quiet_slow_frames">このデバイスでフレームが遅れたためホームで一時停止中です。Arc を再起動すると戻ります</string>
+    <string name="atmosphere_quiet_slow_frames">このデバイスでフレームが遅れたためホームで一時停止中です。Iris を再起動すると戻ります</string>
 </resources>

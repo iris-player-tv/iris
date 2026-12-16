@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Efek bergerak nonaktif: perangkat ini terlalu lemah untuknya</string>
     <string name="atmosphere_quiet_animations_off">Efek bergerak nonaktif karena animasi dimatikan di perangkat ini</string>
     <string name="atmosphere_quiet_hot">Efek bergerak beristirahat selama perangkat ini panas</string>
-    <string name="atmosphere_quiet_slow_frames">Dijeda di Beranda setelah frame lambat di perangkat ini, kembali saat Arc dimulai ulang</string>
+    <string name="atmosphere_quiet_slow_frames">Dijeda di Beranda setelah frame lambat di perangkat ini, kembali saat Iris dimulai ulang</string>
 </resources>

@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Les effets animés sont désactivés : cet appareil est trop limité pour eux</string>
     <string name="atmosphere_quiet_animations_off">Les effets animés sont désactivés car les animations sont désactivées sur cet appareil</string>
     <string name="atmosphere_quiet_hot">Les effets animés se reposent tant que cet appareil est chaud</string>
-    <string name="atmosphere_quiet_slow_frames">En pause sur Accueil après des images lentes sur cet appareil, de retour au redémarrage d’Arc</string>
+    <string name="atmosphere_quiet_slow_frames">En pause sur Accueil après des images lentes sur cet appareil, de retour au redémarrage d’Iris</string>
 </resources>

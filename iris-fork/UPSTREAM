@@ -1,0 +1,7 @@
+# Dernier commit d'Arc integre ET VALIDE dans IRIS. Ne change qu'apres validation
+# de l'integration sur un vrai appareil (pas au moment du merge).
+# Depot amont : https://github.com/ysosrs123/NuvioTV-Fork (branche main)
+# Chaine : Nuvio TV (NuvioMedia) -> Nuvio Arc (ysosrs123) -> IRIS (iris-player-tv)
+ARC_BASE=b5d115aeedc782fc5251ffb3550a440dc46af5fe
+ARC_BASE_DATE=2026-12-08
+ARC_BASE_SUBJECT='chore: tests and smaller changes'

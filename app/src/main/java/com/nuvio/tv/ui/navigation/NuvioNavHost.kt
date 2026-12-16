@@ -207,6 +207,81 @@ private fun PlaybackNavHost(
             )
         }
 
+        composable(Screen.IrisPreview.route) {
+            com.nuvio.tv.ui.iris.home.IrisHomeDemoScreen()
+        }
+
+        rootComposable(Screen.IrisUniverses.route) {
+            com.nuvio.tv.ui.iris.universes.IrisUniversesScreen(
+                live = false,
+                onOpenFolder = { collectionId, folderId ->
+                    navController.navigate(Screen.FolderDetail.createRoute(collectionId, folderId))
+                },
+                onManage = { navController.navigate(Screen.Collections.route) },
+                onOpenSaga = { navController.navigate(Screen.IrisSaga.createRoute(it)) },
+                onOpenFilm = { itemId, play ->
+                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = "movie", playOnLoad = play))
+                }
+            )
+        }
+
+        composable(
+            route = Screen.IrisSaga.route,
+            arguments = listOf(navArgument("sagaKey") { type = NavType.StringType })
+        ) {
+            com.nuvio.tv.ui.iris.universes.IrisSagaScreen(
+                onOpenFilm = { itemId, play ->
+                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = "movie", playOnLoad = play))
+                },
+                onOpenSaga = { navController.navigate(Screen.IrisSaga.createRoute(it)) }
+            )
+        }
+
+        composable(
+            route = Screen.IrisTonight.route,
+            arguments = listOf(navArgument("envie") { type = NavType.StringType })
+        ) {
+            com.nuvio.tv.ui.iris.tonight.IrisTonightScreen(
+                onOpen = { itemId, itemType, play ->
+                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = itemType, playOnLoad = play))
+                },
+                onAskScout = { navController.navigate(Screen.ScoutAsk.route) }
+            )
+        }
+
+        // Iris : le Live de la maquette 14. OK lance le flux de l'addon du Live, sans page des sources.
+        rootComposable(Screen.IrisLive.route) {
+            com.nuvio.tv.ui.iris.live.IrisLiveScreen(
+                onPlay = { ready ->
+                    val name = com.nuvio.tv.ui.iris.live.liveName(ready.item.name)
+                    navController.navigate(
+                        Screen.Player.createRoute(
+                            streamUrl = ready.url,
+                            title = name,
+                            streamName = ready.stream.name ?: ready.stream.addonName,
+                            headers = ready.stream.behaviorHints?.proxyHeaders?.request,
+                            contentId = ready.item.id,
+                            contentType = ready.item.apiType,
+                            contentName = name,
+                            poster = ready.item.poster,
+                            backdrop = ready.item.background,
+                            videoId = ready.item.id,
+                            addonName = ready.stream.addonName,
+                            addonLogo = ready.stream.addonLogo,
+                            streamDescription = ready.stream.description,
+                            clearKeys = ready.stream.behaviorHints?.clearKeys,
+                            streamType = ready.stream.declaredType
+                        )
+                    )
+                },
+                onOpenDetail = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) },
+                onSeeAllChannels = { catalogId, addonId, type ->
+                    navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
+                },
+                onManage = { navController.navigate(Screen.AddonManager.route) }
+            )
+        }
+
         rootComposable(Screen.Home.route) {
             fun createContinueWatchingRoute(
                 item: ContinueWatchingItem,
@@ -271,6 +346,29 @@ private fun PlaybackNavHost(
                 }
             }
 
+            // Iris : ce que font les trois boutons du hero. Meme destination que la fiche,
+            // avec les drapeaux playOnLoad / manualSelection que la route Detail accepte deja.
+            androidx.compose.runtime.CompositionLocalProvider(
+                com.nuvio.tv.ui.iris.LocalIrisNavigate provides androidx.compose.runtime.remember(navController) {
+                    { route: String -> navController.navigate(route) { launchSingleTop = true } }
+                },
+                com.nuvio.tv.ui.iris.LocalIrisHeroActions provides androidx.compose.runtime.remember(navController) {
+                    com.nuvio.tv.ui.iris.IrisHeroOpen { itemId, itemType, play, manual ->
+                        com.nuvio.tv.core.performance.DetailEntryTrace.begin()
+                        val heroArtwork = HeroBackdropState.consumeArtworkForTitle(itemId, itemType)
+                        navController.navigate(
+                            Screen.Detail.createRoute(
+                                itemId = itemId,
+                                itemType = itemType,
+                                heroBackdropUrl = heroArtwork?.backdropUrl,
+                                heroLogoUrl = heroArtwork?.logoUrl,
+                                playOnLoad = play,
+                                manualSelection = manual
+                            )
+                        )
+                    }
+                }
+            ) {
             HomeScreen(
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -334,6 +432,7 @@ private fun PlaybackNavHost(
                     }
                 }
             )
+            }
         }
 
         composable(
@@ -1373,7 +1472,17 @@ private fun PlaybackNavHost(
         rootComposable(Screen.Search.route) { backStackEntry ->
             val searchViewModel: com.nuvio.tv.ui.screens.search.SearchViewModel =
                 androidx.hilt.navigation.compose.hiltViewModel(backStackEntry)
-            SearchScreen(
+            // Iris : notre page de recherche, sur le meme SearchViewModel (maquette 11).
+            if (com.nuvio.tv.ui.iris.IRIS_SEARCH_ENABLED) com.nuvio.tv.ui.iris.search.IrisSearchScreen(
+                viewModel = searchViewModel,
+                onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
+                    navController.navigate(Screen.Detail.createRoute(itemId = itemId, itemType = itemType, addonBaseUrl = addonBaseUrl))
+                },
+                onOpenDiscover = { navController.navigate(Screen.Discover.route) },
+                onOpenScout = { navController.navigate(Screen.Scout.route) },
+                onOpenSaga = { navController.navigate(Screen.IrisSaga.createRoute(it)) },
+                onAskScout = { question -> navController.navigate(Screen.ScoutAskQuestion.createRoute(question)) }
+            ) else SearchScreen(
                 viewModel = searchViewModel,
                 onAskScout = { question -> navController.navigate(Screen.ScoutAskQuestion.createRoute(question)) },
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
@@ -1413,8 +1522,45 @@ private fun PlaybackNavHost(
             )
         }
 
+        // Iris : la Bibliotheque de la maquette 12 remplace celle d'Arc (gardee plus bas, debranchee).
         rootComposable(Screen.Library.route) {
+            com.nuvio.tv.ui.iris.library.IrisLibraryScreen(
+                onResume = { progress ->
+                    navController.navigate(
+                        Screen.Stream.createRoute(
+                            videoId = progress.videoId,
+                            contentType = progress.contentType,
+                            title = progress.name,
+                            poster = progress.poster,
+                            backdrop = progress.backdrop,
+                            logo = progress.logo,
+                            season = progress.season,
+                            episode = progress.episode,
+                            episodeName = progress.episodeTitle,
+                            genres = null,
+                            year = null,
+                            contentId = progress.contentId,
+                            contentName = progress.name,
+                            // Meme filtre que « Continuer a regarder » sur l'accueil (voir plus haut).
+                            runtime = progress.duration
+                                .takeIf { it > 0L && !isShortPlaceholderDuration(it) }
+                                ?.let { (it / 60_000L).toInt() },
+                            manualSelection = false,
+                            returnToDetailOnBack = progress.contentType.equals("series", ignoreCase = true),
+                            returnToHomeOnBack = false,
+                            startFromBeginning = false,
+                            contentLanguage = null
+                        )
+                    )
+                },
+                onOpenDetail = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) },
+                onOpenSaga = { key -> navController.navigate(Screen.IrisSaga.createRoute(key)) }
+            )
+        }
+
+        rootComposable("arc_library") {
             LibraryScreen(
+                onOpenCalendar = { navController.navigate(Screen.Calendar.route) { launchSingleTop = true } },
                 showBuiltInHeader = !hideBuiltInHeaders,
                 onNavigateToDetail = { itemId, itemType, addonBaseUrl ->
                     navController.navigate(Screen.Detail.createRoute(itemId, itemType, addonBaseUrl))
@@ -1457,9 +1603,10 @@ private fun PlaybackNavHost(
             )
         }
 
+        // Iris : la page Parametres est la notre (maquette 13). Elle affiche les panneaux de
+        // reglages d'Arc dans son cadre ; SettingsScreen, la page d'Arc, n'est plus appelee.
         rootComposable(Screen.Settings.route) {
-            SettingsScreen(
-                showBuiltInHeader = !hideBuiltInHeaders,
+            com.nuvio.tv.ui.iris.settings.IrisSettingsPage(
                 onNavigateToAddons = { navController.navigate(Screen.AddonManager.route) },
                 onNavigateToPlugins = { navController.navigate(Screen.Plugins.route) },
                 onNavigateToScoutTaste = { navController.navigate(Screen.ScoutTaste.route) },

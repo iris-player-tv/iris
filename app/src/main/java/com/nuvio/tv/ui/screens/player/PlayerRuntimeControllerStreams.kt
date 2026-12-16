@@ -2493,6 +2493,10 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                         currentStreamBingeGroup
                     } else {
                         null
+                    },
+                    // Iris : l'episode suivant ne lance pas un fichier d'un autre numero.
+                    irisIdentity = nextVideo.episode?.let { e ->
+                        nextVideo.season?.let { s -> com.nuvio.tv.core.iris.IrisIdentityTarget(season = s, episode = e) }
                     }
                 )
                 fun selectWith(streams: List<Stream>, using: AutoPlaySelection.Inputs): Stream? = AutoPlaySelection.select(
@@ -2548,7 +2552,10 @@ internal fun PlayerRuntimeController.playNextEpisode(userInitiated: Boolean = fa
                             installedAddonNames = installedAddonOrder.toSet(),
                             selectedAddons = effectiveSelectedAddons,
                             selectedPlugins = effectiveSelectedPlugins,
-                            preferredBingeGroup = currentStreamBingeGroup
+                            preferredBingeGroup = currentStreamBingeGroup,
+                            irisIdentity = nextVideo.episode?.let { e ->
+                                nextVideo.season?.let { s -> com.nuvio.tv.core.iris.IrisIdentityTarget(season = s, episode = e) }
+                            }
                         ),
                         debridStreamPreferences = debridStreamPreferences,
                         bingeGroupOnly = true

@@ -208,12 +208,14 @@ class NewznabClientTest {
 
     @Test fun `film and TV searches and downloads all use one name`() = runBlocking {
         MockWebServer().use { server ->
-            server.enqueue(MockResponse().setBody(emptyPage))
-            server.enqueue(MockResponse().setBody(emptyPage))
+            // Iris : trois reponses, pas deux. La serie lance l'episode ET la saison entiere en
+            // meme temps ; avec deux reponses, l'une des deux attendait 20 s puis echouait, et le
+            // test tombait une fois sur deux selon laquelle partait la premiere.
+            repeat(3) { server.enqueue(MockResponse().setBody(emptyPage)) }
             val client = NewznabClient(MemoryStorage())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt1"), NewznabCapabilities())
             client.search(server.indexer(), UsenetSearchRequest(imdbId = "tt2", series = true, season = 1, episode = 2), NewznabCapabilities())
-            repeat(2) {
+            repeat(3) {
                 val request = server.takeRequest()
                 assertEquals("NZBHydra2 9.4.0", request.getHeader("User-Agent"))
                 assertEquals("application/xml", request.getHeader("Accept"))

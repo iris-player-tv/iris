@@ -134,7 +134,7 @@ private enum class ScoutRatePhase { CLOSED, OPENING, OPEN, CLOSING }
  */
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ScoutRateAction(
+internal fun ScoutRateAction(
     rating: com.nuvio.tv.domain.model.ScoutRating?,
     onRate: (com.nuvio.tv.domain.model.ScoutRating?) -> Unit,
     onFocused: () -> Unit,
@@ -273,8 +273,48 @@ fun HeroContentSection(
     onActionsFocusChanged: (Boolean) -> Unit = {},
     sourceSignal: com.nuvio.tv.core.stream.SourcePrefetchSignal? = null,
     sourceLineEnabled: Boolean = false,
-    heroLogoUrl: String? = null
+    heroLogoUrl: String? = null,
+    /** Iris : ouvre le choix de version (la liste des sources) pour la cible du bouton principal. */
+    onChooseVersion: (() -> Unit)? = null,
+    /** Iris : realisation et distribution, tirees des memes donnees que la rangee d'Arc. */
+    irisLeadNames: List<String> = emptyList(),
+    irisCastNames: List<String> = emptyList(),
+    /** Iris, fiche film : le premier ecran entier est le notre, rangee « Dans le meme esprit » comprise. */
+    irisFullScreen: Boolean = false,
+    irisFirstRowTitle: String? = null,
+    irisFirstRowFocus: FocusRequester? = null,
+    irisFirstRow: (@Composable () -> Unit)? = null,
+    /** La hauteur du premier ecran : celle de la liste, donnee par elle (fillParentMaxHeight). */
+    irisFullScreenModifier: Modifier = Modifier
 ) {
+    // Iris dessine le haut de la fiche. Pendant une bande-annonce plein ecran, le rendu d'Arc
+    // (logo seul, en bas) reste le bon : on le garde.
+    if (IRIS_DETAIL_ENABLED && !isTrailerPlaying) {
+        IrisDetailHero(
+            meta = meta, nextToWatch = nextToWatch, onPlayClick = onPlayClick, isPlayEnabled = isPlayEnabled,
+            onPlayLongPress = onPlayLongPress, onChooseVersion = onChooseVersion,
+            isInLibrary = isInLibrary, isLibraryPending = isLibraryPending, onToggleLibrary = onToggleLibrary,
+            onLibraryLongPress = onLibraryLongPress, isMovieWatched = isMovieWatched,
+            isMovieWatchedPending = isMovieWatchedPending, onToggleMovieWatched = onToggleMovieWatched,
+            ratingState = ratingState, onRateClick = onRateClick, trailerAvailable = trailerAvailable,
+            onTrailerClick = onTrailerClick, showRandomEpisodeButton = showRandomEpisodeButton,
+            episodeShuffle = episodeShuffle, shuffleActionPending = shuffleActionPending,
+            onRandomEpisodeClick = onRandomEpisodeClick, randomEpisodeFocusRequester = randomEpisodeFocusRequester,
+            scoutTitle = scoutTitle, scoutAliasId = scoutAliasId, mdbListRatings = mdbListRatings,
+            mdbListRatingOrder = mdbListRatingOrder, hideMetaInfoImdb = hideMetaInfoImdb, tmdbRating = tmdbRating,
+            showFullReleaseDate = showFullReleaseDate, playButtonFocusRequester = playButtonFocusRequester,
+            restorePlayFocusToken = restorePlayFocusToken, onHeroActionFocused = onHeroActionFocused,
+            onMoveDownFromActions = onMoveDownFromActions, onPlayFocusRestored = onPlayFocusRestored,
+            onShowFullDescription = onShowFullDescription, onTruncationChanged = onTruncationChanged,
+            onActionsFocusChanged = onActionsFocusChanged, sourceSignal = sourceSignal,
+            sourceLineEnabled = sourceLineEnabled, heroLogoUrl = heroLogoUrl,
+            irisLeadNames = irisLeadNames, irisCastNames = irisCastNames,
+            fullScreen = irisFullScreen, firstRowTitle = irisFirstRowTitle,
+            firstRowFocus = irisFirstRowFocus, firstRow = irisFirstRow,
+            fullScreenModifier = irisFullScreenModifier
+        )
+        return
+    }
     val context = LocalContext.current
     val v2Hero = com.nuvio.tv.ui.v2.appearance.LocalV2Appearance.current != null
     val isSeriesApi = remember(meta.apiType) {
@@ -813,7 +853,7 @@ private fun ScoutRateButton(
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ActionIconButtonPainter(
+internal fun ActionIconButtonPainter(
     painter: Painter,
     contentDescription: String,
     onClick: () -> Unit,
@@ -865,7 +905,7 @@ private fun ActionIconButtonPainter(
 
 @OptIn(ExperimentalTvMaterial3Api::class, ExperimentalComposeUiApi::class)
 @Composable
-private fun ActionIconButton(
+internal fun ActionIconButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     painter: Painter? = null,
     contentDescription: String,
@@ -990,7 +1030,7 @@ private fun ActionIconButton(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-private fun MetaInfoRow(
+internal fun MetaInfoRow(
     meta: Meta,
     hideImdbRating: Boolean,
     showFullReleaseDate: Boolean = true,

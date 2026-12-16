@@ -473,7 +473,21 @@ fun HomeScreen(
                                 onCatalogItemLongPress = onCatalogItemLongPress
                             )
 
-                            HomeLayout.MODERN -> ModernHomeRoute(
+                            // Iris : l'accueil est celui d'Iris, alimente par le moteur d'Arc.
+                            // Le rendu Modern d'Arc reste dans le code, intact, comme repli.
+                            HomeLayout.MODERN -> if (com.nuvio.tv.ui.iris.IRIS_HOME_ENABLED) IrisHomeRoute(
+                                viewModel = viewModel,
+                                uiState = uiState,
+                                onNavigateToDetail = onNavigateToDetailStable,
+                                onContinueWatchingClick = onContinueWatchingClickStable,
+                                onContinueWatchingStartFromBeginning = onContinueWatchingStartFromBeginningStable,
+                                onContinueWatchingPlayManually = onContinueWatchingPlayManuallyStable,
+                                showContinueWatchingManualPlayOption = effectiveAutoplayEnabled,
+                                onNavigateToFolderDetail = onNavigateToFolderDetailStable,
+                                onNavigateToCatalogSeeAll = onNavigateToCatalogSeeAllStable,
+                                onCatalogItemLongPress = onCatalogItemLongPress,
+                                onFolderLongPress = onFolderLongPress
+                            ) else ModernHomeRoute(
                                 viewModel = viewModel,
                                 uiState = uiState,
                                 onNavigateToDetail = onNavigateToDetailStable,

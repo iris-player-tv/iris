@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Переклад: %1$s, за допомогою ШІ (%2$s)</string>
     <string name="ai_subs_stop_models">Переклад ШІ зупинено: сервіс відхилив моделі</string>
     <string name="ai_subs_stop_rejected">Переклад ШІ зупинено: сервіс відхилив запит</string>
-    <string name="ai_subs_stop_failing">Переклад ШІ зупинено: сервіс постійно надсилав відповіді, які Arc не зміг використати</string>
+    <string name="ai_subs_stop_failing">Переклад ШІ зупинено: сервіс постійно надсилав відповіді, які Iris не зміг використати</string>
     <string name="ai_subs_stop_busy">Переклад ШІ зупинено: сервіс перевантажений або недоступний</string>
     <string name="ai_subs_keys_title">Ключі ШІ</string>
     <string name="ai_subs_keys_sub">Ваш власний ключ для перекладу субтитрів ШІ та Scout: Gemini, OpenAI, Claude або Groq. Додається з телефона й зберігається на цьому телевізорі в зашифрованому вигляді.</string>

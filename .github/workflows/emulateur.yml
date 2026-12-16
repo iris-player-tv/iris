@@ -1,0 +1,564 @@
+name: Capture d'ecran dans un emulateur
+
+# Ne recompile RIEN : prend l'APK arm64 deja produit par un build et le lance
+# dans un emulateur Android, pour regarder l'ecran sans deranger personne.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Numero d'execution du build dont prendre l'APK arm64"
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  capture:
+    name: Capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Autoriser KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -la /dev/kvm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Recuperer l'APK arm64
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Deux pieges ici :
+          #  - avec archive: false, upload-artifact nomme l'artefact d'apres le
+          #    fichier et ignore le champ name ;
+          #  - un APK est un zip, donc `gh run download` le DEBALLE au lieu de
+          #    le poser. On telecharge donc l'archive brute, qui est l'APK.
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/${{ inputs.run_id }}/artifacts" \
+                 --jq '.artifacts[] | select(.name | test("arm64")) | .id' | head -1)
+          [ -n "$ID" ] || { echo "::error::aucun artefact arm64 sur ce build"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ID/zip" > iris-arm64.apk
+          ls -la iris-arm64.apk
+          unzip -l iris-arm64.apk | grep -oE 'lib/[^/]+' | sort -u
+
+      # Le lien public de Google renvoie desormais 403 : on fabrique une video de 10 min
+      # et on la sert au runner, que l'emulateur voit en 10.0.2.2.
+      - name: Video de test pour le lecteur
+        run: |
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
+          mkdir -p /tmp/iris-video
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=24 \
+            -f lavfi -i sine=frequency=440:sample_rate=48000 -t 600 \
+            -c:v libx264 -preset ultrafast -crf 38 -pix_fmt yuv420p \
+            -c:a aac -b:a 64k -movflags +faststart /tmp/iris-video/iris-test.mp4
+          ls -la /tmp/iris-video
+          nohup python3 -m http.server 8000 --directory /tmp/iris-video > /tmp/iris-http.log 2>&1 &
+          sleep 2
+          curl -sI http://127.0.0.1:8000/iris-test.mp4 | head -3
+
+      - name: Demarrer l'emulateur, installer, capturer
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          NUVIO_TEST_EMAIL: ${{ secrets.NUVIO_TEST_EMAIL }}
+          NUVIO_TEST_PASSWORD: ${{ secrets.NUVIO_TEST_PASSWORD }}
+        with:
+          # Runner x86_64 : c'est le seul a exposer /dev/kvm chez GitHub, les
+          # runners ARM ne l'ont pas. Les images x86_64 d'API 30 et plus
+          # traduisent les binaires ARM, donc notre APK arm64 s'y installe.
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_c
+          ram-size: 4096M
+          disk-size: 6G
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          # Ce script tourne sous /usr/bin/sh, pas bash : pas de heredoc dans
+          # une substitution de commande, d'ou le script Python dans un fichier.
+          script: |
+            # Une television, pas une tablette : les captures doivent ressembler
+            # a un vrai ecran de salon.
+            # En francais : sinon les libelles d'Arc sortent en anglais.
+            adb root || true
+            sleep 5
+            adb shell "setprop persist.sys.locale fr-FR; setprop ctl.restart zygote" || true
+            sleep 20
+            adb wait-for-device
+            adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
+            adb shell getprop persist.sys.locale
+            adb shell wm size 1920x1080
+            adb shell wm density 320
+
+            adb install -r -g iris-arm64.apk
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity
+            sleep 40
+            adb shell screencap -p /sdcard/01-connexion.png
+            adb pull /sdcard/01-connexion.png .
+
+            adb shell uiautomator dump /sdcard/vues-connexion.xml || true
+            adb pull /sdcard/vues-connexion.xml . || true
+
+            python3 .github/ci/approuver_connexion.py vues-connexion.xml || echo "::warning::approbation du code impossible"
+
+            sleep 40
+            adb shell screencap -p /sdcard/02-apres-connexion.png
+            adb pull /sdcard/02-apres-connexion.png .
+            adb shell uiautomator dump /sdcard/vues-apres.xml || true
+            adb pull /sdcard/vues-apres.xml . || true
+
+            sleep 35
+            adb shell screencap -p /sdcard/03-accueil.png
+            adb pull /sdcard/03-accueil.png .
+            adb shell uiautomator dump /sdcard/vues-accueil.xml || true
+            adb pull /sdcard/vues-accueil.xml . || true
+
+            # La fiche d'un film (Inception), puis ses sources : Droite = « Choisir la version ».
+            adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt1375666" com.nuvio.tv.test.iris
+            sleep 35
+            adb shell screencap -p /sdcard/05-fiche-film.png
+            adb pull /sdcard/05-fiche-film.png .
+            # Haut : la barre de navigation prend le focus. Bas : retour au bouton principal.
+            adb shell input keyevent 19
+            sleep 2
+            adb shell screencap -p /sdcard/05b-fiche-barre.png
+            adb pull /sdcard/05b-fiche-barre.png . || true
+            adb shell input keyevent 20
+            sleep 2
+            # Bas : la rangee sous le hero. Haut : retour au bouton principal.
+            adb shell input keyevent 20
+            sleep 4
+            adb shell screencap -p /sdcard/05c-fiche-rangee.png
+            adb pull /sdcard/05c-fiche-rangee.png . || true
+            adb shell input keyevent 19
+            sleep 3
+            adb shell screencap -p /sdcard/05d-fiche-retour.png
+            adb pull /sdcard/05d-fiche-retour.png . || true
+            # La rangee d'actions jusqu'au bout, puis la bulle « Noter pour les recommandations »
+            # -- OK seulement si c'est bien ce bouton qui a le focus (sinon ce serait la
+            # bande-annonce). Retour ferme la bulle, puis Gauche ramene sur Lire.
+            for n in 1 2 3 4 5 6 7 8; do adb shell input keyevent 22; sleep 1; done
+            sleep 1
+            adb shell screencap -p /sdcard/05e-fiche-actions-fin.png
+            adb pull /sdcard/05e-fiche-actions-fin.png . || true
+            adb shell uiautomator dump /sdcard/vues-fiche.xml || true
+            adb pull /sdcard/vues-fiche.xml . || true
+            # Une commande par ligne : l'action de l'emulateur lance chaque ligne a part, un
+            # if sur plusieurs lignes y est une erreur de syntaxe (vu le 15/12).
+            grep -Eq 'content-desc="(Noter pour les recommandations|Rate for recommendations)"[^>]*focused="true"' vues-fiche.xml && touch scout-ok || echo "Bouton Scout absent ou sans focus"
+            [ -f scout-ok ] && adb shell input keyevent 23 || true
+            sleep 2
+            [ -f scout-ok ] && adb shell screencap -p /sdcard/05f-fiche-bulle-note.png || true
+            [ -f scout-ok ] && adb pull /sdcard/05f-fiche-bulle-note.png . || true
+            [ -f scout-ok ] && adb shell input keyevent 4 || true
+            sleep 2
+            adb shell screencap -p /sdcard/05g-fiche-bulle-fermee.png
+            adb pull /sdcard/05g-fiche-bulle-fermee.png . || true
+            # Retour sur « Choisir la version » : trois crans a gauche depuis « Noter » (Deja vu,
+            # Favori, Choisir la version) -- huit crans sortaient de la rangee (vu le 15/12).
+            for n in 1 2 3; do adb shell input keyevent 21; sleep 1; done
+            sleep 1
+            adb shell screencap -p /sdcard/05h-fiche-choisir.png
+            adb pull /sdcard/05h-fiche-choisir.png . || true
+            adb shell input keyevent 23
+            sleep 30
+            adb shell screencap -p /sdcard/06-sources.png
+            adb pull /sdcard/06-sources.png .
+            # La page des sources d'Iris : Bas (2e version), puis Haut jusqu'au choix du mode,
+            # Droite + OK (Precision), Bas (1re ligne), Gauche (filtres).
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/06b-sources-bas.png
+            adb pull /sdcard/06b-sources-bas.png . || true
+            adb shell input keyevent 19
+            sleep 1
+            adb shell input keyevent 19
+            sleep 2
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 23
+            sleep 4
+            adb shell screencap -p /sdcard/06c-precision.png
+            adb pull /sdcard/06c-precision.png . || true
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/06d-precision-liste.png
+            adb pull /sdcard/06d-precision-liste.png . || true
+            adb shell input keyevent 21
+            sleep 2
+            adb shell screencap -p /sdcard/06e-filtres.png
+            adb pull /sdcard/06e-filtres.png . || true
+            adb shell input keyevent 22
+            sleep 2
+            adb shell screencap -p /sdcard/06f-retour-liste.png
+            adb pull /sdcard/06f-retour-liste.png . || true
+            # « Mes preferences » : Droite (le panneau), OK (la page), Droite (1re langue),
+            # OK (la prendre), Bas (la deplacer), OK (la poser), Retour (sans enregistrer).
+            adb shell input keyevent 22
+            sleep 2
+            adb shell screencap -p /sdcard/06g-panneau-preferences.png
+            adb pull /sdcard/06g-panneau-preferences.png . || true
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/06h-mes-preferences.png
+            adb pull /sdcard/06h-mes-preferences.png . || true
+            adb shell input keyevent 22
+            sleep 2
+            adb shell input keyevent 23
+            sleep 1
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/06i-deplacement.png
+            adb pull /sdcard/06i-deplacement.png . || true
+            adb shell input keyevent 23
+            sleep 1
+            adb shell input keyevent 4
+            sleep 3
+            adb shell screencap -p /sdcard/06j-retour-sources.png
+            adb pull /sdcard/06j-retour-sources.png . || true
+            adb shell input keyevent 4
+            sleep 3
+            # La fiche d'une serie (Severance).
+            adb shell am start -a android.intent.action.VIEW -d "nuvio://series/tt11280740" com.nuvio.tv.test.iris
+            sleep 35
+            adb shell screencap -p /sdcard/07-fiche-serie.png
+            adb pull /sdcard/07-fiche-serie.png .
+            # Bas : du hero a l'episode a reprendre (maquette 07).
+            adb shell input keyevent 20
+            sleep 4
+            adb shell screencap -p /sdcard/07b-episodes.png
+            adb pull /sdcard/07b-episodes.png . || true
+            # Gauche : la colonne des saisons.
+            adb shell input keyevent 21
+            sleep 1
+            adb shell input keyevent 21
+            sleep 3
+            adb shell screencap -p /sdcard/07c-saisons.png
+            adb pull /sdcard/07c-saisons.png . || true
+            # Droite puis Bas : les onglets du bas de fiche.
+            adb shell input keyevent 22
+            sleep 2
+            adb shell input keyevent 20
+            sleep 3
+            adb shell screencap -p /sdcard/07d-onglets.png
+            adb pull /sdcard/07d-onglets.png . || true
+            adb shell input keyevent 20
+            sleep 3
+            adb shell screencap -p /sdcard/07e-sous-onglets.png
+            adb pull /sdcard/07e-sous-onglets.png . || true
+
+            # Le lecteur (maquette 11), sur une video de test servie par le runner, habillee en Mentalist S1E12.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --es irisPlayerUrl "http://10.0.2.2:8000/iris-test.mp4" --es irisTitle "Mentalist" --es irisYear "2008" --es irisContentId "tt1196946" --es irisContentType "series" --ei irisSeason 1 --ei irisEpisode 12 --es irisLogo "https://image.tmdb.org/t/p/w500/yY0k9mFuP3NQCJrabZi8LudPakG.png"
+            sleep 45
+            adb shell screencap -p /sdcard/15-lecteur-0-lecture.png
+            adb pull /sdcard/15-lecteur-0-lecture.png . || true
+            # OK : pause, et les commandes apparaissent.
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/15-lecteur-1-commandes.png
+            adb pull /sdcard/15-lecteur-1-commandes.png . || true
+            # Droite jusqu'au bout de la rangee : le bouton « … ».
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/15-lecteur-2-menu.png
+            adb pull /sdcard/15-lecteur-2-menu.png . || true
+            # Bas : Sous-titres, OK : son menu.
+            adb shell input keyevent 20
+            sleep 1
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/15-lecteur-3-sous-titres.png
+            adb pull /sdcard/15-lecteur-3-sous-titres.png . || true
+            # Retour : revient au menu, puis le ferme.
+            adb shell input keyevent 4
+            sleep 2
+            adb shell screencap -p /sdcard/15-lecteur-4-retour-menu.png
+            adb pull /sdcard/15-lecteur-4-retour-menu.png . || true
+            adb shell input keyevent 4
+            sleep 2
+            adb shell screencap -p /sdcard/15-lecteur-5-retour.png
+            adb pull /sdcard/15-lecteur-5-retour.png . || true
+
+            # La pause prolongee : le reglage d'Arc est eteint par defaut, l'option l'allume.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --es irisPlayerUrl "http://10.0.2.2:8000/iris-test.mp4" --es irisTitle "Mentalist" --es irisYear "2008" --es irisContentId "tt1196946" --es irisContentType "series" --ei irisSeason 1 --ei irisEpisode 12 --es irisLogo "https://image.tmdb.org/t/p/w500/yY0k9mFuP3NQCJrabZi8LudPakG.png" --ez irisPauseOverlay true
+            sleep 45
+            adb shell screencap -p /sdcard/16-0-avant-pause.png
+            adb pull /sdcard/16-0-avant-pause.png . || true
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/16-1-apres-ok.png
+            adb pull /sdcard/16-1-apres-ok.png . || true
+            # Retour range les commandes ; la pause prolongee arrive quelques secondes apres.
+            adb shell input keyevent 4
+            sleep 15
+            adb shell screencap -p /sdcard/16-pause.png
+            adb pull /sdcard/16-pause.png . || true
+            # OK : reprise, comme chez Arc.
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/16b-reprise.png
+            adb pull /sdcard/16b-reprise.png . || true
+
+            # L'accueil de reference d'Iris, en donnees de demonstration : c'est la
+            # capture a comparer au prototype, a resolution identique.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --ez irisPreview true
+            sleep 30
+            adb shell screencap -p /sdcard/04-iris-reference.png
+            adb pull /sdcard/04-iris-reference.png .
+
+            # La telecommande. Bas (2e rangee), Droite, puis OK sur un film : le focus doit
+            # monter aux boutons du hero, fige sur ce film. Retour doit redescendre sur la carte.
+            adb shell input keyevent 20
+            sleep 2
+            adb shell input keyevent 22
+            sleep 2
+            adb shell screencap -p /sdcard/08-carte-2e-rangee.png
+            adb pull /sdcard/08-carte-2e-rangee.png .
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/09-ok-monte-au-hero.png
+            adb pull /sdcard/09-ok-monte-au-hero.png .
+            adb shell input keyevent 22
+            sleep 2
+            adb shell screencap -p /sdcard/10-hero-droite.png
+            adb pull /sdcard/10-hero-droite.png .
+            adb shell input keyevent 4
+            sleep 3
+            adb shell screencap -p /sdcard/11-retour-sur-la-carte.png
+            adb pull /sdcard/11-retour-sur-la-carte.png .
+
+            # L'intro d'Iris : demarrage a froid, une rafale de captures pendant qu'elle joue.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity
+            # Une commande par ligne : l'action execute le script ligne a ligne, une boucle
+            # ecrite sur plusieurs lignes y est une erreur de syntaxe.
+            for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb shell screencap -p /sdcard/intro-$i.png; done
+            for i in 01 02 03 04 05 06 07 08 09 10 11 12 13 14; do adb pull /sdcard/intro-$i.png . || true; done
+            sleep 20
+            adb shell screencap -p /sdcard/12-accueil-apres-intro.png
+            adb pull /sdcard/12-accueil-apres-intro.png .
+
+            # La page Apparence et le bloc de reglages d'Iris (apercu, accent, logo, halo, bordures).
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --ez irisAppearance true
+            sleep 30
+            adb shell screencap -p /sdcard/13-apparence-0.png
+            adb pull /sdcard/13-apparence-0.png .
+            for n in 1 2 3 4 5; do adb shell input keyevent 20; sleep 1; adb shell input keyevent 20; sleep 1; adb shell input keyevent 20; sleep 2; adb shell screencap -p /sdcard/13-apparence-$n.png; adb pull /sdcard/13-apparence-$n.png . || true; done
+
+            # La page Parametres d'Iris (maquette 13) : le rail, « General », puis une page
+            # d'Arc dans notre cadre, ses onglets, et le retour au rail.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --ez irisSettings true
+            sleep 30
+            adb shell screencap -p /sdcard/14-parametres-0-rail.png
+            adb pull /sdcard/14-parametres-0-rail.png . || true
+            # Droite : dans le panneau, sur le premier interrupteur.
+            adb shell input keyevent 22
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-1-intro.png
+            adb pull /sdcard/14-parametres-1-intro.png . || true
+            # Bas : les couleurs. Bas : les lignes a chevron.
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/14-parametres-2-couleurs.png
+            adb pull /sdcard/14-parametres-2-couleurs.png . || true
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/14-parametres-3-ligne.png
+            adb pull /sdcard/14-parametres-3-ligne.png . || true
+            # La 1re ligne a chevron est « Ce soir » (les envies de l'accueil) : OK l'ouvre,
+            # Droite prend la poignee, OK + Bas deplace l'envie, OK la pose, puis on la remet
+            # en place (OK + Haut + OK) pour ne pas changer l'accueil des captures suivantes.
+            adb shell input keyevent 23
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-3a-ce-soir.png
+            adb pull /sdcard/14-parametres-3a-ce-soir.png . || true
+            adb shell input keyevent 22
+            sleep 1
+            adb shell input keyevent 23
+            sleep 1
+            adb shell input keyevent 20
+            sleep 2
+            adb shell screencap -p /sdcard/14-parametres-3b-ce-soir-deplacement.png
+            adb pull /sdcard/14-parametres-3b-ce-soir-deplacement.png . || true
+            adb shell input keyevent 23
+            sleep 1
+            adb shell input keyevent 23
+            sleep 1
+            adb shell input keyevent 19
+            sleep 1
+            adb shell input keyevent 23
+            sleep 1
+            # Droite : les autres envies.
+            adb shell input keyevent 22
+            sleep 2
+            adb shell screencap -p /sdcard/14-parametres-3c-ce-soir-autres.png
+            adb pull /sdcard/14-parametres-3c-ce-soir-autres.png . || true
+            adb shell input keyevent 4
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-3d-retour-general.png
+            adb pull /sdcard/14-parametres-3d-retour-general.png . || true
+            # Bas : la recherche de reglages d'Arc.
+            adb shell input keyevent 20
+            sleep 2
+            # OK : la recherche de reglages d'Arc, ouverte dans notre panneau. Retour : la ligne.
+            adb shell input keyevent 23
+            sleep 4
+            adb shell screencap -p /sdcard/14-parametres-4-recherche.png
+            adb pull /sdcard/14-parametres-4-recherche.png . || true
+            adb shell input keyevent 4
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-5-retour-ligne.png
+            adb pull /sdcard/14-parametres-5-retour-ligne.png . || true
+            # On repart d'une page neuve (le clavier de la recherche peut avoir pris un Retour) :
+            # le rail. Bas : Lecture. Bas : Apparence.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity --ez irisSettings true
+            sleep 30
+            adb shell input keyevent 20
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-6-lecture.png
+            adb pull /sdcard/14-parametres-6-lecture.png . || true
+            adb shell input keyevent 20
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-7-apparence.png
+            adb pull /sdcard/14-parametres-7-apparence.png . || true
+            # Droite : la premiere ligne de la page. Haut autant qu'il faut : les onglets.
+            adb shell input keyevent 22
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-8-dans-la-page.png
+            adb pull /sdcard/14-parametres-8-dans-la-page.png . || true
+            adb shell input keyevent 19
+            sleep 1
+            adb shell input keyevent 19
+            sleep 2
+            adb shell input keyevent 22
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-9-onglet.png
+            adb pull /sdcard/14-parametres-9-onglet.png . || true
+            # Gauche deux fois : retour au rail, sur Apparence.
+            adb shell input keyevent 21
+            sleep 1
+            adb shell input keyevent 21
+            sleep 3
+            adb shell screencap -p /sdcard/14-parametres-10-retour-rail.png
+            adb pull /sdcard/14-parametres-10-retour-rail.png . || true
+
+            # Recherche et Univers d'Iris (maquettes 11 et 04), par la barre du haut.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity
+            sleep 40
+            for i in 1 2 3 4 5; do adb shell input keyevent 19; sleep 1; done
+            adb shell screencap -p /sdcard/17-0-barre.png; adb pull /sdcard/17-0-barre.png . || true
+            adb shell input keyevent 22; sleep 1; adb shell input keyevent 23; sleep 8
+            adb shell screencap -p /sdcard/17-1-recherche.png; adb pull /sdcard/17-1-recherche.png . || true
+            # Le champ doit avoir le focus clavier avant de taper : on le vise dans l'arbre des vues.
+            adb shell uiautomator dump /sdcard/vues-recherche.xml || true; adb pull /sdcard/vues-recherche.xml . || true
+            adb shell input tap $(python3 .github/ci/centre_vue.py vues-recherche.xml --classe EditText || echo 960 200); sleep 2
+            adb shell input text dune; sleep 15
+            adb shell screencap -p /sdcard/17-2-recherche-dune.png; adb pull /sdcard/17-2-recherche-dune.png . || true
+            adb shell input keyevent 20; sleep 2; adb shell input keyevent 20; sleep 2
+            adb shell screencap -p /sdcard/17-3-resultats.png; adb pull /sdcard/17-3-resultats.png . || true
+            for i in 1 2 3 4 5 6; do adb shell input keyevent 19; sleep 1; done
+            adb shell input keyevent 22; sleep 1; adb shell input keyevent 23; sleep 15
+            adb shell screencap -p /sdcard/18-0-univers.png; adb pull /sdcard/18-0-univers.png . || true
+            adb shell input keyevent 20; sleep 1; adb shell input keyevent 20; sleep 1; adb shell input keyevent 20; sleep 6
+            adb shell screencap -p /sdcard/18-1-univers-cartes.png; adb pull /sdcard/18-1-univers-cartes.png . || true
+            adb shell input keyevent 23; sleep 12
+            adb shell screencap -p /sdcard/18-2-saga.png; adb pull /sdcard/18-2-saga.png . || true
+            adb shell input keyevent 4; sleep 4
+            adb shell screencap -p /sdcard/18-3-retour-univers.png; adb pull /sdcard/18-3-retour-univers.png . || true
+            # Du bandeau de la saga en cours vers « Toutes mes sagas », puis retour en haut.
+            for i in 1 2 3 4; do adb shell input keyevent 20; sleep 2; done
+            adb shell screencap -p /sdcard/18-4-toutes-mes-sagas.png; adb pull /sdcard/18-4-toutes-mes-sagas.png . || true
+            for i in 1 2 3 4; do adb shell input keyevent 19; sleep 2; done
+            adb shell screencap -p /sdcard/18-5-retour-bandeau.png; adb pull /sdcard/18-5-retour-bandeau.png . || true
+
+            # « Ce soir » (maquettes 15 et 16) : la rangee d'accueil, puis la page.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity
+            sleep 40
+            adb shell input keyevent 20; sleep 3
+            adb shell screencap -p /sdcard/19-0-accueil-ce-soir.png; adb pull /sdcard/19-0-accueil-ce-soir.png . || true
+            adb shell input keyevent 22; sleep 8
+            adb shell screencap -p /sdcard/19-1-envie-hero.png; adb pull /sdcard/19-1-envie-hero.png . || true
+            adb shell uiautomator dump /sdcard/vues-ce-soir.xml || true; adb pull /sdcard/vues-ce-soir.xml . || true
+            adb shell input tap $(python3 .github/ci/centre_vue.py vues-ce-soir.xml --texte "Soirée cinéma|Movie night" || echo 0 0); sleep 20
+            adb shell screencap -p /sdcard/19-2-page-ce-soir.png; adb pull /sdcard/19-2-page-ce-soir.png . || true
+            for i in 1 2 3; do adb shell input keyevent 20; sleep 2; done
+            adb shell input keyevent 22; sleep 4
+            adb shell screencap -p /sdcard/19-3-selection.png; adb pull /sdcard/19-3-selection.png . || true
+
+            # Bibliotheque et Live d'Iris (maquettes 12 et 14), par la barre du haut.
+            adb shell am force-stop com.nuvio.tv.test.iris
+            adb shell am start -n com.nuvio.tv.test.iris/com.nuvio.tv.MainActivity
+            sleep 40
+            for i in 1 2 3 4 5; do adb shell input keyevent 19; sleep 1; done
+            for i in 1 2 3; do adb shell input keyevent 22; sleep 1; done
+            adb shell input keyevent 23; sleep 15
+            adb shell screencap -p /sdcard/20-0-bibliotheque.png; adb pull /sdcard/20-0-bibliotheque.png . || true
+            adb shell input keyevent 20; sleep 3
+            adb shell screencap -p /sdcard/20-1-onglets.png; adb pull /sdcard/20-1-onglets.png . || true
+            adb shell input keyevent 22; sleep 4
+            adb shell screencap -p /sdcard/20-2-onglet-films.png; adb pull /sdcard/20-2-onglet-films.png . || true
+            adb shell input keyevent 21; sleep 3; adb shell input keyevent 20; sleep 3
+            adb shell screencap -p /sdcard/20-3-rangee.png; adb pull /sdcard/20-3-rangee.png . || true
+            adb shell input keyevent 20; sleep 3; adb shell input keyevent 20; sleep 3
+            adb shell screencap -p /sdcard/20-4-rangees-bas.png; adb pull /sdcard/20-4-rangees-bas.png . || true
+            for i in 1 2 3 4 5 6 7 8; do adb shell input keyevent 19; sleep 1; done
+            adb shell input keyevent 22; sleep 1; adb shell input keyevent 23; sleep 25
+            adb shell screencap -p /sdcard/21-0-live.png; adb pull /sdcard/21-0-live.png . || true
+            adb shell input keyevent 20; sleep 4
+            adb shell screencap -p /sdcard/21-1-live-chaines.png; adb pull /sdcard/21-1-live-chaines.png . || true
+            adb shell input keyevent 20; sleep 4
+            adb shell screencap -p /sdcard/21-2-live-a-ne-pas-manquer.png; adb pull /sdcard/21-2-live-a-ne-pas-manquer.png . || true
+
+            adb logcat -d -t 600 > logcat.txt || true
+
+      # Le depot est public, donc ses artefacts aussi : les captures montrent un compte
+      # reel. Elles ne sortent que chiffrees (AES-256, cle dans le secret
+      # IRIS_CAPTURE_KEY). Sans la cle, rien n'est publie.
+      - name: Chiffrer les captures
+        if: always()
+        env:
+          IRIS_CAPTURE_KEY: ${{ secrets.IRIS_CAPTURE_KEY }}
+        run: |
+          rm -f captures.tar.enc
+          [ -n "$IRIS_CAPTURE_KEY" ] || { echo "::warning::pas de cle, captures non publiees"; exit 0; }
+          tar -cf captures.tar --ignore-failed-read *.png *.xml logcat.txt 2>/dev/null || true
+          [ -s captures.tar ] || exit 0
+          openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in captures.tar -out captures.tar.enc -pass env:IRIS_CAPTURE_KEY
+          rm -f captures.tar
+
+      - name: Publier les captures (chiffrees)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: captures
+          path: captures.tar.enc
+          if-no-files-found: ignore
+          retention-days: 3

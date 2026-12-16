@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">האפקטים הנעים כבויים: המכשיר הזה חלש מדי בשבילם</string>
     <string name="atmosphere_quiet_animations_off">האפקטים הנעים כבויים כי ההנפשות כבויות במכשיר הזה</string>
     <string name="atmosphere_quiet_hot">האפקטים הנעים נחים כל עוד המכשיר הזה חם</string>
-    <string name="atmosphere_quiet_slow_frames">מושהה בבית אחרי פריימים איטיים במכשיר הזה, יחזור כש-Arc יופעל מחדש</string>
+    <string name="atmosphere_quiet_slow_frames">מושהה בבית אחרי פריימים איטיים במכשיר הזה, יחזור כש-Iris יופעל מחדש</string>
 </resources>

@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Tłumaczenie na: %1$s za pomocą AI (%2$s)</string>
     <string name="ai_subs_stop_models">Tłumaczenie AI zatrzymane: usługa odrzuciła modele</string>
     <string name="ai_subs_stop_rejected">Tłumaczenie AI zatrzymane: usługa odrzuciła żądanie</string>
-    <string name="ai_subs_stop_failing">Tłumaczenie AI zatrzymane: usługa wciąż zwracała odpowiedzi, których Arc nie mógł użyć</string>
+    <string name="ai_subs_stop_failing">Tłumaczenie AI zatrzymane: usługa wciąż zwracała odpowiedzi, których Iris nie mógł użyć</string>
     <string name="ai_subs_stop_busy">Tłumaczenie AI zatrzymane: usługa jest zajęta lub niedostępna</string>
     <string name="ai_subs_keys_title">Klucze AI</string>
     <string name="ai_subs_keys_sub">Twój własny klucz do tłumaczenia napisów przez AI i Scout: Gemini, OpenAI, Claude lub Groq. Dodawany z telefonu i przechowywany na tym telewizorze w postaci zaszyfrowanej.</string>

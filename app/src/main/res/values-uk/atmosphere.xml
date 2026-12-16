@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Рухомі ефекти вимкнено: цей пристрій для них заслабкий</string>
     <string name="atmosphere_quiet_animations_off">Рухомі ефекти вимкнено, бо на цьому пристрої вимкнено анімацію</string>
     <string name="atmosphere_quiet_hot">Рухомі ефекти відпочивають, поки цей пристрій гарячий</string>
-    <string name="atmosphere_quiet_slow_frames">Призупинено на «Головній» після повільних кадрів на цьому пристрої, повернеться після перезапуску Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Призупинено на «Головній» після повільних кадрів на цьому пристрої, повернеться після перезапуску Iris</string>
 </resources>

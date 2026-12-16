@@ -28,7 +28,9 @@ fun resolveAppTheme(
     entitlements: CosmeticEntitlements
 ): AppTheme {
     if (selectedTheme == null) {
-        return AppTheme.GLASS
+        // Iris : le theme personnalise porte le doré du Design System. Un theme deja choisi
+        // par l'utilisateur n'est pas null et n'est donc jamais ecrase.
+        return AppTheme.CUSTOM
     }
     return if (selectedTheme in availableAppThemes(entitlements)) {
         selectedTheme

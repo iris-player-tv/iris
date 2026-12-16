@@ -1,9 +1,14 @@
 package com.nuvio.tv.domain.model
 
+/**
+ * Iris : le degrade du Design System v1. `second` est l'accent (#FFC36B) et c'est aussi la
+ * couleur que `resolveCustomThemeColors` garde seule quand le compte n'est pas supporter,
+ * donc le doré d'Iris est le meme dans les deux cas.
+ */
 data class CustomThemeColors(
-    val first: Int = 0xB75AFF,
-    val second: Int = 0xEC70A9,
-    val third: Int = 0xFFB37A
+    val first: Int = 0xFFE4AC,
+    val second: Int = 0xFFC36B,
+    val third: Int = 0xE79A32
 ) {
     init {
         require(listOf(first, second, third).all { it in 0..0xFFFFFF })

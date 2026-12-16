@@ -21,7 +21,19 @@ data class SourcePrefetchSignal(
     val fileSizeBytes: Long? = null,
     val badgesHidden: Boolean = false,
     /** The size badge counts in units of 1000, as the winner's own text writes its size. */
-    val decimalFileSize: Boolean = false
+    val decimalFileSize: Boolean = false,
+    /** Iris : ce qu'on va entendre (VFF, VFQ...), lu dans le texte du lien retenu. Null = non precise. */
+    val version: com.nuvio.tv.core.iris.IrisAudioVersion? = null,
+    /** Iris : la version a ete LUE dans les pistes du fichier, et pas seulement declaree par son nom. */
+    val versionVerified: Boolean = false,
+    /** Iris : le nom du fichier retenu, pour le confronter au titre de la fiche. */
+    val releaseName: String? = null,
+    /** Iris : ce nom designe manifestement un autre film. Pose par la fiche, pas par le classement. */
+    val identitySuspect: Boolean = false,
+    /** Iris : l'etat de cache annonce pour le lien retenu, quand le debrideur l'a dit. */
+    val cacheState: com.nuvio.tv.domain.model.StreamDebridCacheState? = null,
+    /** Iris : la recherche n'a rapporte AUCUN lien (pas seulement aucun gagnant). */
+    val noSources: Boolean = false
 )
 
 /** The winner's size for the line, and whether its own text counts it in units of 1000. */

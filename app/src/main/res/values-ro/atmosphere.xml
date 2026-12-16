@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Efectele în mișcare sunt oprite: acest dispozitiv este prea slab pentru ele</string>
     <string name="atmosphere_quiet_animations_off">Efectele în mișcare sunt oprite deoarece animațiile sunt dezactivate pe acest dispozitiv</string>
     <string name="atmosphere_quiet_hot">Efectele în mișcare se odihnesc cât timp acest dispozitiv este fierbinte</string>
-    <string name="atmosphere_quiet_slow_frames">Întrerupt pe Acasă după cadre lente pe acest dispozitiv, revine la repornirea Arc</string>
+    <string name="atmosphere_quiet_slow_frames">Întrerupt pe Acasă după cadre lente pe acest dispozitiv, revine la repornirea Iris</string>
 </resources>

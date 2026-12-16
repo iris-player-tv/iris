@@ -1,0 +1,4 @@
+# Regles par defaut de gitleaks. Les cles publiques connues d'Arc/Nuvio (cle "publishable"
+# du serveur Nuvio, fournie par la CI) ne sont jamais ecrites dans le depot.
+[extend]
+useDefault = true

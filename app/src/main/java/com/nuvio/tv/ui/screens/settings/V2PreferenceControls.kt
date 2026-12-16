@@ -11,6 +11,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,6 +82,18 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     } }
                 )
             }
+            val irisLanguage by com.nuvio.tv.core.iris.IrisLanguagePreferences.profile.collectAsState()
+            V2ChoiceRow(
+                title = stringResource(R.string.iris_language_title),
+                subtitle = stringResource(R.string.iris_language_hint),
+                selected = irisLanguage,
+                options = listOf(
+                    com.nuvio.tv.core.iris.IrisLanguageProfile.FRANCE_FIRST to stringResource(R.string.iris_language_france_first),
+                    com.nuvio.tv.core.iris.IrisLanguageProfile.VOSTFR_FIRST to stringResource(R.string.iris_language_vostfr_first),
+                    com.nuvio.tv.core.iris.IrisLanguageProfile.OFF to stringResource(R.string.iris_language_off)
+                ),
+                onSelect = { value -> com.nuvio.tv.core.iris.IrisLanguagePreferences.set(context, value) }
+            )
             V2ChoiceRow(
                 title = stringResource(R.string.v2_visual_style_title),
                 selected = appearance.visualStyle,

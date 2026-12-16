@@ -53,8 +53,8 @@ class LayoutProfileDefaultsTest {
         val stored = MutableStateFlow<Preferences>(emptyPreferences())
         every { factory.get(1, "layout_settings") } returns mockk<DataStore<Preferences>> { every { data } returns stored }
         val layout = LayoutPreferenceDataStore(factory, manager)
-        assertEquals(LandscapePosterScope.OFF, layout.landscapePosterScope.first())
-        assertFalse(layout.modernLandscapePostersEnabled.first())
+        assertEquals(LandscapePosterScope.HOME_ONLY, layout.landscapePosterScope.first())
+        assertTrue(layout.modernLandscapePostersEnabled.first())
         stored.value = preferencesOf(legacy to true)
         assertEquals(LandscapePosterScope.HOME_ONLY, layout.landscapePosterScope.first())
         assertTrue(layout.modernLandscapePostersEnabled.first())

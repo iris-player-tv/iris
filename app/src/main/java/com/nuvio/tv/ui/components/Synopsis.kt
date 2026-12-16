@@ -80,7 +80,11 @@ fun SynopsisDescription(
     upFocusRequester: FocusRequester? = null,
     downFocusRequester: FocusRequester? = null,
     onFocused: () -> Unit = {},
-    onTruncationChanged: (Boolean) -> Unit = {}
+    onTruncationChanged: (Boolean) -> Unit = {},
+    /** Iris pose sa typographie ; sans rien, c'est le rendu d'Arc. */
+    textStyle: androidx.compose.ui.text.TextStyle? = null,
+    textColor: Color? = null,
+    readMoreStyle: androidx.compose.ui.text.TextStyle? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
     var isTruncated by rememberSaveable(description, maxLines) { mutableStateOf(false) }
@@ -140,10 +144,10 @@ fun SynopsisDescription(
     ) {
         Text(
             text = description,
-            style = MaterialTheme.typography.bodyMedium.copy(
+            style = (textStyle ?: MaterialTheme.typography.bodyMedium).copy(
                 textDirection = description.contentTextDirection()
             ),
-            color = NuvioTheme.colors.TextPrimary,
+            color = textColor ?: NuvioTheme.colors.TextPrimary,
             maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
             onTextLayout = { result ->
@@ -155,7 +159,7 @@ fun SynopsisDescription(
         if (isTruncated) {
             Text(
                 text = stringResource(R.string.hero_synopsis_read_more),
-                style = MaterialTheme.typography.labelMedium,
+                style = readMoreStyle ?: MaterialTheme.typography.labelMedium,
                 color = if (isFocused) {
                     NuvioTheme.colors.TextPrimary
                 } else {

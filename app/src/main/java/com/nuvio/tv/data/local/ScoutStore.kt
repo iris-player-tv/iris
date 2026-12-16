@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import com.nuvio.tv.ui.iris.IRIS_SCOUT_EXTRAS_DEFAULT
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -243,20 +244,22 @@ class ScoutStore @Inject constructor(
 
     internal fun readSettings(p: Preferences) = ScoutSettings(
         ratingsEnabled = p[ratingsEnabled] ?: true,
-        askAfterFilm = p[askAfterFilm] ?: true,
-        pickedRow = p[pickedRow] ?: true,
-        genreRows = p[genreRows] ?: p[pickedRow] ?: true,
+        // Iris : ce qui deborde de l'ecran Scout est eteint par defaut (IRIS_SCOUT_EXTRAS_DEFAULT).
+        askAfterFilm = p[askAfterFilm] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
+        pickedRow = p[pickedRow] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
+        genreRows = p[genreRows] ?: p[pickedRow] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
+        // Iris : « Parce que vous avez regarde X » reste allumee (15/12) -- Ce soir n'a rien de lie a un titre precis.
         becauseRow = p[becauseRow] ?: true,
-        gemsRow = p[gemsRow] ?: true,
+        gemsRow = p[gemsRow] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
         tilesRow = p[tilesRow] ?: false,
-        mixesRow = p[mixesRow] ?: true,
+        mixesRow = p[mixesRow] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
         leaveOutGenres = p[leaveOutGenres].orEmpty().mapNotNull(String::toIntOrNull).toSet(),
         leaveOutLanguages = p[leaveOutLanguages].orEmpty(),
         savedSlices = p[savedSlices].orEmpty().split(",").filter(String::isNotBlank),
         tasteRow = p[tasteRow] ?: "titles",
         sendToTrackers = p[sendToTrackers] ?: false,
         useTrackerRatings = p[useTrackerRatings] ?: true,
-        menuVisible = p[menuVisible] ?: true,
+        menuVisible = p[menuVisible] ?: IRIS_SCOUT_EXTRAS_DEFAULT,
         countryShelf = p[countryShelf] ?: true
     )
 

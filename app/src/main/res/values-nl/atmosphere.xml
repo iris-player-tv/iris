@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Bewegende effecten staan uit: dit apparaat is er te zwak voor</string>
     <string name="atmosphere_quiet_animations_off">Bewegende effecten staan uit omdat animaties op dit apparaat zijn uitgeschakeld</string>
     <string name="atmosphere_quiet_hot">Bewegende effecten rusten zolang dit apparaat warm is</string>
-    <string name="atmosphere_quiet_slow_frames">Gepauzeerd op Home na trage beelden op dit apparaat, terug zodra Arc opnieuw start</string>
+    <string name="atmosphere_quiet_slow_frames">Gepauzeerd op Home na trage beelden op dit apparaat, terug zodra Iris opnieuw start</string>
 </resources>

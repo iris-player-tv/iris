@@ -25,7 +25,9 @@ class PrefetchSelectionSupplier @Inject constructor(
     private val bingeGroupCacheDataStore: BingeGroupCacheDataStore,
     private val debridSettingsDataStore: DebridSettingsDataStore,
     private val streamBadgePresentation: com.nuvio.tv.core.streams.StreamBadgePresentation,
-    private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams
+    private val serverStreams: com.nuvio.tv.data.mediaserver.ServerStreams,
+    /** Iris : le controle d'identite (absent des tests d'Arc, qui construisent la classe a la main). */
+    private val irisIdentityCheck: com.nuvio.tv.core.iris.IrisIdentityCheck? = null
 ) {
 
     private val signalStore = SourcePrefetchSignalStore()
@@ -56,7 +58,9 @@ class PrefetchSelectionSupplier @Inject constructor(
         } else {
             emptySet()
         }
-        val selection = rank(groups, contentId, bingeOverride, preferredServerNames, serverFirstNames)
+        // Iris : le titre attendu, pour ne pas annoncer ni preparer le fichier d'un autre titre.
+        val irisIdentity = irisIdentityCheck?.target(videoId ?: contentId, type, season, episode)
+        val selection = rank(groups, contentId, bingeOverride, preferredServerNames, serverFirstNames, irisIdentity)
         // Local ranking excludes provider resolution and media I/O.
         val winnerLabel = if (selection == null) "none" else "yes"
         android.util.Log.i(
@@ -66,7 +70,30 @@ class PrefetchSelectionSupplier @Inject constructor(
         )
         if (selection == null) {
             if (uiKey != null) {
-                signalStore.publish(generation, SourcePrefetchSignal(uiKey, SourcePrefetchPhase.EMPTY, null))
+                // Iris : la version recommandee ne depend PAS de la lecture automatique. Sans
+                // gagnant d'Arc (mode manuel, ou aucun lien ne passe ses regles), on annonce la
+                // premiere ligne de la version preferee -- celle que la liste Cinema met en tete.
+                val pick = irisRecommendation(groups, preferredServerNames, irisIdentity)
+                signalStore.publish(
+                    generation,
+                    if (pick == null) SourcePrefetchSignal(
+                        uiKey, SourcePrefetchPhase.EMPTY, null,
+                        noSources = groups.all { it.streams.isEmpty() }
+                    )
+                    else {
+                        val preferences = debridSettingsDataStore.settings.first().streamPreferences
+                        val (sizeBytes, decimalSize) = sourceLineFileSize(pick)
+                        SourcePrefetchSignal(
+                            uiKey, SourcePrefetchPhase.RANKED,
+                            preferences?.let { com.nuvio.tv.core.debrid.DirectDebridStreamFilter.factsFor(pick, it) },
+                            streamBadgePresentation.badgesFor(pick), sizeBytes, decimalFileSize = decimalSize,
+                            version = com.nuvio.tv.core.iris.IrisVersionReader.of(pick),
+                            versionVerified = com.nuvio.tv.core.iris.IrisVersionReader.isVerified(pick),
+                            releaseName = com.nuvio.tv.core.iris.IrisVersionReader.releaseNameOf(pick),
+                            cacheState = pick.debridCacheStatus?.state
+                        )
+                    }
+                )
             }
             return null
         }
@@ -77,7 +104,11 @@ class PrefetchSelectionSupplier @Inject constructor(
             val badges = streamBadgePresentation.badgesFor(selection.winner)
             val (sizeBytes, decimalSize) = sourceLineFileSize(selection.winner)
             val rankedSignal = SourcePrefetchSignal(uiKey, SourcePrefetchPhase.RANKED, facts, badges,
-                sizeBytes, decimalFileSize = decimalSize)
+                sizeBytes, decimalFileSize = decimalSize,
+                version = com.nuvio.tv.core.iris.IrisVersionReader.of(selection.winner),
+                versionVerified = com.nuvio.tv.core.iris.IrisVersionReader.isVerified(selection.winner),
+                releaseName = com.nuvio.tv.core.iris.IrisVersionReader.releaseNameOf(selection.winner),
+                cacheState = selection.winner.debridCacheStatus?.state)
             signalStore.publish(generation, rankedSignal)
         }
         // Ranking is local. Provider create/resolve/unrestrict and media URL access
@@ -99,7 +130,8 @@ class PrefetchSelectionSupplier @Inject constructor(
         contentId: String?,
         bingeOverride: String?,
         preferredServerNames: Set<String>,
-        serverFirstNames: Set<String> = emptySet()
+        serverFirstNames: Set<String> = emptySet(),
+        irisIdentity: com.nuvio.tv.core.iris.IrisIdentityTarget? = null
     ): PrefetchedSelection? {
         val settings = playerSettingsDataStore.playerSettings.first()
         if (settings.streamAutoPlayMode == StreamAutoPlayMode.MANUAL) return null
@@ -136,7 +168,8 @@ class PrefetchSelectionSupplier @Inject constructor(
             installedAddonNames = installedAddonOrder.toSet(),
             selectedAddons = settings.streamAutoPlaySelectedAddons,
             selectedPlugins = settings.streamAutoPlaySelectedPlugins,
-            preferredBingeGroup = preferredBingeGroup
+            preferredBingeGroup = preferredBingeGroup,
+            irisIdentity = irisIdentity
         )
 
         // Same server order as the stream screen, so a winner ranked here also holds there.
@@ -161,6 +194,20 @@ class PrefetchSelectionSupplier @Inject constructor(
             winner = winner,
             candidates = allStreams
         )
+    }
+
+    /** La premiere ligne de la version preferee, dans l'ordre ou l'ecran des sources la montre. */
+    private suspend fun irisRecommendation(
+        groups: List<AddonStreams>,
+        preferredServerNames: Set<String>,
+        irisIdentity: com.nuvio.tv.core.iris.IrisIdentityTarget?
+    ): com.nuvio.tv.domain.model.Stream? {
+        // Sans preference de langue, Iris n'a rien a recommander de son cote.
+        if (!com.nuvio.tv.core.iris.IrisLanguagePreferences.active()) return null
+        val installedAddonOrder = addonRepository.getInstalledAddons().first().enabledAddons().map { it.displayName }
+        val ordered = StreamAutoPlaySelector.orderAddonStreams(groups, installedAddonOrder, preferredServerNames)
+            .flatMap { it.streams }
+        return com.nuvio.tv.core.iris.IrisLanguagePreferences.narrow(irisIdentity?.filter(ordered) ?: ordered).firstOrNull()
     }
 
     private companion object {
