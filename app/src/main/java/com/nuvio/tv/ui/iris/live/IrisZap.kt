@@ -24,6 +24,7 @@ import com.nuvio.tv.R
 import com.nuvio.tv.ui.iris.IrisColors
 import com.nuvio.tv.ui.iris.IrisFont
 import com.nuvio.tv.ui.iris.rememberIrisScale
+import com.nuvio.tv.ui.iris.s
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

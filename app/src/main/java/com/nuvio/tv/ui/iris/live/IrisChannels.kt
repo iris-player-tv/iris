@@ -24,14 +24,19 @@ enum class IrisChannelTheme(@StringRes val label: Int) {
     OTHER(R.string.iris_live_theme_other)
 }
 
-/** Une chaine telle qu'IRIS l'affiche : son nom propre, son numero TNT, son theme, son guide. */
+/**
+ * Une chaine telle qu'IRIS l'affiche : son nom propre, son numero TNT, son theme, son guide.
+ * [variants] = tous les flux que la source donne pour elle (« HD », « FHD », « (BACKUP) », « 4K »,
+ * autres orthographes), le meilleur d'abord : si l'un ne repond pas, on essaie le suivant.
+ */
 data class IrisChannel(
     val item: MetaPreview,
     val name: String,
     val number: Int?,
     val theme: IrisChannelTheme,
     /** L'identifiant de la chaine dans le guide des programmes ; null = pas de programme. */
-    val epgId: String?
+    val epgId: String?,
+    val variants: List<MetaPreview> = listOf(item)
 )
 
 /** Ce que le guide dit d'une chaine a l'instant : l'emission en cours et la suivante. */
@@ -58,15 +63,59 @@ private val EPG_ALIASES: Map<String, String> = mapOf(
 )
 
 /**
- * Le nom propre d'une chaine : sans les variantes (« HD », « FHD », « (BACKUP) ») ni la mention
- * « [LIVE DURING EVENTS ONLY] » que la source colle a certains flux.
+ * Les mentions de qualite et de secours que la source colle au nom, OU QU'ELLES SOIENT
+ * (« TF 1 ULTRA 4K », « CANAL+ 4K ULTRA », « AMAZON PRIME 1 HD+ », « [LIVE DURING EVENTS ONLY] »).
+ *
+ * LES « 4K » DE LA SOURCE SONT FAUSSES (constate sur la tele le 16/12 : le panneau du lecteur
+ * affiche du 1080p). On n'affiche donc jamais la mention, et ces flux passent en secours, apres la
+ * version normale.
  */
-private val CHANNEL_SUFFIX = Regex(
-    """(\s*\[[^\]]*\]|\s+(FHD|UHD|4K|HD\+?|SD|HEVC|\(BACKUP\)|\(\d+\)))+\s*$""",
+private val CHANNEL_TAGS = Regex(
+    """\[[^\]]*\]|\((BACKUP|\d+)\)|(?<![\w+])(FHD|UHD|4K|ULTRA|HD\+|HD|SD|HEVC)(?![\w+])""",
     RegexOption.IGNORE_CASE
 )
+private val SPACES = Regex("""\s+""")
 
-internal fun channelBaseName(raw: String): String = CHANNEL_SUFFIX.replace(liveName(raw).trim(), "").trim()
+internal fun channelBaseName(raw: String): String =
+    CHANNEL_TAGS.replace(liveName(raw), " ").replace(SPACES, " ").trim()
+
+/**
+ * La source ecrit la meme chaine de plusieurs facons (« CINE FRISSON », « CINE+ FRISSION 4K »,
+ * « CINE+ ISSON », « CANAL PLUS C NEMA » avec l'accent perdu, « TFI » pour TF1…). Releve sur sa
+ * liste du 16/12 : cle normalisee de la source -> cle retenue.
+ */
+private val SPELLINGS: Map<String, String> = mapOf(
+    "cheri25" to "cherie25", "tfi" to "tf1", "tf1seriesetfilm" to "tf1seriesfilms", "equipe" to "lequipe",
+    "canal" to "canalplus", "canalpluscnema" to "canalpluscinema", "canalpluscinemas" to "canalpluscinema",
+    "canalsport" to "canalplussport", "canalseries" to "canalplusseries", "canaldecale" to "canalplusdecale",
+    "canalfamily" to "canalplusfamily",
+    "cineplusfrission" to "cineplusfrisson", "cineplusisson" to "cineplusfrisson", "classicc" to "cineplusclassic",
+    "natgeo" to "nationalgeographic", "natgeowild" to "nationalgeographicwild",
+    "nationalgeowild" to "nationalgeographicwild",
+    "nickelodeonjr" to "nickelodeonjunior", "nickjunior" to "nickelodeonjunior", "nickelodeon4teen" to "nickelodeonteen",
+    "seasons" to "season", "rtsdeux" to "rts2", "rtsune" to "rts1", "toutelhistoire" to "toutehistoire",
+    "histoiretv" to "histoire", "novelastv" to "novelas", "scienceetvietv" to "scienceetvie", "warnertv" to "warner",
+    "ushuaiatv" to "ushuaia", "golfpluschannel" to "golfplus", "golf" to "golfplus", "discoverychannel" to "discovery",
+    "eentertainment" to "e", "bfm" to "bfmtv", "comedie" to "comedieplus", "infosport" to "infosportplus",
+    "polar" to "polarplus", "cinpolar" to "polarplus", "cinepluspolarplus" to "polarplus", "mtvfrance" to "mtv",
+    "rfmtvmusic" to "rfmtv", "berberetelevision" to "berberetv", "cgtnfrancais" to "cgtn",
+    "automotolachaine" to "automoto", "abmoteurs" to "automoto",
+    "tv5mondefrancebelgiquesuissemonaco" to "tv5monde", "tv5mondeeurope" to "tv5monde",
+    "investigationdiscovery" to "discoveryinvestigation"
+)
+
+/** La cle d'une chaine, toutes orthographes de la source ramenees a une seule. */
+internal fun channelKey(name: String): String {
+    var key = SPELLINGS[epgKey(name)] ?: epgKey(name)
+    if (key.startsWith("multisports")) key = "multisport" + key.removePrefix("multisports")
+    if (key.startsWith("cina")) key = "cine" + key.removePrefix("cina")
+    // Les « Cine ... » sont les Cine+ ; les « Planete ... », les Planete+.
+    if (key.startsWith("cine") && !key.startsWith("cineplus") && !key.startsWith("cinema")) {
+        key = "cineplus" + key.removePrefix("cine")
+    }
+    if (key.startsWith("planete") && !key.startsWith("planeteplus")) key = "planeteplus" + key.removePrefix("planete")
+    return SPELLINGS[key] ?: key
+}
 
 /** Le genre de la source -> le theme d'IRIS. */
 private fun themeOf(item: MetaPreview): IrisChannelTheme {
@@ -83,42 +132,80 @@ private fun themeOf(item: MetaPreview): IrisChannelTheme {
     }
 }
 
-/** La chaine du guide qui correspond : par le nom, puis par le fichier du logo. */
-private fun epgIdOf(name: String, item: MetaPreview, epg: IrisEpgData?): String? {
-    if (epg == null) return null
-    val key = epgKey(name)
+private val TRAILING_NUMBER = Regex("""(\d+)$""")
+
+/** La chaine du guide qui correspond, par le nom. */
+private fun epgIdByName(name: String, key: String, epg: IrisEpgData): String? {
     val index = epg.index
-    index[key]?.let { return it }
-    EPG_ALIASES[key]?.let { alias -> index[alias]?.let { return it } }
-    val file = channelLogo(item)?.substringAfterLast('/')?.substringBeforeLast('.')
-        ?.removeSuffix("-fr")?.let(::epgKey)
-    return file?.let { index[it] }
+    for (candidate in listOf(epgKey(name), key, EPG_ALIASES[key])) {
+        if (candidate != null) index[candidate]?.let { return it }
+    }
+    return null
 }
 
 /**
- * Une chaine par nom, la variante « normale » d'abord (un flux « [LIVE DURING EVENTS ONLY] »
- * n'emet que pendant les matchs), puis rangee : la TNT par numero, puis les autres par theme,
- * dans l'ordre de la source.
+ * La chaine du guide : par le nom, sinon par le fichier du logo. Le logo est partage par toute
+ * une famille (« RMC SPORT 5 » a 16 ont celui de RMC Sport 1) : pour une chaine numerotee, il ne
+ * vaut que s'il porte le meme numero.
+ */
+private fun epgIdOf(name: String, key: String, item: MetaPreview, epg: IrisEpgData?): String? {
+    if (epg == null) return null
+    epgIdByName(name, key, epg)?.let { return it }
+    val file = channelLogo(item)?.substringAfterLast('/')?.substringBeforeLast('.')
+        ?.removeSuffix("-fr")?.let(::epgKey) ?: return null
+    val number = TRAILING_NUMBER.find(key)?.value
+    if (number != null && !file.endsWith(number)) return null
+    return epg.index[file]
+}
+
+private val FAKE_4K = Regex("""(?<![\w+])(4K|UHD|ULTRA)(?![\w+])""", RegexOption.IGNORE_CASE)
+
+/** Le rang d'un flux parmi ceux d'une chaine : la version normale, le secours, la « 4K », l'evenementiel. */
+private fun variantRank(raw: String): Int = when {
+    raw.contains('[') -> 3
+    FAKE_4K.containsMatchIn(raw) -> 2
+    raw.contains("BACKUP", ignoreCase = true) -> 1
+    else -> 0
+}
+
+/**
+ * Une chaine par cle (toutes orthographes et variantes reunies), puis une par chaine du guide
+ * quand le NOM y mene (deux noms differents pour la meme chaine). Rangee : la TNT par numero, puis
+ * les autres par theme, dans l'ordre de la source.
  */
 internal fun buildChannels(items: List<MetaPreview>, epg: IrisEpgData?): List<IrisChannel> {
-    val preferred = items.withIndex().sortedBy { (index, item) ->
-        (if (item.name.contains('[')) 1_000_000 else 0) + index
-    }.map { it.value }
-    val seen = HashSet<String>()
-    val channels = ArrayList<IrisChannel>()
+    val preferred = items.withIndex().sortedWith(compareBy({ variantRank(it.value.name) }, { it.index })).map { it.value }
+    val groups = LinkedHashMap<String, Pair<String, MutableList<MetaPreview>>>()
     for (item in preferred) {
         val name = channelBaseName(item.name).ifEmpty { liveName(item.name) }
-        val key = epgKey(name)
-        if (key.isEmpty() || !seen.add(key)) continue
+        val key = channelKey(name)
+        if (key.isEmpty()) continue
+        groups.getOrPut(key) { name to ArrayList() }.second += item
+    }
+    val byGuide = HashMap<String, Int>()
+    val merged = ArrayList<Triple<String, String, MutableList<MetaPreview>>>()
+    for ((key, group) in groups) {
+        val (name, variants) = group
+        val sameAs = epg?.let { epgIdByName(name, key, it) }?.let { byGuide[it] }
+        if (sameAs != null) {
+            merged[sameAs].third += variants
+            continue
+        }
+        epg?.let { epgIdByName(name, key, it) }?.let { byGuide[it] = merged.size }
+        merged += Triple(key, name, variants)
+    }
+    val channels = merged.map { (key, name, variants) ->
+        val item = variants.first()
         val number = TNT_NUMBERS[key]
-        val epgId = epgIdOf(name, item, epg)
-        channels += IrisChannel(
+        val epgId = epgIdOf(name, key, item, epg)
+        IrisChannel(
             item = item,
             // Le nom du guide est mieux ecrit (« France 2 » plutot que « FRANCE 2 »).
             name = epgId?.let { epg?.channels?.get(it)?.firstOrNull() }?.trimEnd(':', ' ')?.ifEmpty { null } ?: name,
             number = number,
             theme = if (number != null) IrisChannelTheme.TNT else themeOf(item),
-            epgId = epgId
+            epgId = epgId,
+            variants = variants
         )
     }
     val order = items.withIndex().associate { it.value.id to it.index }

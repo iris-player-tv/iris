@@ -283,26 +283,37 @@ class IrisLiveViewModel @Inject constructor(
         const val CHANNEL_PAGES_MAX = 10
         const val ART_EVENTS_MAX = 12
         const val CLOCK_STEP_MS = 30_000L
+        /** Au-dela, la chaine est sans doute coupee partout : inutile de faire attendre. */
+        const val MAX_VARIANT_TRIES = 4
     }
 
-    /** Demande le flux d'une carte a l'addon du Live ; le premier lien lisible gagne. */
+    /**
+     * Demande le flux d'une carte a l'addon du Live ; le premier lien lisible gagne. Pour une
+     * chaine, si son flux principal ne donne rien, on essaie ses autres variantes (HD, secours,
+     * autres orthographes de la source), dans l'ordre.
+     */
     fun play(item: MetaPreview, onResult: (IrisLivePlay) -> Unit) {
         // Le flux se demande a l'addon de la rangee d'ou vient la carte.
         val current = _state.value
-        val isChannel = current.channels.items?.any { it.id == item.id } == true
+        val channel = channelList.value.firstOrNull { it.item.id == item.id }
+        val isChannel = channel != null || current.channels.items?.any { it.id == item.id } == true
         val addon = (if (isChannel) current.channelsSource?.addon else current.eventsSource?.addon)
             ?: current.addon ?: return onResult(IrisLivePlay.Failed(item))
+        val tries = channel?.variants?.take(MAX_VARIANT_TRIES) ?: listOf(item)
         playJob?.cancel()
         _playing.value = item.id
         playJob = viewModelScope.launch {
-            val result = runCatching { streamRepository.getStreamsFromAddon(addon, item.apiType, item.id) }.getOrNull()
-            val streams = (result as? NetworkResult.Success)?.data.orEmpty()
-            val stream = streams.firstOrNull { !it.getStreamUrl().isNullOrBlank() }
+            var ready: IrisLivePlay.Ready? = null
+            for (variant in tries) {
+                val result = runCatching { streamRepository.getStreamsFromAddon(addon, variant.apiType, variant.id) }.getOrNull()
+                val stream = (result as? NetworkResult.Success)?.data.orEmpty()
+                    .firstOrNull { !it.getStreamUrl().isNullOrBlank() } ?: continue
+                // La carte reste celle de la chaine (son nom, son identifiant pour le zapping).
+                ready = IrisLivePlay.Ready(item, stream, stream.getStreamUrl()!!)
+                break
+            }
             _playing.value = null
-            onResult(
-                if (stream != null) IrisLivePlay.Ready(item, stream, stream.getStreamUrl()!!)
-                else IrisLivePlay.Failed(item)
-            )
+            onResult(ready ?: IrisLivePlay.Failed(item))
         }
     }
 }
