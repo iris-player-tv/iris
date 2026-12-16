@@ -11,8 +11,10 @@ import com.nuvio.tv.R
 import com.nuvio.tv.LocalRootContentInset
 import com.nuvio.tv.LocalRootRoutes
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
@@ -252,28 +254,7 @@ private fun PlaybackNavHost(
         // Iris : le Live de la maquette 14. OK lance le flux de l'addon du Live, sans page des sources.
         rootComposable(Screen.IrisLive.route) {
             com.nuvio.tv.ui.iris.live.IrisLiveScreen(
-                onPlay = { ready ->
-                    val name = com.nuvio.tv.ui.iris.live.liveName(ready.item.name)
-                    navController.navigate(
-                        Screen.Player.createRoute(
-                            streamUrl = ready.url,
-                            title = name,
-                            streamName = ready.stream.name ?: ready.stream.addonName,
-                            headers = ready.stream.behaviorHints?.proxyHeaders?.request,
-                            contentId = ready.item.id,
-                            contentType = ready.item.apiType,
-                            contentName = name,
-                            poster = ready.item.poster,
-                            backdrop = ready.item.background,
-                            videoId = ready.item.id,
-                            addonName = ready.stream.addonName,
-                            addonLogo = ready.stream.addonLogo,
-                            streamDescription = ready.stream.description,
-                            clearKeys = ready.stream.behaviorHints?.clearKeys,
-                            streamType = ready.stream.declaredType
-                        )
-                    )
-                },
+                onPlay = { ready -> navController.navigate(irisLivePlayerRoute(ready)) },
                 onOpenDetail = { id, type -> navController.navigate(Screen.Detail.createRoute(id, type)) },
                 onSeeAllChannels = { catalogId, addonId, type ->
                     navController.navigate(Screen.CatalogSeeAll.createRoute(catalogId, addonId, type))
@@ -1064,6 +1045,21 @@ private fun PlaybackNavHost(
             )
         ) { backStackEntry ->
             com.nuvio.tv.ui.v2.appearance.HoldArtworkAccent()
+            // Iris : CH+ / CH- sur une chaine du Live passe a la voisine (IrisZap), le lecteur est remplace.
+            androidx.compose.runtime.DisposableEffect(backStackEntry) {
+                com.nuvio.tv.ui.iris.live.IrisZap.setLauncher(backStackEntry) { ready ->
+                    navController.navigate(irisLivePlayerRoute(ready)) {
+                        popUpTo(Screen.Player.route) { inclusive = true }
+                    }
+                }
+                onDispose { com.nuvio.tv.ui.iris.live.IrisZap.release(backStackEntry) }
+            }
+            val irisPlayingId = backStackEntry.arguments?.getString("contentId")
+            Box(
+                androidx.compose.ui.Modifier.fillMaxSize().onPreviewKeyEvent {
+                    com.nuvio.tv.ui.iris.live.IrisZap.onKey(it.nativeKeyEvent, irisPlayingId)
+                }
+            ) {
             fun popBackToStream(): Boolean {
                 val autoPlayNavigation = backStackEntry.arguments
                     ?.getString("autoPlayNav")
@@ -1407,6 +1403,8 @@ private fun PlaybackNavHost(
                     }
                 }
             )
+            com.nuvio.tv.ui.iris.live.IrisZapBanner()
+            }
         }
 
         composable(Screen.ScoutAsk.route) {
@@ -1957,5 +1955,27 @@ private fun ScoutPageRoute(navController: androidx.navigation.NavHostController,
         onPlayMix = { id -> navController.navigate(Screen.ScoutMix.createRoute(id, play = true)) },
         onOpenMix = { id -> navController.navigate(Screen.ScoutMix.createRoute(id)) },
         onMixOwn = { recipe -> navController.navigate(Screen.ScoutMixOwn.createRoute(recipe)) }
+    )
+}
+
+/** Iris : la route du lecteur pour un flux du Live (carte, guide ou zapping). */
+private fun irisLivePlayerRoute(ready: com.nuvio.tv.ui.iris.live.IrisLivePlay.Ready): String {
+    val name = com.nuvio.tv.ui.iris.live.liveName(ready.item.name)
+    return Screen.Player.createRoute(
+        streamUrl = ready.url,
+        title = name,
+        streamName = ready.stream.name ?: ready.stream.addonName,
+        headers = ready.stream.behaviorHints?.proxyHeaders?.request,
+        contentId = ready.item.id,
+        contentType = ready.item.apiType,
+        contentName = name,
+        poster = ready.item.poster,
+        backdrop = ready.item.background,
+        videoId = ready.item.id,
+        addonName = ready.stream.addonName,
+        addonLogo = ready.stream.addonLogo,
+        streamDescription = ready.stream.description,
+        clearKeys = ready.stream.behaviorHints?.clearKeys,
+        streamType = ready.stream.declaredType
     )
 }

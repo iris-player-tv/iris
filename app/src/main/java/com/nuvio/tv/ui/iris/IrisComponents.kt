@@ -405,7 +405,11 @@ private fun BoxScope.IrisFocusGif(url: String) {
         contentDescription = null,
         contentScale = ContentScale.Crop,
         onSuccess = { loaded = true },
-        modifier = Modifier.matchParentSize().graphicsLayer { this.alpha = alpha }
+        // Une seule image : la transparence s'applique au dessin, sans couche intermediaire.
+        modifier = Modifier.matchParentSize().graphicsLayer {
+            this.alpha = alpha
+            compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+        }
     )
 }
 

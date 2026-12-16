@@ -3,7 +3,6 @@
 package com.nuvio.tv.ui.iris.home
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -40,6 +39,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -58,6 +58,7 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -338,27 +339,57 @@ fun IrisHomeContent(
     }
 }
 
-/** L'image du hero : fondu de 350 ms d'un titre a l'autre, et un zoom tres lent, une seule fois. */
+/**
+ * L'image du hero : fondu de 350 ms d'un titre a l'autre, et un zoom tres lent, une seule fois.
+ *
+ * FLUIDITE (16/12). C'etait un Crossfade : il fait varier la transparence des DEUX images, et une
+ * couche transparente se dessine d'abord a part, dans une image 1920 x 660 de plus, avant d'etre
+ * recopiee. Deux fois par image pendant 350 ms, a chaque changement de titre -- c'est-a-dire
+ * pendant qu'on navigue. Ici, l'ancienne image reste opaque dessous et la nouvelle apparait
+ * par-dessus, une fois chargee, avec une transparence appliquee directement au dessin
+ * (ModulateAlpha) : plus aucune image intermediaire, meme rendu a l'ecran.
+ */
 @Composable
 private fun HeroBackdrop(sc: IrisScale, url: String?) {
-    Box(Modifier.fillMaxWidth().height(sc.d(660)).clipToBounds()) {
-        Crossfade(targetState = url, animationSpec = tween(350), label = "irisBackdrop") { current ->
-            if (!current.isNullOrBlank()) {
-                val zoom = remember(current) { Animatable(1f) }
-                LaunchedEffect(current) { zoom.animateTo(1.04f, tween(18_000, easing = LinearEasing)) }
+    Box(Modifier.fillMaxWidth().height(sc.d(660)).clipToBounds().background(IrisColors.bgSoft)) {
+        val target = url?.takeIf { it.isNotBlank() }
+        // `base` : l'image affichee en plein ; `incoming` : celle qui arrive par-dessus.
+        var base by remember { mutableStateOf<String?>(null) }
+        var incoming by remember { mutableStateOf<String?>(null) }
+        val fade = remember { Animatable(0f) }
+        val scope = rememberCoroutineScope()
+        LaunchedEffect(target) {
+            when {
+                target == null -> { base = null; incoming = null }
+                target == base -> incoming = null
+                base == null -> { base = target; incoming = null }
+                else -> { fade.snapTo(0f); incoming = target }
+            }
+        }
+        for (layer in listOfNotNull(base, incoming).distinct()) {
+            key(layer) {
+                val zoom = remember { Animatable(1f) }
+                LaunchedEffect(Unit) { zoom.animateTo(1.04f, tween(18_000, easing = LinearEasing)) }
                 AsyncImage(
-                    model = current,
+                    model = layer,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
                     // object-position: center 22 %
                     alignment = BiasAlignment(0f, -0.56f),
+                    onSuccess = {
+                        if (layer == incoming) scope.launch {
+                            fade.animateTo(1f, tween(350))
+                            if (incoming == layer) { base = layer; incoming = null }
+                        }
+                    },
+                    onError = { if (layer == incoming) incoming = null },
                     modifier = Modifier.fillMaxSize().graphicsLayer {
                         scaleX = zoom.value
                         scaleY = zoom.value
+                        alpha = if (layer == incoming) fade.value else 1f
+                        compositingStrategy = CompositingStrategy.ModulateAlpha
                     }
                 )
-            } else {
-                Box(Modifier.fillMaxSize().background(IrisColors.bgSoft))
             }
         }
         IrisHeroScrims(sc, Modifier.fillMaxSize())

@@ -138,6 +138,9 @@ class IrisLiveViewModel @Inject constructor(
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
     init {
+        // Le zapping CH+ / CH- du lecteur suit la liste du guide et demande ses flux ici.
+        IrisZap.attach(this) { channel, onResult -> play(channel.item, onResult) }
+        viewModelScope.launch { channelList.collect { IrisZap.update(it) } }
         viewModelScope.launch {
             IrisEpg.cached(context)?.let { _epg.value = it }
             IrisEpg.fresh(context)?.let { _epg.value = it }
@@ -164,6 +167,11 @@ class IrisLiveViewModel @Inject constructor(
                     load(eventsFrom, channelsFrom)
                 }
         }
+    }
+
+    override fun onCleared() {
+        IrisZap.detach(this)
+        super.onCleared()
     }
 
     fun refresh() {
