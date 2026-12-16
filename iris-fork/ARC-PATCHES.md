@@ -37,7 +37,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `ui/screens/stream/StreamScreen.kt` | 143 | aiguillage + réécriture | Page Sources Iris (maquettes 09 et 10), mode Cinéma / Précision mémorisé ; lignes d'un autre titre signalées | non |
 | `MainActivity.kt` | 76 | branchement | Intro, pack d'apparence, extras de l'émulateur (`irisPlayerUrl`, `irisPauseOverlay`) | **oui** |
 | `ui/screens/detail/MoreLikeThisSection.kt` | 65 | réécriture | Rangée « Similaires » au format de la maquette 02 | non |
-| `ui/screens/player/PlayerScreen.kt` | 63 | aiguillage | Contrôles Iris, écran de pause Iris, Retour des menus, style de la barre | non |
+| `ui/screens/player/PlayerScreen.kt` | 67 | aiguillage | Contrôles Iris, écran de pause Iris, Retour des menus, style de la barre ; bloc fréquence / résolution du coin haut droit masqué sauf avertissement (16/12) | non |
 | `ui/navigation/NuvioNavHost.kt` | 153 | branchement + aiguillage | Routes Iris (accueil, univers, saga, Ce soir, direct, paramètres), actions du hero ; Recherche Iris (`IRIS_SEARCH_ENABLED`) avec Demande à Scout ; **Bibliothèque Iris** (maquette 12) à la place de celle d'Arc, gardée sur la route morte `arc_library` (15/12) ; **Live Iris** (maquette 14), OK lance le flux sans page des sources | non |
 | `ui/screens/detail/HeroSection.kt` | 50 | aiguillage | Le hero de fiche devient `IrisDetailHero` | **oui** |
 | `ui/screens/detail/MetaDetailsViewModel.kt` | 45 | branchement | Version recommandée, contrôle d'identité du fichier, genre du titre pour « Mes préférences » | non |

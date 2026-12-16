@@ -2489,7 +2489,11 @@ fun PlayerScreen(
                 // timer runs and expires over the loading screen on slow (e.g.
                 // debrid) starts, so the badge is already gone by the time the
                 // first frame renders. Matches the StreamInfoOverlay gating above.
-                isVisible = uiState.showDisplayModeInfo && !uiState.showLoadingOverlay,
+                // Iris : la tele affiche deja ses propres bandeaux dans ce coin au lancement.
+                // On ne garde ce bloc que quand il porte un avertissement.
+                isVisible = uiState.showDisplayModeInfo && !uiState.showLoadingOverlay &&
+                    (!com.nuvio.tv.ui.iris.player.IRIS_PLAYER_ENABLED ||
+                        !uiState.displayModeInfo?.statusMessage.isNullOrBlank()),
                 onAnimationComplete = {
                     viewModel.onEvent(PlayerEvent.OnHideDisplayModeInfo)
                 },
