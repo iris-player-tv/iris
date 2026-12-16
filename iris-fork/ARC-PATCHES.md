@@ -25,7 +25,8 @@ de rendu, **tous** sur des textes qu'Arc a lui-même changés, aucun texte manue
 `AppearanceTidyUpgrade`) auraient écrit thème GLASS → Silver et style Cinematic Glass sur une box
 Iris. Neutralisées (voir `ThemeDataStore.kt` et `V2AppearancePreferenceStore.kt`).
 Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection lancée par la CI :
-`V2AppearancePreferenceStoreTest`, `UiDefaultsUpgradeTest`, `BackupAppearanceDefaultsTest`.
+`V2AppearancePreferenceStoreTest`, `UiDefaultsUpgradeTest`, `BackupAppearanceDefaultsTest`,
+`MemberAccessRepositoryTest` (aperçu Supporter+ par défaut).
 
 ## Code Kotlin
 
@@ -71,6 +72,8 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `ui/screens/home/ModernHomeModels.kt` | 1 | défaut | Suffixe de type retiré | non |
 | `NuvioApplication.kt` | 1 | branchement | Chargement des préférences de langue Iris | non |
 | `app/src/full/…/updater/UpdateViewModel.kt` | 7 | réécriture | Mise à jour proposée au lancement | non |
+| `app/src/full/…/core/build/AppFeaturePolicy.kt` | 3 | défaut | **16/12** : `supportNuvioEnabled = false`, l'interrupteur prévu par Arc : aucun écran de soutien ni d'abonnement | — |
+| `data/repository/MemberAccessRepository.kt` | 4 | défaut | **16/12** : sans choix dans le menu Debug, l'aperçu Supporter+ d'Arc est actif → thèmes, fonds et avatars ouverts | — |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.

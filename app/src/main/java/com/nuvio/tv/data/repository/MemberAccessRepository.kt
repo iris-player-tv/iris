@@ -182,8 +182,11 @@ internal fun resolveMemberAccess(
     isDebugBuild: Boolean,
     memberTier: MemberTier?
 ): MemberAccess {
-    return if (isDebugBuild && memberTier != null) {
-        MemberAccess.preview(memberTier)
+    // Iris : les builds Iris sont des builds debug ; sans choix dans le menu Debug, tous les
+    // cosmetiques (themes, fonds et avatars de profil) sont ouverts, par l'apercu prevu par Arc.
+    val tier = memberTier ?: MemberTier.SUPPORTER_PLUS
+    return if (isDebugBuild) {
+        MemberAccess.preview(tier)
     } else {
         MemberAccess.None
     }
