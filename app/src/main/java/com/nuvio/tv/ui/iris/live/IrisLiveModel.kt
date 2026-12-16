@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.iris.live
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.core.network.NetworkResult
@@ -10,8 +11,15 @@ import com.nuvio.tv.domain.repository.AddonRepository
 import com.nuvio.tv.domain.repository.CatalogRepository
 import com.nuvio.tv.domain.repository.StreamRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -89,6 +97,7 @@ sealed interface IrisLivePlay {
  */
 @HiltViewModel
 class IrisLiveViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     addonRepository: AddonRepository,
     private val catalogRepository: CatalogRepository,
     private val streamRepository: StreamRepository
@@ -104,6 +113,42 @@ class IrisLiveViewModel @Inject constructor(
     private val _art = MutableStateFlow<Map<String, IrisMatchArt>>(emptyMap())
     /** Les images TheSportsDB des matchs, par identifiant d'evenement ; absent = pas trouve. */
     val art: StateFlow<Map<String, IrisMatchArt>> = _art.asStateFlow()
+
+    /** Le guide des programmes (XML TV Fr) ; null tant qu'il n'est ni en cache ni telecharge. */
+    private val _epg = MutableStateFlow<IrisEpgData?>(null)
+    /** L'heure, a la minute pres : elle fait avancer les barres et passer a l'emission suivante. */
+    private val _clock = MutableStateFlow(System.currentTimeMillis())
+    val clock: StateFlow<Long> = _clock.asStateFlow()
+
+    /** Les chaines rangees : une par nom, la TNT par numero, puis les autres par theme. */
+    val channelList: StateFlow<List<IrisChannel>> =
+        combine(_state.map { it.channels.items }.distinctUntilChanged(), _epg) { items, epg ->
+            buildChannels(items.orEmpty(), epg)
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
+    /** L'emission en cours et la suivante, par identifiant de chaine. */
+    val guide: StateFlow<Map<String, IrisNowNext>> =
+        combine(channelList, _epg, _clock) { channels, epg, now -> guideFor(channels, epg, now) }
+            .flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    /** Les matchs du Live retrouves dans le guide, sur une chaine qu'on sait lire. */
+    val onAir: StateFlow<Map<String, IrisEventOnAir>> =
+        combine(_state.map { it.events.items }.distinctUntilChanged(), channelList, _epg, _clock) { events, channels, epg, now ->
+            eventsOnAir(events.orEmpty(), channels, epg, now)
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
+    init {
+        viewModelScope.launch {
+            IrisEpg.cached(context)?.let { _epg.value = it }
+            IrisEpg.fresh(context)?.let { _epg.value = it }
+        }
+        viewModelScope.launch {
+            while (true) {
+                delay(CLOCK_STEP_MS)
+                _clock.value = System.currentTimeMillis()
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
@@ -141,8 +186,8 @@ class IrisLiveViewModel @Inject constructor(
 
     /**
      * Les chaines, toutes les pages (la source en sert 100 par page ; on s'arrete a la premiere
-     * page incomplete, sans compter en dur). Triees : les grandes chaines nationales d'abord, puis
-     * celles qui ont un logo, puis les autres, chacune dans l'ordre de la source.
+     * page incomplete, sans compter en dur). Gardees telles que la source les donne : le
+     * rangement (doublons, TNT, themes) est fait par `channelList`.
      */
     private fun channels(from: IrisLiveSource?): Job = viewModelScope.launch {
         val source = from
@@ -175,7 +220,7 @@ class IrisLiveViewModel @Inject constructor(
             }
             val before = all.size
             items.forEach { all.putIfAbsent(it.id, it) }
-            _state.value = _state.value.copy(channels = IrisLiveRow(items = sortChannels(distinctChannels(all.values.toList()))))
+            _state.value = _state.value.copy(channels = IrisLiveRow(items = all.values.toList()))
             if (items.size < CHANNEL_PAGE || all.size == before) break
             skip += items.size
         }
@@ -229,6 +274,7 @@ class IrisLiveViewModel @Inject constructor(
         const val CHANNEL_PAGE = 100
         const val CHANNEL_PAGES_MAX = 10
         const val ART_EVENTS_MAX = 12
+        const val CLOCK_STEP_MS = 30_000L
     }
 
     /** Demande le flux d'une carte a l'addon du Live ; le premier lien lisible gagne. */
@@ -254,15 +300,6 @@ class IrisLiveViewModel @Inject constructor(
 }
 
 /**
- * Une chaine par nom : TvVoo liste chaque chaine en plusieurs variantes (« EUROSPORT 1 »,
- * « EUROSPORT 1 FHD », « EUROSPORT 1 HD », « (BACKUP) »). On garde la premiere, celle de la source.
- */
-private val CHANNEL_VARIANT = Regex("""(\s+(FHD|UHD|4K|HD|SD|HEVC|\(BACKUP\)|\(\d+\)))+\s*$""", RegexOption.IGNORE_CASE)
-
-internal fun distinctChannels(items: List<MetaPreview>): List<MetaPreview> =
-    items.distinctBy { CHANNEL_VARIANT.replace(it.name.trim(), "").uppercase() }
-
-/**
  * Le logo d'une chaine : celui que la source donne a part (TvVoo, PNG transparent), sinon le PNG
  * qu'elle met dans son image (`url=`, Nuvio Live Sports), sinon rien.
  */
@@ -272,21 +309,3 @@ internal fun channelLogo(item: MetaPreview): String? {
     return runCatching { Uri.parse(image).getQueryParameter("url") }.getOrNull()
         ?.takeIf { it.startsWith("https://") }
 }
-
-/** Les grandes chaines nationales, dans l'ordre de la maquette 14, reconnues a leur fichier de logo. */
-private val CHANNEL_PRIORITY = listOf(
-    "tf1-", "france-2-", "france-3-", "m6-fr", "canal-plus-sport", "canal-plus-fr", "france-4-", "france-5-",
-    "arte-", "rmc-sport", "lequipe", "eurosport", "bfm-tv", "lci-", "c-news", "c8-", "w9-", "tmc-",
-    "6ter-", "rmc-story", "rmc-decouverte", "canal-plus"
-)
-
-internal fun sortChannels(items: List<MetaPreview>): List<MetaPreview> =
-    items.withIndex().sortedWith(
-        compareBy<IndexedValue<MetaPreview>>({ indexed ->
-            val file = channelLogo(indexed.value)?.substringAfterLast('/')
-            when {
-                file == null -> CHANNEL_PRIORITY.size + 1
-                else -> CHANNEL_PRIORITY.indexOfFirst { file.startsWith(it) }.takeIf { it >= 0 } ?: CHANNEL_PRIORITY.size
-            }
-        }, { it.index })
-    ).map { it.value }

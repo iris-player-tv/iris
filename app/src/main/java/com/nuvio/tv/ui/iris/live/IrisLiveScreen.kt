@@ -27,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,8 +74,9 @@ import kotlinx.coroutines.delay
  *
  * Le grand evenement en haut, la rangee des chaines, puis « A ne pas manquer ». Tout vient de
  * l'addon du Live tel qu'il repond : nom, ligue, heure de debut, chaine et logos ne sont
- * affiches que s'ils sont dans la reponse. Pas d'heure de fin, pas de badge « en direct »
- * repete sur les chaines (24/7 ne prouve pas que le flux repond).
+ * affiches que s'ils sont dans la reponse. Les horaires de fin et l'emission en cours viennent
+ * du guide des programmes (IrisEpg), jamais devines ; pas de badge « en direct » repete sur
+ * les chaines (24/7 ne prouve pas que le flux repond).
  *
  * OK lance le flux tout de suite ; s'il ne vient pas, un message le dit.
  */
@@ -89,6 +91,12 @@ fun IrisLiveScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val playing by viewModel.playing.collectAsStateWithLifecycle()
     val art by viewModel.art.collectAsStateWithLifecycle()
+    val channelList by viewModel.channelList.collectAsStateWithLifecycle()
+    val guide by viewModel.guide.collectAsStateWithLifecycle()
+    val onAir by viewModel.onAir.collectAsStateWithLifecycle()
+    val now by viewModel.clock.collectAsStateWithLifecycle()
+    // « Toutes les chaines » (maquette B) s'ouvre DANS le Live : Retour y revient.
+    var showGuide by rememberSaveable { mutableStateOf(false) }
     var failed by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(failed) {
         if (failed != null) {
@@ -111,6 +119,10 @@ fun IrisLiveScreen(
             when {
                 !state.ready -> Unit
                 state.addon == null -> NoSource(sc, onManage)
+                showGuide && channelList.isNotEmpty() -> Box(Modifier.fillMaxSize()) {
+                    IrisChannelsGuide(sc, channelList, guide, now, playing, onPlay = play, onBack = { showGuide = false })
+                    failed?.let { name -> FailedToast(sc, name, Modifier.align(Alignment.BottomCenter)) }
+                }
                 else -> {
                     val events = remember(state.events.items) { sortEvents(state.events.items.orEmpty()) }
                     // En haut, l'evenement le plus parlant : un vrai match avec sa ligue, du foot de
@@ -158,10 +170,19 @@ fun IrisLiveScreen(
                         }
                     }
 
-                    Column(Modifier.fillMaxSize().padding(top = sc.d(150))) {
-                        Box(Modifier.height(sc.d(420)).fillMaxWidth().padding(start = sc.d(80))) {
+                    Column(Modifier.fillMaxSize().padding(top = sc.d(124))) {
+                        Box(Modifier.height(sc.d(446)).fillMaxWidth().padding(start = sc.d(80))) {
                             when {
-                                hero != null -> Hero(sc, hero, playing == hero.id, { play(hero) }, { onOpenDetail(hero.id, hero.apiType) })
+                                hero != null -> {
+                                    // Le match retrouve dans le guide : on le lance sur la chaine francaise.
+                                    val aired = onAir[hero.id]
+                                    Hero(
+                                        sc, hero, aired, now,
+                                        playing == hero.id || (aired != null && playing == aired.channel.item.id),
+                                        { play(aired?.channel?.item ?: hero) },
+                                        { onOpenDetail(hero.id, hero.apiType) }
+                                    )
+                                }
                                 state.events.items == null -> Unit
                                 else -> Message(
                                     sc,
@@ -171,18 +192,16 @@ fun IrisLiveScreen(
                             }
                         }
 
-                        // Les chaines : un acces rapide ; « Voir toutes » ouvre le catalogue complet.
-                        val addon = state.channelsSource?.addon
-                        val channelsDescriptor = addon?.catalogs?.firstOrNull { it.id == state.channelsSource?.catalogId }
-                        val seeAll: (() -> Unit)? =
-                            if (addon != null && channelsDescriptor != null && !state.channels.items.isNullOrEmpty()) {
-                                { onSeeAllChannels(channelsDescriptor.id, addon.id, channelsDescriptor.apiType) }
-                            } else null
+                        // Les chaines : un acces rapide ; « Voir toutes » ouvre la page rangee par theme.
+                        val seeAll: (() -> Unit)? = if (channelList.isNotEmpty()) {
+                            { showGuide = true }
+                        } else null
                         RowHeader(sc, stringResource(R.string.iris_live_channels), seeAll)
-                        val channels = state.channels.items
+                        val loaded = state.channels.items
+                        val channels = channelList
                         when {
-                            channels == null -> Spacer(Modifier.height(sc.d(184)))
-                            channels.isEmpty() -> Box(Modifier.height(sc.d(184)).padding(start = sc.d(80))) {
+                            loaded == null -> Spacer(Modifier.height(sc.d(216)))
+                            channels.isEmpty() -> Box(Modifier.height(sc.d(216)).padding(start = sc.d(80))) {
                                 Message(
                                     sc,
                                     stringResource(if (state.channels.failed) R.string.iris_live_channels_error else R.string.iris_live_channels_none),
@@ -193,8 +212,8 @@ fun IrisLiveScreen(
                                 contentPadding = PaddingValues(start = sc.d(52), end = sc.d(52), top = sc.d(10), bottom = sc.d(10)),
                                 horizontalArrangement = Arrangement.spacedBy(sc.d(16))
                             ) {
-                                items(channels, key = { "c:" + it.id }) { channel ->
-                                    ChannelCard(sc, channel, playing == channel.id) { play(channel) }
+                                items(channels, key = { "c:" + it.item.id }) { channel ->
+                                    ChannelCard(sc, channel, guide[channel.item.id], now, playing == channel.item.id) { play(channel.item) }
                                 }
                             }
                         }
@@ -207,35 +226,49 @@ fun IrisLiveScreen(
                                 horizontalArrangement = Arrangement.spacedBy(sc.d(32))
                             ) {
                                 items(others, key = { "e:" + it.id }) { event ->
-                                    EventCard(sc, event, art[event.id], playing == event.id) { play(event) }
+                                    val aired = onAir[event.id]
+                                    val busy = playing == event.id || (aired != null && playing == aired.channel.item.id)
+                                    EventCard(sc, event, art[event.id], aired, busy) { play(aired?.channel?.item ?: event) }
                                 }
                             }
                         }
                     }
 
-                    failed?.let { name ->
-                        Box(
-                            Modifier.align(Alignment.BottomCenter).padding(bottom = sc.d(40))
-                                .clip(RoundedCornerShape(sc.d(16)))
-                                .background(IrisColors.card)
-                                .border(sc.d(1), IrisColors.border, RoundedCornerShape(sc.d(16)))
-                                .padding(horizontal = sc.d(28), vertical = sc.d(16))
-                        ) {
-                            Text(
-                                stringResource(R.string.iris_live_play_failed, name), color = IrisColors.t1,
-                                fontFamily = IrisFont, fontSize = sc.s(22), letterSpacing = sc.s(0), maxLines = 1
-                            )
-                        }
-                    }
+                    failed?.let { name -> FailedToast(sc, name, Modifier.align(Alignment.BottomCenter)) }
                 }
             }
         }
     }
 }
 
+/** « TF1 ne repond pas pour l'instant. » */
+@Composable
+private fun FailedToast(sc: IrisScale, name: String, modifier: Modifier) {
+    Box(
+        modifier.padding(bottom = sc.d(40))
+            .clip(RoundedCornerShape(sc.d(16)))
+            .background(IrisColors.card)
+            .border(sc.d(1), IrisColors.border, RoundedCornerShape(sc.d(16)))
+            .padding(horizontal = sc.d(28), vertical = sc.d(16))
+    ) {
+        Text(
+            stringResource(R.string.iris_live_play_failed, name), color = IrisColors.t1,
+            fontFamily = IrisFont, fontSize = sc.s(22), letterSpacing = sc.s(0), maxLines = 1
+        )
+    }
+}
+
 /** Le haut de la maquette : statut, competition, match, heure, chaine, deux boutons. */
 @Composable
-private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: () -> Unit, onDetails: () -> Unit) {
+private fun Hero(
+    sc: IrisScale,
+    event: MetaPreview,
+    aired: IrisEventOnAir?,
+    now: Long,
+    loading: Boolean,
+    onPlay: () -> Unit,
+    onDetails: () -> Unit
+) {
     val facts = remember(event) { LiveFacts.of(event) }
     val name = liveName(event.name)
     Column {
@@ -255,7 +288,7 @@ private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: ()
                 modifier = Modifier.width(sc.d(1000))
             )
         }
-        Spacer(Modifier.height(sc.d(26)))
+        Spacer(Modifier.height(sc.d(if (aired != null) 20 else 26)))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (facts.leagueLogo != null) {
                 AsyncImage(
@@ -268,7 +301,8 @@ private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: ()
             }
             Column {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    val start = startTime(event)
+                    // Retrouve dans le guide : les vrais horaires et la vraie chaine.
+                    val start = if (aired != null) timeRange(aired.programme) else startTime(event)
                     if (start != null) {
                         Text(
                             start, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(30),
@@ -276,14 +310,15 @@ private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: ()
                         )
                         Spacer(Modifier.width(sc.d(26)))
                     }
-                    if (facts.channelLogo != null) {
+                    val logoUrl = aired?.let { channelLogo(it.channel.item) } ?: facts.channelLogo
+                    if (logoUrl != null) {
                         Box(
                             Modifier.clip(RoundedCornerShape(sc.d(10)))
                                 .background(Color.White.copy(alpha = .08f))
                                 .padding(horizontal = sc.d(14), vertical = sc.d(6))
                         ) {
                             AsyncImage(
-                                model = facts.channelLogo, contentDescription = facts.channel,
+                                model = logoUrl, contentDescription = aired?.channel?.name ?: facts.channel,
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier.height(sc.d(30)).width(sc.d(110))
                             )
@@ -291,7 +326,18 @@ private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: ()
                     }
                 }
                 val category = facts.category
-                if (category != null) {
+                if (aired != null) {
+                    Spacer(Modifier.height(sc.d(12)))
+                    IrisLiveProgress(sc, progress(aired.programme, now), Modifier.width(sc.d(300)))
+                    aired.next?.let { next ->
+                        Spacer(Modifier.height(sc.d(10)))
+                        Text(
+                            stringResource(R.string.iris_live_next, hhmm(next.start), next.title), color = IrisColors.t3,
+                            fontFamily = IrisFont, fontSize = sc.s(20), letterSpacing = sc.s(0), maxLines = 1,
+                            overflow = TextOverflow.Ellipsis, modifier = Modifier.width(sc.d(600))
+                        )
+                    }
+                } else if (category != null) {
                     Spacer(Modifier.height(sc.d(12)))
                     Text(
                         category, color = IrisColors.t2, fontFamily = IrisFont, fontSize = sc.s(22),
@@ -300,10 +346,23 @@ private fun Hero(sc: IrisScale, event: MetaPreview, loading: Boolean, onPlay: ()
                 }
             }
         }
-        Spacer(Modifier.height(sc.d(34)))
+        val summary = aired?.programme?.description
+        if (summary != null) {
+            Spacer(Modifier.height(sc.d(14)))
+            Text(
+                summary, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(21), lineHeight = sc.s(28),
+                letterSpacing = sc.s(0), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(sc.d(820))
+            )
+        }
+        Spacer(Modifier.height(sc.d(if (aired != null) 22 else 34)))
         Row(horizontalArrangement = Arrangement.spacedBy(sc.d(22)), verticalAlignment = Alignment.CenterVertically) {
             IrisButton(
-                sc, stringResource(if (loading) R.string.iris_live_opening else R.string.iris_live_watch_now),
+                sc,
+                when {
+                    loading -> stringResource(R.string.iris_live_opening)
+                    aired != null -> stringResource(R.string.iris_live_watch_on, aired.channel.name)
+                    else -> stringResource(R.string.iris_live_watch_now)
+                },
                 IrisIcons.Play, true, onClick = onPlay
             )
             IrisButton(sc, stringResource(R.string.iris_hero_details), IrisIcons.Info, false, onClick = onDetails)
@@ -372,63 +431,75 @@ private fun SeeAll(sc: IrisScale, onClick: () -> Unit) {
 }
 
 /**
- * Une chaine, au dessin de la maquette 14 : le logo en haut, le nom dessous. Pas de point rouge
- * « en direct » : une chaine 24/7 n'est pas la preuve que son flux repond (specification 14).
+ * Une chaine (maquette A, validee le 16/12) : le logo, puis « numero · nom », l'emission en
+ * cours, ses horaires et sa barre d'avancement. Sans guide pour cette chaine, le nom seul.
+ * Pas de point rouge « en direct » : une chaine 24/7 n'est pas la preuve que son flux repond.
  */
 @Composable
-private fun ChannelCard(sc: IrisScale, channel: MetaPreview, loading: Boolean, onClick: () -> Unit) {
+private fun ChannelCard(sc: IrisScale, channel: IrisChannel, guide: IrisNowNext?, now: Long, loading: Boolean, onClick: () -> Unit) {
     val theme = LocalIrisTheme.current
     var focused by remember { mutableStateOf(false) }
     val p by irisFocusProgress(focused)
     val shape = RoundedCornerShape(sc.d(14))
-    val logo = channelLogo(channel)
-    var logoFailed by remember(logo) { mutableStateOf(false) }
+    val current = guide?.now
     Column(
         Modifier.onFocusChanged { focused = it.isFocused }
             .irisFocusable(onClick)
             .graphicsLayer { val s = 1f + 0.04f * p; scaleX = s; scaleY = s }
-            .width(sc.d(218)).height(sc.d(164))
+            .width(sc.d(218)).height(sc.d(196))
             .irisHalo(theme.accent, { theme.halo * p }, sc.d(14), sc.d(20))
             .clip(shape)
             .background(IrisColors.card)
-            .border(sc.d(if (focused) 3f else 1f), if (focused) theme.focusBorder else IrisColors.cardBorder, shape),
-        horizontalAlignment = Alignment.CenterHorizontally
+            .border(sc.d(if (focused) 3f else 1f), if (focused) theme.focusBorder else IrisColors.cardBorder, shape)
+            .padding(start = sc.d(16), end = sc.d(16), top = sc.d(14), bottom = sc.d(14))
     ) {
-        // Le logo seul, sur le fond de la carte, comme la maquette ; sans logo, le nom en grand.
-        Box(Modifier.fillMaxWidth().height(sc.d(112)).padding(horizontal = sc.d(28), vertical = sc.d(18)),
-            contentAlignment = Alignment.Center) {
-            if (logo != null && !logoFailed) {
-                AsyncImage(
-                    model = logo, contentDescription = null, contentScale = ContentScale.Fit,
-                    onError = { logoFailed = true }, modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Text(
-                    liveName(channel.name), color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(24),
-                    fontWeight = FontWeight.Bold, letterSpacing = sc.s(0), maxLines = 2, lineHeight = sc.s(28),
-                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center
-                )
-            }
-        }
-        Spacer(Modifier.height(sc.d(8)))
-        Text(
-            liveName(channel.name), color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(19),
-            fontWeight = FontWeight.Medium, letterSpacing = sc.s(0), maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = sc.d(12))
-        )
-        val sub = if (loading) stringResource(R.string.iris_live_opening) else channel.releaseInfo
-        if (!sub.isNullOrBlank()) {
+        ChannelLogo(sc, channel, Modifier.fillMaxWidth().height(sc.d(70)).padding(horizontal = sc.d(18)), sc.s(22))
+        Spacer(Modifier.height(sc.d(10)))
+        if (current != null) {
             Text(
-                sub, color = IrisColors.t2, fontFamily = IrisFont, fontSize = sc.s(15),
-                letterSpacing = sc.s(0), maxLines = 1
+                listOfNotNull(channel.number?.toString(), channel.name).joinToString(" · "), color = IrisColors.t3,
+                fontFamily = IrisFont, fontSize = sc.s(15), letterSpacing = sc.s(0), maxLines = 1, overflow = TextOverflow.Ellipsis
             )
+            Text(
+                current.title, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(19),
+                fontWeight = FontWeight.SemiBold, letterSpacing = sc.s(0), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = sc.d(4))
+            )
+        } else {
+            Text(
+                channel.name, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(19),
+                fontWeight = FontWeight.Medium, letterSpacing = sc.s(0), maxLines = 2, lineHeight = sc.s(24),
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+        val sub = when {
+            loading -> stringResource(R.string.iris_live_opening)
+            current != null -> timeRange(current)
+            else -> null
+        }
+        if (sub != null) {
+            Text(
+                sub, color = IrisColors.t2, fontFamily = IrisFont, fontSize = sc.s(16),
+                letterSpacing = sc.s(0), maxLines = 1, modifier = Modifier.padding(top = sc.d(3))
+            )
+        }
+        if (current != null) {
+            Spacer(Modifier.weight(1f))
+            IrisLiveProgress(sc, progress(current, now), Modifier.fillMaxWidth())
         }
     }
 }
 
 /** Une carte large de « A ne pas manquer » : logo, competition, match, heure ; le visuel a droite. */
 @Composable
-private fun EventCard(sc: IrisScale, event: MetaPreview, matchArt: IrisMatchArt?, loading: Boolean, onClick: () -> Unit) {
+private fun EventCard(
+    sc: IrisScale,
+    event: MetaPreview,
+    matchArt: IrisMatchArt?,
+    aired: IrisEventOnAir?,
+    loading: Boolean,
+    onClick: () -> Unit
+) {
     val theme = LocalIrisTheme.current
     val facts = remember(event) { LiveFacts.of(event) }
     var focused by remember { mutableStateOf(false) }
@@ -474,7 +545,8 @@ private fun EventCard(sc: IrisScale, event: MetaPreview, matchArt: IrisMatchArt?
                         letterSpacing = sc.s(0), maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
                 }
-                val start = startTime(event)
+                // Retrouve dans le guide : « 21:00 – 23:00 · beIN SPORTS 1 ».
+                val start = if (aired != null) timeRange(aired.programme) + " · " + aired.channel.name else startTime(event)
                 if (start != null || loading) {
                     Spacer(Modifier.height(sc.d(8)))
                     Row(verticalAlignment = Alignment.CenterVertically) {

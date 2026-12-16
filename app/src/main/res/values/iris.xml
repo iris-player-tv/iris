@@ -418,6 +418,21 @@
     <string name="iris_live_channels_none">No channel from this source</string>
     <string name="iris_live_channels_error">Channels could not be loaded</string>
     <string name="iris_live_play_failed">%1$s is not answering right now.</string>
+    <string name="iris_live_all_channels">All channels</string>
+    <string name="iris_live_no_guide">No programme guide</string>
+    <string name="iris_live_next">Next · %1$s %2$s</string>
+    <string name="iris_live_now_on">Now on %1$s</string>
+    <string name="iris_live_watch_channel">Watch %1$s</string>
+    <string name="iris_live_watch_on">Watch on %1$s</string>
+    <string name="iris_live_theme_tnt">Free-to-air</string>
+    <string name="iris_live_theme_sport">Sports</string>
+    <string name="iris_live_theme_cinema">Movies</string>
+    <string name="iris_live_theme_series">Series &amp; entertainment</string>
+    <string name="iris_live_theme_info">News</string>
+    <string name="iris_live_theme_kids">Kids</string>
+    <string name="iris_live_theme_docs">Documentaries</string>
+    <string name="iris_live_theme_music">Music</string>
+    <string name="iris_live_theme_other">Other</string>
     <string name="iris_licence_fanart_title" translatable="false">fanart.tv</string>
     <string name="iris_licence_fanart_body">Iris shows the saga logos of Universes from fanart.tv, under the Creative Commons Attribution 3.0 licence. Images belong to their respective owners.</string>
 </resources>
