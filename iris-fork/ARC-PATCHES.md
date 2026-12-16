@@ -74,6 +74,8 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `app/src/full/…/updater/UpdateViewModel.kt` | 7 | réécriture | Mise à jour proposée au lancement | non |
 | `app/src/full/…/core/build/AppFeaturePolicy.kt` | 3 | défaut | **16/12** : `supportNuvioEnabled = false`, l'interrupteur prévu par Arc : aucun écran de soutien ni d'abonnement | — |
 | `data/repository/MemberAccessRepository.kt` | 4 | défaut | **16/12** : sans choix dans le menu Debug, l'aperçu Supporter+ d'Arc est actif → thèmes, fonds et avatars ouverts | — |
+| `ui/screens/settings/LicensesAttributionsScreen.kt` | 6 | ajout | **16/12** : attribution fanart.tv (CC BY 3.0) pour les logos de sagas de l'Univers | — |
+| `app/build.gradle.kts` | 2 | ajout | **16/12** : `FANART_API_KEY` lue dans `local.properties` (vide = noms de sagas en texte) | — |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.

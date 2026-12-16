@@ -412,6 +412,12 @@ private fun dataAttributionItems() = listOfNotNull(
         url = TmdbUrl,
         logo = LicenseLogo.Drawable(R.drawable.rating_tmdb)
     ),
+    // Iris : les logos des sagas de l'Univers viennent de fanart.tv (CC BY 3.0, attribution demandee).
+    LicenseAttributionItem(
+        title = stringResource(R.string.iris_licence_fanart_title),
+        body = stringResource(R.string.iris_licence_fanart_body),
+        url = "https://fanart.tv"
+    ),
     LicenseAttributionItem(
         title = JUSTWATCH_NAME,
         body = stringResource(R.string.licenses_attributions_justwatch_body),

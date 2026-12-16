@@ -413,4 +413,5 @@
     <string name="iris_live_channels_none">Aucune chaîne sur cette source</string>
     <string name="iris_live_channels_error">Les chaînes n\'ont pas pu être chargées</string>
     <string name="iris_live_play_failed">%1$s ne répond pas pour l\'instant.</string>
+    <string name="iris_licence_fanart_body">Iris affiche les logos des sagas de l’Univers depuis fanart.tv, sous licence Creative Commons Attribution 3.0. Les images appartiennent à leurs ayants droit.</string>
 </resources>

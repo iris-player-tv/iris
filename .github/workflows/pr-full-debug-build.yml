@@ -38,6 +38,7 @@ jobs:
           LOCAL_DEV_PROPERTIES_BASE64: ${{ secrets.LOCAL_DEV_PROPERTIES_BASE64 }}
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          FANART_API_KEY: ${{ secrets.FANART_API_KEY }}
         run: |
           if [ -n "$LOCAL_PROPERTIES_BASE64" ]; then
             printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
@@ -52,6 +53,13 @@ jobs:
             echo "Cle TMDB fournie."
           else
             echo "::warning::Pas de cle TMDB : les collections TMDB resteront introuvables."
+          fi
+
+          # fanart.tv : cle « projet », faite pour etre embarquee dans une appli. Sans elle,
+          # les tuiles de l'Univers gardent le nom des sagas en texte (repli TMDB compris).
+          if [ -n "$FANART_API_KEY" ]; then
+            echo "FANART_API_KEY=$FANART_API_KEY" >> local.properties
+            echo "Cle fanart.tv fournie."
           fi
 
           # Trakt : application PKCE, aucun secret emis. Le flux par code d'appareil

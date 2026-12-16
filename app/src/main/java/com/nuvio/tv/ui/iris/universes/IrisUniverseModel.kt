@@ -52,6 +52,8 @@ import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONArray
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import org.json.JSONObject
 
 /**
@@ -88,6 +90,13 @@ data class IrisSagaInfo(
     val firstYear: Int? get() = films.mapNotNull { it.year }.minOrNull()
     val lastYear: Int? get() = films.mapNotNull { it.year }.maxOrNull()
 }
+
+/**
+ * Le logo d'une saga en francais (fanart.tv, sinon TMDB) ; `url` vide = aucun trouve, on
+ * re-verifie apres [LOGO_RECHECK_MS].
+ */
+@Immutable
+data class IrisSagaLogo(val url: String, val checkedAt: Long)
 
 @Immutable
 data class IrisSagaFilm(
@@ -185,6 +194,8 @@ internal fun IrisSagaFilm.isReleased(today: String): Boolean = !released.isNullO
 
 private const val IMG = "https://image.tmdb.org/t/p/"
 private const val STALE_MS = 7L * 24 * 60 * 60 * 1000
+private const val LOGO_RECHECK_MS = 14L * 24 * 60 * 60 * 1000
+private const val FANART_MOVIES = "https://webservice.fanart.tv/v3.2/movies/"
 private const val FILE_NAME = "iris/sagas.json"
 
 /**
@@ -202,6 +213,7 @@ class IrisSagaStore @Inject constructor(
     private val api: TmdbApi,
     private val tmdbService: TmdbService,
     private val idStore: TmdbIdStore,
+    private val http: OkHttpClient,
     watchProgress: WatchProgressRepository
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -215,6 +227,9 @@ class IrisSagaStore @Inject constructor(
     /** tmdbId → IMDb ; "" = TMDB n'en a pas ; absent = pas encore connu. */
     private val _imdb = MutableStateFlow<Map<Int, String>>(emptyMap())
     val imdb: StateFlow<Map<Int, String>> = _imdb.asStateFlow()
+    /** sagaKey → logo en francais (ou son absence verifiee). */
+    private val _logos = MutableStateFlow<Map<String, IrisSagaLogo>>(emptyMap())
+    val logos: StateFlow<Map<String, IrisSagaLogo>> = _logos.asStateFlow()
 
     /** Null tant que l'historique n'a pas repondu : inconnu n'est pas zero. */
     val watched: StateFlow<Set<String>?> = watchProgress.observeWatchedMovieIds()
@@ -248,6 +263,8 @@ class IrisSagaStore @Inject constructor(
     private val infoGate = Semaphore(3)
     private val idGate = Semaphore(3)
     private val extraGate = Semaphore(3)
+    private val logoGate = Semaphore(3)
+    private val pendingLogos = ConcurrentHashMap.newKeySet<String>()
     private val pendingInfo = ConcurrentHashMap.newKeySet<String>()
     private val pendingIds = ConcurrentHashMap.newKeySet<Int>()
     private val pendingExtras = ConcurrentHashMap.newKeySet<Int>()
@@ -279,6 +296,7 @@ class IrisSagaStore @Inject constructor(
             val info = if (have == null || System.currentTimeMillis() - have.fetchedAt > STALE_MS) {
                 fetch(saga) ?: have
             } else have
+            if (info != null) fetchLogo(saga, info)
             if (info != null && ids) resolveIds(info)
         }
     }
@@ -390,6 +408,98 @@ class IrisSagaStore @Inject constructor(
         )
     }
 
+    /**
+     * Le titre de la saga dans sa vraie typo, en francais : d'abord fanart.tv (logos de la
+     * collection TMDB, tries par langue), sinon le logo TMDB francais du film qui porte le nom
+     * de la saga (« Harry Potter à l'école des sorciers » pour Harry Potter). Rien de sur :
+     * le nom reste en texte, plutot que « Piège de cristal » sur la tuile Die Hard.
+     * Un echec reseau n'est pas retenu : on redemandera.
+     */
+    private suspend fun fetchLogo(saga: IrisSaga, info: IrisSagaInfo) {
+        _logos.value[saga.key]?.let { known ->
+            if (known.url.isNotEmpty() || System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS) return
+        }
+        if (!pendingLogos.add(saga.key)) return
+        try {
+            val found = logoGate.withPermit {
+                val fanart = fanartLogo(saga, info)
+                if (!fanart.isNullOrEmpty()) return@withPermit fanart
+                val tmdb = tmdbLogo(saga, info)
+                when {
+                    !tmdb.isNullOrEmpty() -> tmdb
+                    fanart == null || tmdb == null -> null
+                    else -> ""
+                }
+            } ?: return
+            _logos.update { it + (saga.key to IrisSagaLogo(found, System.currentTimeMillis())) }
+            scheduleSave()
+        } finally {
+            pendingLogos.remove(saga.key)
+        }
+    }
+
+    /**
+     * L'adresse du logo, "" si fanart.tv n'en a pas en francais, null si une requete a echoue.
+     * D'abord la fiche de la COLLECTION (« Alien – La Collection », « Indiana Jones –
+     * L'Intégrale ») : elle se demande par l'identifiant TMDB de la collection, SANS
+     * `source=tmdb_collection` -- cette option renvoie le premier film. Sinon, le premier film.
+     */
+    private fun fanartLogo(saga: IrisSaga, info: IrisSagaInfo): String? {
+        val key = BuildConfig.FANART_API_KEY.takeIf { it.isNotBlank() } ?: return ""
+        if (saga.list) {
+            // Une liste TMDB n'a pas de fiche chez fanart.tv : son premier film.
+            val first = info.films.firstOrNull()?.tmdbId ?: return ""
+            return fanartFrenchLogo(key, first.toString(), expectCollection = null)
+        }
+        val collection = fanartFrenchLogo(key, saga.tmdbId.toString(), expectCollection = saga.tmdbId)
+        if (!collection.isNullOrEmpty()) return collection
+        val film = fanartFrenchLogo(key, "${saga.tmdbId}?source=tmdb_collection", expectCollection = null)
+        return when {
+            !film.isNullOrEmpty() -> film
+            collection == null || film == null -> null
+            else -> ""
+        }
+    }
+
+    /**
+     * Le meilleur logo francais d'une fiche fanart.tv. `expectCollection` : la fiche doit etre
+     * cette collection (un film qui aurait le meme numero TMDB ne compte pas).
+     */
+    private fun fanartFrenchLogo(key: String, path: String, expectCollection: Int?): String? {
+        val request = Request.Builder().url(FANART_MOVIES + path).header("api-key", key).build()
+        return runCatching {
+            http.newCall(request).execute().use { response ->
+                if (response.code == 404) return@use ""
+                if (!response.isSuccessful) return@use null
+                val root = JSONObject(response.body?.string() ?: return@use null)
+                if (expectCollection != null && (root.optString("tmdb_id") != expectCollection.toString() ||
+                        !root.optString("name").contains("collection", ignoreCase = true))
+                ) return@use ""
+                fun french(name: String): List<JSONObject> {
+                    val arr = root.optJSONArray(name) ?: return emptyList()
+                    return (0 until arr.length()).map { arr.getJSONObject(it) }
+                        .filter { it.optString("lang") == "fr" }
+                        .sortedByDescending { it.optString("likes").toIntOrNull() ?: 0 }
+                }
+                (french("hdmovielogo") + french("movielogo")).firstNotNullOfOrNull { logo ->
+                    logo.optString("url").takeIf { it.startsWith("https://assets.fanart.tv/fanart/") }
+                }?.replace("/fanart/", "/bigpreview/") ?: ""
+            }
+        }.getOrNull()
+    }
+
+    /** Le logo TMDB francais du film qui porte le nom de la saga ; "" s'il n'y en a pas, null en echec. */
+    private suspend fun tmdbLogo(saga: IrisSaga, info: IrisSagaInfo): String? {
+        val name = irisFold(irisSagaName(saga.title ?: info.name ?: "")).trim()
+        if (name.isEmpty()) return ""
+        val film = info.films.firstOrNull { irisFold(it.title).startsWith(name) } ?: return ""
+        val images = runCatching { api.getMovieImages(film.tmdbId, BuildConfig.TMDB_API_KEY, "fr").body() }
+            .getOrNull() ?: return null
+        return images.logos.orEmpty()
+            .firstOrNull { it.iso6391 == "fr" && !it.filePath.isNullOrBlank() }
+            ?.filePath?.let { IMG + "w500" + it } ?: ""
+    }
+
     private suspend fun resolveIds(info: IrisSagaInfo) {
         val today = irisToday()
         for (film in info.films) {
@@ -464,6 +574,9 @@ class IrisSagaStore @Inject constructor(
             extras.put(id.toString(), JSONObject().putOpt("rt", e.runtime).putOpt("lg", e.logo).putOpt("co", e.collection))
         }
         root.put("films", extras)
+        val logos = JSONObject()
+        _logos.value.forEach { (key, logo) -> logos.put(key, JSONObject().put("u", logo.url).put("t", logo.checkedAt)) }
+        root.put("logos", logos)
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(root.toString())
@@ -511,6 +624,15 @@ class IrisSagaStore @Inject constructor(
             }
             _extras.update { map + it }
         }
+        val logos = root.optJSONObject("logos")
+        if (logos != null) {
+            val map = HashMap<String, IrisSagaLogo>()
+            logos.keys().forEach { key ->
+                val o = logos.getJSONObject(key)
+                map[key] = IrisSagaLogo(o.optString("u"), o.optLong("t"))
+            }
+            _logos.update { map + it }
+        }
     }
 }
 
@@ -554,6 +676,7 @@ class IrisUniversesViewModel @Inject constructor(
     val infos: StateFlow<Map<String, IrisSagaInfo>> = store.infos
     val extras: StateFlow<Map<Int, IrisFilmExtra>> = store.extras
     val imdb: StateFlow<Map<Int, String>> = store.imdb
+    val logos: StateFlow<Map<String, IrisSagaLogo>> = store.logos
     val watched: StateFlow<Set<String>?> = store.watched
     val started: StateFlow<Map<String, IrisFilmProgress>> = store.started
 

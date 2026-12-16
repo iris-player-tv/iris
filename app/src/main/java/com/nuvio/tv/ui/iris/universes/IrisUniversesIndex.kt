@@ -125,12 +125,18 @@ private const val UNIVERSE_WARM_ROW = 6
  */
 private class SagaWarmer(private val context: android.content.Context) {
     private val asked = HashSet<String>()
-    fun warm(sagas: List<IrisSaga>, infos: Map<String, IrisSagaInfo>, onRequest: (IrisSaga) -> Unit, width: Int, height: Int) {
+    fun warm(
+        sagas: List<IrisSaga>, infos: Map<String, IrisSagaInfo>, logos: Map<String, IrisSagaLogo>,
+        onRequest: (IrisSaga) -> Unit, width: Int, height: Int
+    ) {
         sagas.forEach { saga ->
             val info = infos[saga.key]
             if (info == null) {
                 onRequest(saga)
                 return@forEach
+            }
+            logos[saga.key]?.url?.takeIf { it.isNotEmpty() && asked.add(it) }?.let { logo ->
+                context.imageLoader.enqueue(ImageRequest.Builder(context).data(logo).build())
             }
             val url = info.backdrop?.replace("/w1280/", "/w780/") ?: return@forEach
             if (asked.add(url)) {
@@ -157,6 +163,7 @@ internal fun IrisUniversesIndex(
     val infos by remember { viewModel.infos.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.infos.value)
     val extras by remember { viewModel.extras.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.extras.value)
     val imdb by remember { viewModel.imdb.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.imdb.value)
+    val logos by remember { viewModel.logos.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.logos.value)
     val watched by viewModel.watched.collectAsStateWithLifecycle()
     val started by viewModel.started.collectAsStateWithLifecycle()
     val landing by viewModel.landing.collectAsStateWithLifecycle()
@@ -223,11 +230,11 @@ internal fun IrisUniversesIndex(
         val tileHeight = with(LocalDensity.current) { sc.d(194).roundToPx() }
         // Les rangees voisines de celle qu'on parcourt : leurs premieres tuiles sont pretes avant
         // qu'on y descende (une rangee pas encore a l'ecran n'est pas composee).
-        LaunchedEffect(focusedRowKey, rows, infos) {
+        LaunchedEffect(focusedRowKey, rows, infos, logos) {
             delay(150)
             val here = rows.indexOfFirst { it.key == focusedRowKey }.coerceAtLeast(0)
             listOf(here - 1, here + 1, here + 2).mapNotNull(rows::getOrNull).forEach { r ->
-                warmer.warm(r.sagas.take(UNIVERSE_WARM_ROW), infos, viewModel::request, tileWidth, tileHeight)
+                warmer.warm(r.sagas.take(UNIVERSE_WARM_ROW), infos, logos, viewModel::request, tileWidth, tileHeight)
             }
         }
 
@@ -333,7 +340,8 @@ internal fun IrisUniversesIndex(
                     progress = progress,
                     today = today,
                     registry = registry,
-                    warm = { list -> warmer.warm(list, infos, viewModel::request, tileWidth, tileHeight) },
+                    warm = { list -> warmer.warm(list, infos, logos, viewModel::request, tileWidth, tileHeight) },
+                    logos = logos,
                     onRequest = viewModel::request,
                     onSagaFocused = { saga ->
                         focusedSagaKey = saga.key
@@ -388,6 +396,7 @@ private fun SagaShelfRow(
     today: String,
     registry: RowRegistry,
     warm: (List<IrisSaga>) -> Unit,
+    logos: Map<String, IrisSagaLogo>,
     onRequest: (IrisSaga) -> Unit,
     onSagaFocused: (IrisSaga) -> Unit,
     onVertical: (Int) -> Boolean,
@@ -471,6 +480,7 @@ private fun SagaShelfRow(
                     sc = sc,
                     saga = saga,
                     info = info,
+                    logo = logos[saga.key]?.url?.takeIf { it.isNotEmpty() },
                     progress = progress[saga.key],
                     today = today,
                     modifier = Modifier.focusRequester(requester),
@@ -499,6 +509,7 @@ internal fun IrisSagaCard(
     progress: IrisSagaProgress?,
     today: String,
     modifier: Modifier = Modifier,
+    logo: String? = null,
     width: Int = 344,
     height: Int = 194,
     onFocused: () -> Unit = {},
@@ -530,9 +541,25 @@ internal fun IrisSagaCard(
             .25f to Color.Transparent, .58f to Color.Black.copy(alpha = .58f), 1f to Color.Black.copy(alpha = .94f)
         )))
         Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(horizontal = sc.d(17)).padding(bottom = sc.d(13))) {
-            Text(irisSagaName(saga.title ?: info?.name ?: ""), color = IrisColors.t1, fontFamily = IrisFont,
-                fontSize = sc.s(21), lineHeight = sc.s(26), fontWeight = FontWeight.SemiBold, maxLines = 1,
-                overflow = TextOverflow.Ellipsis)
+            val name = irisSagaName(saga.title ?: info?.name ?: "")
+            // Le titre dans la typo de la saga, en francais. Tant que le logo n'est pas affiche
+            // (chargement, echec), le nom reste en texte a sa place.
+            var logoShown by remember(logo) { mutableStateOf(false) }
+            Box(contentAlignment = Alignment.BottomStart) {
+                if (logo != null) {
+                    AsyncImage(
+                        model = logo, contentDescription = name, contentScale = ContentScale.Fit,
+                        alignment = Alignment.BottomStart,
+                        onSuccess = { logoShown = true }, onError = { logoShown = false },
+                        modifier = Modifier.padding(bottom = sc.d(4)).size(sc.d(200), sc.d(64))
+                    )
+                }
+                if (!logoShown) {
+                    Text(name, color = IrisColors.t1, fontFamily = IrisFont,
+                        fontSize = sc.s(21), lineHeight = sc.s(26), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis)
+                }
+            }
             if (info != null) {
                 val released = info.films.count { it.isReleased(today) }
                 val announced = info.films.size - released
