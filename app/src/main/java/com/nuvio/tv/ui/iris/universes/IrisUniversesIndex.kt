@@ -194,6 +194,9 @@ internal fun IrisUniversesIndex(
         }
     }
 
+    // Tous les logos des l'ouverture, rangee par rangee dans l'ordre d'affichage.
+    LaunchedEffect(rows) { viewModel.requestLogos(rows.flatMap { it.sagas }.distinctBy { it.key }) }
+
     val landingSaga = sagas.firstOrNull { it.key == landing?.key }
     val landingInfo = landingSaga?.let { infos[it.key] }
     LaunchedEffect(landingSaga?.key) { landingSaga?.let(viewModel::request) }

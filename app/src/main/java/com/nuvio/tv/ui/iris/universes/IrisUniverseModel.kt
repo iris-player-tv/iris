@@ -265,7 +265,7 @@ class IrisSagaStore @Inject constructor(
     private val infoGate = Semaphore(3)
     private val idGate = Semaphore(3)
     private val extraGate = Semaphore(3)
-    private val logoGate = Semaphore(3)
+    private val logoGate = Semaphore(4)
     private val pendingLogos = ConcurrentHashMap.newKeySet<String>()
     private val pendingInfo = ConcurrentHashMap.newKeySet<String>()
     private val pendingIds = ConcurrentHashMap.newKeySet<Int>()
@@ -300,6 +300,21 @@ class IrisSagaStore @Inject constructor(
             } else have
             if (info != null) fetchLogo(saga, info)
             if (info != null && ids) resolveIds(info)
+        }
+    }
+
+    /**
+     * Les logos de toutes les sagas, dans l'ordre donne (les rangees du haut d'abord). Sans ca,
+     * un logo n'etait demande que pour une saga pas encore connue, ou ouverte : apres un premier
+     * passage, presque toutes les tuiles restaient en texte. Une saga deja tranchee ne coute rien.
+     */
+    fun requestLogos(sagas: List<IrisSaga>) {
+        sagas.forEach { saga ->
+            scope.launch {
+                loaded.await()
+                val info = _infos.value[saga.key] ?: fetch(saga) ?: return@launch
+                fetchLogo(saga, info)
+            }
         }
     }
 
@@ -746,5 +761,9 @@ class IrisUniversesViewModel @Inject constructor(
 
     fun requestExtras(info: IrisSagaInfo) {
         store.requestExtras(info)
+    }
+
+    fun requestLogos(sagas: List<IrisSaga>) {
+        store.requestLogos(sagas)
     }
 }
