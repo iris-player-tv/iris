@@ -29,15 +29,22 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListPrefetchScope
+import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
+import androidx.compose.foundation.lazy.layout.LazyLayoutPrefetchState
+import androidx.compose.foundation.lazy.layout.NestedPrefetchScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -122,6 +129,46 @@ import kotlinx.coroutines.launch
 private const val HERO_SETTLE_MS = 400L
 
 /**
+ * Repris d'Arc (ModernHomeContent) : les rangees d'un ecran au-dessus et d'un ecran en dessous
+ * sont construites pendant les images libres. Sans ca, monter ou descendre construisait la
+ * rangee d'arrivee sur l'appui meme, d'ou l'accroc en vertical.
+ */
+private val IRIS_ROWS_CACHE_WINDOW = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f)
+private const val ROW_PREFETCH_MIN = 2
+private const val ROW_PREFETCH_MAX = 12
+
+/**
+ * Le prechargement d'une rangee : la carte suivante dans le sens du defilement, comme celui de
+ * Compose, et surtout TOUTES les cartes visibles quand la rangee est preparee d'avance (Compose
+ * n'en prepare que 2). Meme principe que RowTravelPrefetchStrategy d'Arc.
+ */
+private class IrisRowPrefetch(var cards: Int) : LazyListPrefetchStrategy {
+    private var handle: LazyLayoutPrefetchState.PrefetchHandle? = null
+    private var handleIndex = -1
+
+    override fun LazyListPrefetchScope.onScroll(delta: Float, layoutInfo: LazyListLayoutInfo) {
+        val visible = layoutInfo.visibleItemsInfo
+        if (delta == 0f || visible.isEmpty()) return
+        val next = if (delta < 0f) visible.last().index + 1 else visible.first().index - 1
+        if (next !in 0 until layoutInfo.totalItemsCount || next == handleIndex) return
+        handle?.cancel()
+        handle = schedulePrefetch(next)
+        handleIndex = next
+    }
+
+    override fun LazyListPrefetchScope.onVisibleItemsUpdated(layoutInfo: LazyListLayoutInfo) {
+        if (handleIndex >= 0 && layoutInfo.visibleItemsInfo.any { it.index == handleIndex }) {
+            handle = null
+            handleIndex = -1
+        }
+    }
+
+    override fun NestedPrefetchScope.onNestedPrefetch(firstVisibleItemIndex: Int) {
+        repeat(cards) { schedulePrecomposition(firstVisibleItemIndex + it) }
+    }
+}
+
+/**
  * Le texte du hero est ANCRE EN BAS, juste au-dessus des boutons : logo, ligne d'infos,
  * pastilles, synopsis s'empilent vers le haut a partir de la. Avant, le bloc partait du haut
  * avec une hauteur fixe : sans pastilles (le cas courant), il laissait 90 px de vide entre le
@@ -169,7 +216,7 @@ fun IrisHomeContent(
         val latestRows by rememberUpdatedState(rows)
         val latestActions by rememberUpdatedState(actions)
         val scope = rememberCoroutineScope()
-        val columnState = rememberLazyListState()
+        val columnState = rememberLazyListState(cacheWindow = IRIS_ROWS_CACHE_WINDOW)
         val registry = remember { RowRegistry() }
         val heroFocus = remember { FocusRequester() }
 
@@ -211,7 +258,10 @@ fun IrisHomeContent(
             scope.launch {
                 val list = latestRows
                 val row = list.getOrNull(index) ?: return@launch
-                if (registry.focus[row.key] == null) {
+                // Une rangee preparee d'avance existe deja sans etre a l'ecran : on la fait
+                // venir d'abord, comme une rangee pas encore construite.
+                val onScreen = columnState.layoutInfo.visibleItemsInfo.any { it.index == index }
+                if (registry.focus[row.key] == null || !onScreen) {
                     columnState.scrollToItem(index)
                     repeat(2) { withFrameNanos { } }
                 }
@@ -572,7 +622,15 @@ private fun IrisHomeRow(
     onCardClick: (IrisCardModel) -> Unit,
     actions: IrisHomeActions
 ) {
-    val listState: LazyListState = rememberLazyListState()
+    // Les cartes visibles d'un coup, d'apres la largeur de la rangee et celle de ses cartes.
+    val prefetchCards = run {
+        val step = (row.cards.firstOrNull()?.cardWidth ?: IrisCardKind.LANDSCAPE.width) + 16
+        val width = sc.w.toInt() - rightMargin - 68
+        ((width + step - 1) / step).coerceIn(ROW_PREFETCH_MIN, ROW_PREFETCH_MAX)
+    }
+    val prefetch = remember { IrisRowPrefetch(prefetchCards) }
+    SideEffect { prefetch.cards = prefetchCards }
+    val listState: LazyListState = rememberLazyListState(prefetchStrategy = prefetch)
     var last by rememberSaveable(row.key) { mutableIntStateOf(0) }
     val requesters = remember { HashMap<Int, FocusRequester>() }
     val scope = rememberCoroutineScope()
