@@ -657,6 +657,7 @@ private fun IrisHomeRow(
                     fit = card.fit,
                     imageExtras = card.imageExtras,
                     captionOnFallback = card.kind == IrisCardKind.LANDSCAPE,
+                    focusGif = card.focusGif,
                     modifier = Modifier.focusRequester(requester),
                     onFocused = {
                         last = index

@@ -98,7 +98,9 @@ data class IrisCardModel(
     val heightOverride: Int? = null,
     /** Une envie : son icone ; « Toutes mes envies » : les icones des autres. */
     val icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
-    val icons: List<androidx.compose.ui.graphics.vector.ImageVector> = emptyList()
+    val icons: List<androidx.compose.ui.graphics.vector.ImageVector> = emptyList(),
+    /** Le gif d'une tuile de collection (Plateformes, Studios), joue quand la carte a le focus. */
+    val focusGif: String? = null
 ) {
     val cardWidth: Int get() = widthOverride ?: kind.width
     val cardHeight: Int get() = heightOverride ?: kind.height

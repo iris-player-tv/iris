@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.runtime.LaunchedEffect
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.nuvio.tv.R
@@ -261,6 +263,7 @@ fun IrisCard(
     fit: Boolean = false,
     imageExtras: Map<String, String> = emptyMap(),
     captionOnFallback: Boolean = false,
+    focusGif: String? = null,
     onFocused: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
@@ -318,6 +321,7 @@ fun IrisCard(
                     maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (focusGif != null && focused && !loading) IrisFocusGif(focusGif)
         if ((caption || fellBack) && !loading) {
             // Sous un logo de titre, le voile est plus dense : un logo colore (le rouge de
             // « The Batman ») se perdait sur un fond de la meme teinte.
@@ -380,6 +384,32 @@ fun IrisCard(
         }
     }
 }
+
+/**
+ * Le gif d'une tuile de collection, par-dessus son image fixe, comme dans Arc. Il ne part
+ * qu'apres un court arret sur la tuile : un defilement rapide n'ouvre aucun decodeur (le GIF
+ * se decode au processeur). Il apparait une fois charge, l'image fixe tient la place avant.
+ */
+@Composable
+private fun BoxScope.IrisFocusGif(url: String) {
+    var start by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(url) { kotlinx.coroutines.delay(IRIS_FOCUS_GIF_DELAY_MS); start = true }
+    if (!start) return
+    var loaded by remember(url) { mutableStateOf(false) }
+    val alpha by androidx.compose.animation.core.animateFloatAsState(
+        if (loaded) 1f else 0f, androidx.compose.animation.core.tween(200), label = "irisFocusGif"
+    )
+    val context = LocalContext.current
+    AsyncImage(
+        model = remember(context, url) { ImageRequest.Builder(context).data(url).build() },
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        onSuccess = { loaded = true },
+        modifier = Modifier.matchParentSize().graphicsLayer { this.alpha = alpha }
+    )
+}
+
+private const val IRIS_FOCUS_GIF_DELAY_MS = 350L
 
 /** Les trois voiles du hero : horizontal (lisibilite du texte), vertical (fondu vers la page), haut (barre). */
 @Composable

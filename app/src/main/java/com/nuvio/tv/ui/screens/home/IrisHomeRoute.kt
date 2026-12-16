@@ -532,6 +532,8 @@ private fun ModernCarouselItem.toIrisCard(
         progress = progressFraction,
         cornerLabel = cornerLabel.takeIf { kind != IrisCardKind.RESUME },
         emoji = (payload as? ModernPayload.CollectionFolder)?.coverEmoji,
+        focusGif = (payload as? ModernPayload.CollectionFolder)?.takeIf { it.focusGifEnabled }
+            ?.focusGifUrl?.takeIf { it.isNotBlank() },
         loading = placeholder,
         ref = this,
         widthOverride = regieWidth,
