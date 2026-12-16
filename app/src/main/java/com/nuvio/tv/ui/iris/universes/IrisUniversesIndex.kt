@@ -39,6 +39,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +64,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Text
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import coil3.compose.AsyncImage
+import coil3.imageLoader
+import coil3.request.ImageRequest
+import coil3.size.Scale
 import com.nuvio.tv.R
 import com.nuvio.tv.core.iris.IrisSagaProgress
 import com.nuvio.tv.domain.model.CollectionFolder
@@ -79,6 +85,7 @@ import com.nuvio.tv.ui.iris.irisFocusable
 import com.nuvio.tv.ui.iris.irisHalo
 import com.nuvio.tv.ui.iris.s
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
@@ -107,6 +114,33 @@ private class RowRegistry {
 private const val BROWSE_TOP = 296
 private const val UNIVERSE_BATCH_MS = 300L
 private const val UNIVERSE_BACKDROP_SETTLE_MS = 280L
+private const val UNIVERSE_WARM_AHEAD = 8
+private const val UNIVERSE_WARM_BEHIND = 2
+private const val UNIVERSE_WARM_ROW = 6
+
+/**
+ * Prepare des tuiles avant qu'elles n'entrent a l'ecran, comme l'accueil le fait pour ses
+ * affiches : les infos de la saga sont demandees, et l'image est chargee et decodee a la taille
+ * de la tuile. Sans ca, chaque tuile arrivait vide puis se remplissait sous les yeux.
+ */
+private class SagaWarmer(private val context: android.content.Context) {
+    private val asked = HashSet<String>()
+    fun warm(sagas: List<IrisSaga>, infos: Map<String, IrisSagaInfo>, onRequest: (IrisSaga) -> Unit, width: Int, height: Int) {
+        sagas.forEach { saga ->
+            val info = infos[saga.key]
+            if (info == null) {
+                onRequest(saga)
+                return@forEach
+            }
+            val url = info.backdrop?.replace("/w1280/", "/w780/") ?: return@forEach
+            if (asked.add(url)) {
+                context.imageLoader.enqueue(
+                    ImageRequest.Builder(context).data(url).size(width, height).scale(Scale.FILL).build()
+                )
+            }
+        }
+    }
+}
 
 @Composable
 internal fun IrisUniversesIndex(
@@ -183,6 +217,19 @@ internal fun IrisUniversesIndex(
         var focusedSagaKey by rememberSaveable { mutableStateOf<String?>(null) }
         var focusedRowKey by rememberSaveable { mutableStateOf<String?>(null) }
         val latestRows by rememberUpdatedState(rows)
+        val context = LocalContext.current
+        val warmer = remember { SagaWarmer(context) }
+        val tileWidth = with(LocalDensity.current) { sc.d(344).roundToPx() }
+        val tileHeight = with(LocalDensity.current) { sc.d(194).roundToPx() }
+        // Les rangees voisines de celle qu'on parcourt : leurs premieres tuiles sont pretes avant
+        // qu'on y descende (une rangee pas encore a l'ecran n'est pas composee).
+        LaunchedEffect(focusedRowKey, rows, infos) {
+            delay(150)
+            val here = rows.indexOfFirst { it.key == focusedRowKey }.coerceAtLeast(0)
+            listOf(here - 1, here + 1, here + 2).mapNotNull(rows::getOrNull).forEach { r ->
+                warmer.warm(r.sagas.take(UNIVERSE_WARM_ROW), infos, viewModel::request, tileWidth, tileHeight)
+            }
+        }
 
         val focusRow: (Int) -> Unit = { index ->
             scope.launch {
@@ -286,6 +333,7 @@ internal fun IrisUniversesIndex(
                     progress = progress,
                     today = today,
                     registry = registry,
+                    warm = { list -> warmer.warm(list, infos, viewModel::request, tileWidth, tileHeight) },
                     onRequest = viewModel::request,
                     onSagaFocused = { saga ->
                         focusedSagaKey = saga.key
@@ -339,6 +387,7 @@ private fun SagaShelfRow(
     progress: Map<String, IrisSagaProgress>,
     today: String,
     registry: RowRegistry,
+    warm: (List<IrisSaga>) -> Unit,
     onRequest: (IrisSaga) -> Unit,
     onSagaFocused: (IrisSaga) -> Unit,
     onVertical: (Int) -> Boolean,
@@ -367,6 +416,20 @@ private fun SagaShelfRow(
         val entry: () -> Unit = { focusIndex(last) }
         registry.focus[row.key] = entry
         onDispose { if (registry.focus[row.key] === entry) registry.focus.remove(row.key) }
+    }
+    // Autour du focus de la rangee : les huit tuiles suivantes et les deux d'avant.
+    // Lu hors composition : bouger le focus ne redessine pas la rangee.
+    val currentWarm by rememberUpdatedState(warm)
+    val currentInfos by rememberUpdatedState(infos)
+    val currentSagas by rememberUpdatedState(row.sagas)
+    LaunchedEffect(row.key) {
+        snapshotFlow { Triple(last, currentInfos, currentSagas) }.collectLatest { (at, _, sagas) ->
+            delay(120)
+            if (sagas.isEmpty()) return@collectLatest
+            val from = (at - UNIVERSE_WARM_BEHIND).coerceAtLeast(0)
+            val to = (at + UNIVERSE_WARM_AHEAD).coerceAtMost(sagas.size - 1)
+            if (from <= to) currentWarm(sagas.subList(from, to + 1))
+        }
     }
     Column(Modifier.padding(bottom = sc.d(26))) {
         Row(
