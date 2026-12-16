@@ -48,7 +48,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.nuvio.tv.ui.components.AutoScrollingText
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -210,9 +212,14 @@ fun IrisTonightScreen(
                         Modifier.padding(top = sc.d(18))
                     )
                     if (!selected.overview.isNullOrBlank()) {
-                        Text(selected.overview, color = IrisColors.t1.copy(alpha = .9f), fontFamily = IrisFont,
-                            fontSize = sc.s(23), lineHeight = sc.s(33), maxLines = 3, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = sc.d(20)).width(sc.d(800)))
+                        AutoScrollingText(
+                            text = selected.overview,
+                            style = TextStyle(fontFamily = IrisFont, fontSize = sc.s(23), lineHeight = sc.s(33)),
+                            color = IrisColors.t1.copy(alpha = .9f),
+                            maxLines = 3,
+                            autoScrollEnabled = true,
+                            modifier = Modifier.padding(top = sc.d(20)).width(sc.d(800))
+                        )
                     }
                 }
                 Row(

@@ -65,7 +65,9 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import com.nuvio.tv.ui.components.AutoScrollingText
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
@@ -465,16 +467,15 @@ private fun HeroInfo(sc: IrisScale, hero: IrisHeroModel, modifier: Modifier) {
             )
         }
         if (hero.synopsis.isNotBlank()) {
-            Text(
+            // Le composant d'Arc : un synopsis trop long defile doucement au lieu d'etre coupe.
+            AutoScrollingText(
                 text = hero.synopsis,
+                style = TextStyle(fontFamily = IrisFont, fontSize = sc.s(22), lineHeight = sc.s(28)),
                 // Blanc, comme sur la maquette (mesure : #FFFFFF au coeur des lettres). Il etait
                 // en gris secondaire : sur la tele, le synopsis paraissait eteint.
                 color = IrisColors.t1,
-                fontFamily = IrisFont,
-                fontSize = sc.s(22),
-                lineHeight = sc.s(28),
                 maxLines = if (mention != null) 2 else 3,
-                overflow = TextOverflow.Ellipsis,
+                autoScrollEnabled = true,
                 modifier = Modifier.padding(top = sc.d(if (mention != null) 10 else 16)).widthIn(max = sc.d(600))
             )
         }
