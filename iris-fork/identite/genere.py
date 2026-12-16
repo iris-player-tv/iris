@@ -26,6 +26,8 @@ MANUEL = os.path.join(RACINE, "iris-fork/identite/manuel.json")
 NOM_SUR = "iris_identite.xml"
 ELEMENT = re.compile(r'<(string|plurals|string-array)\b[^>]*?\bname="([^"]+)"[^>]*?(?<!/)>.*?</\1>', re.S)
 MOT = re.compile(r"\bArc\b")
+# Francais : la regle automatique ne sait pas elider (« de Iris » au lieu de « d'Iris »).
+BANCAL_FR = re.compile(r"\b(de|du|le|que|ce|je|ne|se) Iris\b", re.I)
 
 
 def empreinte(texte):
@@ -60,7 +62,14 @@ def superposition(arc_par_qual, manuel):
                 a_relire.append(f"{qual}/{nom}")
             if nom in garder or not MOT.search(el):
                 continue
-            sortie.setdefault(qual, {})[nom] = MOT.sub("Iris", el)
+            nouveau = MOT.sub("Iris", el)
+            if qual.startswith("values-fr") and BANCAL_FR.search(nouveau):
+                a_relire.append(f"{qual}/{nom} (francais a retoucher : « {BANCAL_FR.search(nouveau).group(0)} »)")
+            sortie.setdefault(qual, {})[nom] = nouveau
+    for qual, noms in textes.items():
+        for nom in noms:
+            if nom not in arc_par_qual.get(qual, {}):
+                a_relire.append(f"{qual}/{nom} (supprime par Arc : retirer de manuel.json)")
     return sortie, a_relire
 
 
@@ -98,6 +107,12 @@ def verifie(rev):
             continue
         xml = subprocess.run(["git", "-C", RACINE, "show", f"{rev}:{chemin}"], capture_output=True).stdout.decode()
         attendu.setdefault(parts[4], {}).update(elements(xml))
+    # La superposition de `rev`, si elle en avait une, fait partie de son rendu.
+    for chemin in subprocess.run(["git", "-C", RACINE, "ls-tree", "-r", "--name-only", rev, "app/src/full/res"],
+                                 capture_output=True, text=True).stdout.split():
+        if chemin.endswith("/" + NOM_SUR):
+            xml = subprocess.run(["git", "-C", RACINE, "show", f"{rev}:{chemin}"], capture_output=True).stdout.decode()
+            attendu.setdefault(chemin.split("/")[4], {}).update(elements(xml))
     rendu = lire_arc()
     sur = {}
     for qual in os.listdir(SUR) if os.path.isdir(SUR) else []:

@@ -119,10 +119,14 @@ git merge-tree --write-tree --name-only --no-messages HEAD arc/main   # conflits
      n'en suivra pas un un jour**. Avant la fusion : `git ls-tree arc/main CLAUDE.md`. S'il existe,
      garder le nôtre à la racine et ranger celui d'Arc ailleurs (ou l'inverse : nos règles dans
      `iris-fork/CLAUDE.md`, importé depuis la racine par une ligne `@iris-fork/CLAUDE.md`).
-5. Vérifier que nos blocs compilent contre la nouvelle API d'Arc (la CI le dit), build CI depuis la
+5. **Contrôle anti-écrasement** : `python3 iris-fork/verifie_fusion.py avant-arc-<date>`. Il vérifie
+   que chaque ligne que nous avions ajoutée dans un fichier d'Arc existe toujours après la fusion.
+   Une ligne signalée = un conflit résolu en prenant Arc qui a effacé une de nos intentions : la
+   remettre (ou noter pourquoi elle n'a plus lieu d'être). Ne pas continuer tant qu'il signale.
+6. Vérifier que nos blocs compilent contre la nouvelle API d'Arc (la CI le dit), build CI depuis la
    branche d'intégration, publication.
-6. Validation ci-dessous, **y compris sur un vrai appareil**.
-7. **Seulement après cette validation** : mettre à jour `UPSTREAM` (nouveau `ARC_BASE`) et
+7. Validation ci-dessous, **y compris sur un vrai appareil**.
+8. **Seulement après cette validation** : mettre à jour `UPSTREAM` (nouveau `ARC_BASE`) et
    `ARC-PATCHES.md` (refaire la colonne conflit), puis fusionner dans `main`. Si la validation
    échoue : on corrige sur la branche, ou on l'abandonne ; `main` et `UPSTREAM` n'ont pas bougé.
 
