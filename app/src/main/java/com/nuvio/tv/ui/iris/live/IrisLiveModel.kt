@@ -27,7 +27,11 @@ import android.net.Uri
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** Les deux catalogues du Live (specification 14) : evenements en cours, chaines 24/7. */
 internal const val IRIS_LIVE_EVENTS = "nuvio_sports_live"
@@ -285,6 +289,8 @@ class IrisLiveViewModel @Inject constructor(
         const val CLOCK_STEP_MS = 30_000L
         /** Au-dela, la chaine est sans doute coupee partout : inutile de faire attendre. */
         const val MAX_VARIANT_TRIES = 4
+        /** Au-dela, on dit que la chaine ne repond pas plutot que de faire attendre. */
+        const val PLAY_DEADLINE_MS = 25_000L
     }
 
     /**
@@ -304,13 +310,23 @@ class IrisLiveViewModel @Inject constructor(
         _playing.value = item.id
         playJob = viewModelScope.launch {
             var ready: IrisLivePlay.Ready? = null
-            for (variant in tries) {
-                val result = runCatching { streamRepository.getStreamsFromAddon(addon, variant.apiType, variant.id) }.getOrNull()
-                val stream = (result as? NetworkResult.Success)?.data.orEmpty()
-                    .firstOrNull { !it.getStreamUrl().isNullOrBlank() } ?: continue
-                // La carte reste celle de la chaine (son nom, son identifiant pour le zapping).
-                ready = IrisLivePlay.Ready(item, stream, stream.getStreamUrl()!!)
-                break
+            withTimeoutOrNull(PLAY_DEADLINE_MS) {
+                for (variant in tries) {
+                    val result = runCatching { streamRepository.getStreamsFromAddon(addon, variant.apiType, variant.id) }.getOrNull()
+                    val streams = (result as? NetworkResult.Success)?.data.orEmpty()
+                        .filter { !it.getStreamUrl().isNullOrBlank() }
+                    if (streams.isEmpty()) continue
+                    // Tous les liens testes en meme temps ; le premier bon, dans l'ordre de la source.
+                    val works = coroutineScope {
+                        streams.map { stream ->
+                            async { IrisLiveProbe.works(stream.getStreamUrl()!!, stream.behaviorHints?.proxyHeaders?.request) }
+                        }.awaitAll()
+                    }
+                    val stream = streams.indices.firstOrNull { works[it] }?.let { streams[it] } ?: continue
+                    // La carte reste celle de la chaine (son nom, son identifiant pour le zapping).
+                    ready = IrisLivePlay.Ready(item, stream, stream.getStreamUrl()!!)
+                    break
+                }
             }
             _playing.value = null
             onResult(ready ?: IrisLivePlay.Failed(item))
