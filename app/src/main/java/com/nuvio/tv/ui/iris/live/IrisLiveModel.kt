@@ -25,16 +25,53 @@ import kotlinx.coroutines.launch
 internal const val IRIS_LIVE_EVENTS = "nuvio_sports_live"
 internal const val IRIS_LIVE_CHANNELS = "nuvio_sports_networks"
 
+/**
+ * Les sources reconnues, de la preferee a la plus ancienne. Evenements : « Sports Streams »
+ * (catalogue `sports_live`), puis Nuvio Live Sports. Chaines : TvVoo (catalogue `vavoo_tv_<pays>`),
+ * puis Nuvio Live Sports filtre sur la France. Chaque rangee prend sa propre source : les deux
+ * peuvent venir de deux addons differents.
+ */
+data class IrisLiveSource(val addon: Addon, val catalogId: String, val extra: Map<String, String>)
+
+private fun findSource(addons: List<Addon>, rules: List<Pair<(String) -> Boolean, Map<String, String>>>): IrisLiveSource? {
+    for ((matches, extra) in rules) {
+        for (addon in addons) {
+            if (!addon.enabled) continue
+            val catalog = addon.catalogs.firstOrNull { matches(it.id) } ?: continue
+            return IrisLiveSource(addon, catalog.id, extra)
+        }
+    }
+    return null
+}
+
+internal fun liveEventsSource(addons: List<Addon>): IrisLiveSource? = findSource(
+    addons,
+    listOf({ id: String -> id == "sports_live" } to emptyMap<String, String>(), { id: String -> id == IRIS_LIVE_EVENTS } to emptyMap<String, String>())
+)
+
+internal fun liveChannelsSource(addons: List<Addon>): IrisLiveSource? = findSource(
+    addons,
+    listOf(
+        { id: String -> id.startsWith("vavoo_tv_") } to emptyMap<String, String>(),
+        // genre=France : filtre observe sur ce catalogue (specification 14).
+        { id: String -> id == IRIS_LIVE_CHANNELS } to mapOf("genre" to "France")
+    )
+)
+
 /** Une rangee du Live : null = en chargement, vide = rien de la source, `failed` = erreur. */
 data class IrisLiveRow(val items: List<MetaPreview>? = null, val failed: Boolean = false)
 
 data class IrisLiveState(
     /** False tant que la liste des addons n'est pas connue ; true + addon null = aucune source. */
     val ready: Boolean = false,
-    val addon: Addon? = null,
+    val eventsSource: IrisLiveSource? = null,
+    val channelsSource: IrisLiveSource? = null,
     val events: IrisLiveRow = IrisLiveRow(),
     val channels: IrisLiveRow = IrisLiveRow()
-)
+) {
+    /** Une source au moins : sans aucune, l'ecran propose d'ouvrir la gestion des addons. */
+    val addon: Addon? get() = eventsSource?.addon ?: channelsSource?.addon
+}
 
 /** Ce qu'un OK sur une carte a donne : le flux a lancer, ou rien (message a l'ecran). */
 sealed interface IrisLivePlay {
@@ -71,34 +108,34 @@ class IrisLiveViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             addonRepository.getInstalledAddons()
-                .map { addons ->
-                    addons.firstOrNull { a ->
-                        a.enabled && a.catalogs.any { it.id == IRIS_LIVE_EVENTS || it.id == IRIS_LIVE_CHANNELS }
-                    }
+                .map { addons -> liveEventsSource(addons) to liveChannelsSource(addons) }
+                .distinctUntilChanged { a, b ->
+                    a.first?.addon?.baseUrl == b.first?.addon?.baseUrl && a.first?.catalogId == b.first?.catalogId &&
+                        a.second?.addon?.baseUrl == b.second?.addon?.baseUrl && a.second?.catalogId == b.second?.catalogId
                 }
-                .distinctUntilChanged { a, b -> a?.baseUrl == b?.baseUrl }
-                .collect { addon ->
+                .collect { (eventsFrom, channelsFrom) ->
                     loadJobs.forEach { it.cancel() }
-                    _state.value = IrisLiveState(ready = true, addon = addon)
-                    if (addon != null) load(addon)
+                    _state.value = IrisLiveState(ready = true, eventsSource = eventsFrom, channelsSource = channelsFrom)
+                    load(eventsFrom, channelsFrom)
                 }
         }
     }
 
     fun refresh() {
-        val addon = _state.value.addon ?: return
+        val current = _state.value
+        if (current.addon == null) return
         loadJobs.forEach { it.cancel() }
-        _state.value = _state.value.copy(events = IrisLiveRow(), channels = IrisLiveRow())
-        load(addon)
+        _state.value = current.copy(events = IrisLiveRow(), channels = IrisLiveRow())
+        load(current.eventsSource, current.channelsSource)
     }
 
-    private fun load(addon: Addon) {
-        loadJobs = listOf(
-            catalog(addon, IRIS_LIVE_EVENTS, emptyMap()) { row ->
+    private fun load(eventsFrom: IrisLiveSource?, channelsFrom: IrisLiveSource?) {
+        loadJobs = listOfNotNull(
+            if (eventsFrom != null) catalog(eventsFrom) { row ->
                 _state.value = _state.value.copy(events = row)
                 row.items?.let(::fetchArt)
-            },
-            channels(addon)
+            } else null,
+            channels(channelsFrom)
         )
     }
 
@@ -107,9 +144,11 @@ class IrisLiveViewModel @Inject constructor(
      * page incomplete, sans compter en dur). Triees : les grandes chaines nationales d'abord, puis
      * celles qui ont un logo, puis les autres, chacune dans l'ordre de la source.
      */
-    private fun channels(addon: Addon): Job = viewModelScope.launch {
-        val descriptor = addon.catalogs.firstOrNull { it.id == IRIS_LIVE_CHANNELS }
-        if (descriptor == null) {
+    private fun channels(from: IrisLiveSource?): Job = viewModelScope.launch {
+        val source = from
+        val descriptor = source?.addon?.catalogs?.firstOrNull { it.id == source?.catalogId }
+        val addon = source?.addon
+        if (source == null || addon == null || descriptor == null) {
             _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList()))
             return@launch
         }
@@ -125,8 +164,7 @@ class IrisLiveViewModel @Inject constructor(
                     catalogName = descriptor.name,
                     type = descriptor.apiType,
                     skip = skip,
-                    // genre=France : filtre observe sur ce catalogue (specification 14).
-                    extraArgs = mapOf("genre" to "France"),
+                    extraArgs = source.extra,
                     supportsSkip = true
                 ).first { it !is NetworkResult.Loading }
             }.getOrNull()
@@ -137,7 +175,7 @@ class IrisLiveViewModel @Inject constructor(
             }
             val before = all.size
             items.forEach { all.putIfAbsent(it.id, it) }
-            _state.value = _state.value.copy(channels = IrisLiveRow(items = sortChannels(all.values.toList())))
+            _state.value = _state.value.copy(channels = IrisLiveRow(items = sortChannels(distinctChannels(all.values.toList()))))
             if (items.size < CHANNEL_PAGE || all.size == before) break
             skip += items.size
         }
@@ -161,9 +199,11 @@ class IrisLiveViewModel @Inject constructor(
         }
     }
 
-    private fun catalog(addon: Addon, id: String, extra: Map<String, String>, set: (IrisLiveRow) -> Unit): Job =
+    private fun catalog(source: IrisLiveSource, set: (IrisLiveRow) -> Unit): Job =
         viewModelScope.launch {
-            val descriptor = addon.catalogs.firstOrNull { it.id == id }
+            val addon = source.addon
+            val extra = source.extra
+            val descriptor = addon.catalogs.firstOrNull { it.id == source.catalogId }
             if (descriptor == null) {
                 set(IrisLiveRow(items = emptyList()))
                 return@launch
@@ -179,17 +219,11 @@ class IrisLiveViewModel @Inject constructor(
             ).collect { result ->
                 when (result) {
                     is NetworkResult.Success -> set(IrisLiveRow(items = result.data.items))
-                    is NetworkResult.Error -> if (rowOf(id)?.items == null) set(IrisLiveRow(items = emptyList(), failed = true))
+                    is NetworkResult.Error -> if (_state.value.events.items == null) set(IrisLiveRow(items = emptyList(), failed = true))
                     else -> Unit
                 }
             }
         }
-
-    private fun rowOf(id: String): IrisLiveRow? = when (id) {
-        IRIS_LIVE_EVENTS -> _state.value.events
-        IRIS_LIVE_CHANNELS -> _state.value.channels
-        else -> null
-    }
 
     private companion object {
         const val CHANNEL_PAGE = 100
@@ -199,7 +233,11 @@ class IrisLiveViewModel @Inject constructor(
 
     /** Demande le flux d'une carte a l'addon du Live ; le premier lien lisible gagne. */
     fun play(item: MetaPreview, onResult: (IrisLivePlay) -> Unit) {
-        val addon = _state.value.addon ?: return onResult(IrisLivePlay.Failed(item))
+        // Le flux se demande a l'addon de la rangee d'ou vient la carte.
+        val current = _state.value
+        val isChannel = current.channels.items?.any { it.id == item.id } == true
+        val addon = (if (isChannel) current.channelsSource?.addon else current.eventsSource?.addon)
+            ?: current.addon ?: return onResult(IrisLivePlay.Failed(item))
         playJob?.cancel()
         _playing.value = item.id
         playJob = viewModelScope.launch {
@@ -215,8 +253,21 @@ class IrisLiveViewModel @Inject constructor(
     }
 }
 
-/** Le logo d'une chaine : le PNG transparent que la source met dans son image (`url=`), sinon rien. */
+/**
+ * Une chaine par nom : TvVoo liste chaque chaine en plusieurs variantes (« EUROSPORT 1 »,
+ * « EUROSPORT 1 FHD », « EUROSPORT 1 HD », « (BACKUP) »). On garde la premiere, celle de la source.
+ */
+private val CHANNEL_VARIANT = Regex("""(\s+(FHD|UHD|4K|HD|SD|HEVC|\(BACKUP\)|\(\d+\)))+\s*$""", RegexOption.IGNORE_CASE)
+
+internal fun distinctChannels(items: List<MetaPreview>): List<MetaPreview> =
+    items.distinctBy { CHANNEL_VARIANT.replace(it.name.trim(), "").uppercase() }
+
+/**
+ * Le logo d'une chaine : celui que la source donne a part (TvVoo, PNG transparent), sinon le PNG
+ * qu'elle met dans son image (`url=`, Nuvio Live Sports), sinon rien.
+ */
 internal fun channelLogo(item: MetaPreview): String? {
+    item.logo?.takeIf { it.startsWith("https://") }?.let { return it }
     val image = liveImage(item) ?: return null
     return runCatching { Uri.parse(image).getQueryParameter("url") }.getOrNull()
         ?.takeIf { it.startsWith("https://") }

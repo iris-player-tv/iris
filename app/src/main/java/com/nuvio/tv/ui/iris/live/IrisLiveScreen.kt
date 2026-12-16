@@ -172,8 +172,8 @@ fun IrisLiveScreen(
                         }
 
                         // Les chaines : un acces rapide ; « Voir toutes » ouvre le catalogue complet.
-                        val addon = state.addon
-                        val channelsDescriptor = addon?.catalogs?.firstOrNull { it.id == IRIS_LIVE_CHANNELS }
+                        val addon = state.channelsSource?.addon
+                        val channelsDescriptor = addon?.catalogs?.firstOrNull { it.id == state.channelsSource?.catalogId }
                         val seeAll: (() -> Unit)? =
                             if (addon != null && channelsDescriptor != null && !state.channels.items.isNullOrEmpty()) {
                                 { onSeeAllChannels(channelsDescriptor.id, addon.id, channelsDescriptor.apiType) }
