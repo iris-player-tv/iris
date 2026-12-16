@@ -70,6 +70,7 @@ jobs:
         env:
           NUVIO_TEST_EMAIL: ${{ secrets.NUVIO_TEST_EMAIL }}
           NUVIO_TEST_PASSWORD: ${{ secrets.NUVIO_TEST_PASSWORD }}
+          NUVIO_PUBLISHABLE_KEY: ${{ secrets.NUVIO_PUBLISHABLE_KEY }}
         with:
           # Runner x86_64 : c'est le seul a exposer /dev/kvm chez GitHub, les
           # runners ARM ne l'ont pas. Les images x86_64 d'API 30 et plus

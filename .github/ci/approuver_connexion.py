@@ -7,13 +7,13 @@ le code dans l'arbre des vues d'uiautomator, on l'approuve, et l'application
 finit de se connecter toute seule -- sans navigateur ni telephone.
 
 Usage : python3 approuver_connexion.py <arbre des vues.xml>
-Variables : NUVIO_TEST_EMAIL, NUVIO_TEST_PASSWORD
+Variables : NUVIO_TEST_EMAIL, NUVIO_TEST_PASSWORD, NUVIO_PUBLISHABLE_KEY
 """
 import json, os, re, sys, urllib.error, urllib.request
 
 API = "https://api.nuvio.tv"
-# Cle « publishable », publique : elle est dans la documentation de Nuvio.
-KEY = "sb_publishable_1Clq8rlTVACkdcZuqr6_AD__xUUC_EN"
+# Cle « publishable » du serveur Nuvio (publique), fournie par la CI : aucune cle dans le depot.
+KEY = os.environ.get("NUVIO_PUBLISHABLE_KEY", "")
 
 
 def call(path, body, token=None):
