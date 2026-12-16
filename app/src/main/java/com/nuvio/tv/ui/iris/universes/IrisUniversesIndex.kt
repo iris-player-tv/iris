@@ -511,6 +511,22 @@ private fun SagaShelfRow(
  * l'etat -- en cours (« 2 / 5 vus » + barre), « Saga terminée », « À découvrir » (zero VERIFIE),
  * ou rien quand on ne sait pas encore.
  */
+/**
+ * Le logo Marvel Studios de TMDB a « STUDIOS » en noir : sur le degrade sombre de la tuile, il
+ * disparaissait. Ce filtre passe le noir en blanc et garde le bloc rouge rouge (R' = 1,
+ * G' = G - R + 1, B' = B - R + 1 : le noir et le blanc donnent du blanc, le rouge reste rouge).
+ */
+private val MARVEL_LOGO_FILTER = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+    androidx.compose.ui.graphics.ColorMatrix(
+        floatArrayOf(
+            0f, 0f, 0f, 0f, 255f,
+            -1f, 1f, 0f, 0f, 255f,
+            -1f, 0f, 1f, 0f, 255f,
+            0f, 0f, 0f, 1f, 0f
+        )
+    )
+)
+
 @Composable
 internal fun IrisSagaCard(
     sc: IrisScale,
@@ -560,6 +576,7 @@ internal fun IrisSagaCard(
                     AsyncImage(
                         model = logo, contentDescription = name, contentScale = ContentScale.Fit,
                         alignment = Alignment.BottomStart,
+                        colorFilter = if (saga.key == MCU_SAGA_KEY) MARVEL_LOGO_FILTER else null,
                         onSuccess = { logoShown = true }, onError = { logoShown = false },
                         modifier = Modifier.padding(bottom = sc.d(4)).size(sc.d(200), sc.d(64))
                     )

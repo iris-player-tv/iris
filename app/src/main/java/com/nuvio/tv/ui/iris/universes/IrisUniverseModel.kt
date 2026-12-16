@@ -226,6 +226,8 @@ private const val HIDE_LATER_MS = 14L * 24 * 60 * 60 * 1000
 /** La saga « Marvel Cinematic Universe », construite film par film ([IrisChronology.MCU]). */
 const val MCU_SAGA_KEY = "mcu"
 private const val MCU_TITLE = "Marvel Cinematic Universe"
+/** La societe Marvel Studios chez TMDB (son logo sert a la saga MCU). */
+private const val MARVEL_STUDIOS = 420
 /** Les collections TMDB des films Marvel Studios : leur presence fait apparaitre la saga MCU. */
 private val MCU_COLLECTIONS = setOf(86311, 131292, 131295, 131296, 284433, 422834, 529892, 531241, 618529, 623911)
 
@@ -522,8 +524,7 @@ class IrisSagaStore @Inject constructor(
      * Un echec reseau n'est pas retenu : on redemandera.
      */
     private suspend fun fetchLogo(saga: IrisSaga, info: IrisSagaInfo) {
-        // Les logos Marvel Studios de TMDB ont « STUDIOS » en noir : illisibles sur une tuile.
-        if (saga.key == MCU_SAGA_KEY) return
+        if (saga.key == MCU_SAGA_KEY) return fetchMarvelLogo(saga)
         _logos.value[saga.key]?.let { known ->
             if (known.url.isNotEmpty() ||
                 (known.checkedAt >= LOGO_RULES_AT && System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS)
@@ -545,6 +546,40 @@ class IrisSagaStore @Inject constructor(
                 }
             } ?: return
             _logos.update { it + (saga.key to IrisSagaLogo(found, System.currentTimeMillis())) }
+            scheduleSave()
+        } finally {
+            pendingLogos.remove(saga.key)
+        }
+    }
+
+    /**
+     * La saga MCU n'a ni collection TMDB ni fiche fanart.tv : son logo est celui de la societe
+     * Marvel Studios (TMDB, societe 420), le plus large et le mieux note. La tuile le recolore
+     * (voir MARVEL_LOGO_FILTER) : son « STUDIOS » est noir.
+     */
+    private suspend fun fetchMarvelLogo(saga: IrisSaga) {
+        _logos.value[saga.key]?.let { known ->
+            if (known.url.isNotEmpty() || System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS) return
+        }
+        if (!pendingLogos.add(saga.key)) return
+        try {
+            val url = logoGate.withPermit {
+                val request = Request.Builder()
+                    .url("https://api.themoviedb.org/3/company/$MARVEL_STUDIOS/images?api_key=${BuildConfig.TMDB_API_KEY}")
+                    .build()
+                runCatching {
+                    http.newCall(request).execute().use { response ->
+                        if (!response.isSuccessful) return@use null
+                        val logos = JSONObject(response.body?.string() ?: return@use null).optJSONArray("logos")
+                            ?: return@use ""
+                        (0 until logos.length()).map { logos.getJSONObject(it) }
+                            .filter { it.optDouble("aspect_ratio") in 3.5..5.5 && it.optString("file_path").isNotBlank() }
+                            .maxByOrNull { it.optDouble("vote_average") }
+                            ?.let { IMG + "w500" + it.optString("file_path") } ?: ""
+                    }
+                }.getOrNull()
+            } ?: return
+            _logos.update { it + (saga.key to IrisSagaLogo(url, System.currentTimeMillis())) }
             scheduleSave()
         } finally {
             pendingLogos.remove(saga.key)
