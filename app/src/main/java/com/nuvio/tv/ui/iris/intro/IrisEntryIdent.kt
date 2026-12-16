@@ -56,7 +56,9 @@ const val IRIS_INTRO_ENABLED = true
  *    quel, PSNR 59 dB) quand aucun decodeur MATERIEL ne declare le H.264 en 4K60 -- un decodage
  *    logiciel saccaderait. La fenetre d'Arc etant en 1080p, l'image affichee est la meme.
  *  - Son : la piste du fichier, coupee si le reglage « son d'intro » est eteint.
- *  - Couleur : le violet du fichier suit la couleur du logo (voir [irisTintMatrix]).
+ *  - Couleur : le violet du fichier (diaphragme et halo) suit la couleur du logo (voir
+ *    [irisTintMatrix]) ; le lettrage « IRIS » garde le blanc du fichier (voir le shader de
+ *    [IrisIntroGl]). Fichier du 16/12 : teinte 263, saturation mediane 0,67.
  *  - Duree : le fichier entier si l'accueil est pret ; sinon le logo est tenu (voir [HOLD_AT_MS]).
  *  - Une seule fois par lancement de l'application : ni au changement de profil, ni quand
  *    l'activite est recreee.
@@ -216,12 +218,12 @@ fun IrisEntryIdent(
 }
 
 /**
- * Le logo est tenu a partir d'ici si l'accueil n'est pas pret. Mesure sur le fichier : l'impact
- * sonore tombe a 3,0-3,1 s, le logo est pose de 3,8 a 5,0 s, le fondu au noir commence vers
- * 5,05 s. A 4,9 s la queue du son est deja sous -45 dB : la pause ne coupe pas la signature,
- * seulement un souffle, qui reprend avec l'image.
+ * Le logo est tenu a partir d'ici si l'accueil n'est pas pret. Mesure sur le fichier du 16/12 :
+ * l'impact sonore tombe a 3,0-3,1 s (-9 dB), le logo est pose et stable de 2,9 a 4,5 s, le fondu
+ * au noir commence a 4,6 s. A 4,5 s l'image est encore pleine et le son n'est plus qu'une traine
+ * (-28 dB) : la pause ne coupe pas la signature, et l'image tenue n'est pas assombrie.
  */
-private const val HOLD_AT_MS = 4_900
+private const val HOLD_AT_MS = 4_500
 /** Sans premiere image passe ce delai (decodeur indisponible), on laisse la place a l'accueil. */
 private const val FIRST_FRAME_LIMIT_MS = 3_000L
 
@@ -361,16 +363,20 @@ private class IrisIntroPlayer(
  * saturation mediane 0,55. C'est la couleur de depart de [irisTintMatrix].
  */
 private const val INTRO_HUE = 262f
-private const val INTRO_SATURATION = 0.55f
+private const val INTRO_SATURATION = 0.82f
 /** En deca de cet ecart de teinte, on rend le fichier tel quel. */
 private const val INTRO_HUE_TOLERANCE = 8f
 
 /**
  * La couleur de l'intro suit celle du logo. Ce n'est PAS un voile colore pose sur l'image : une
  * matrice qui tourne la teinte en gardant la luminance, puis ajuste la saturation. Le noir reste
- * noir (aucun decalage, noirs OLED intacts), le blanc reste blanc (reflets, lettres « IRIS »),
+ * noir (aucun decalage, noirs OLED intacts), le blanc reste blanc (reflets de l'anneau),
  * les gris restent gris ; seuls le halo et l'anneau changent de teinte, avec leurs degrades.
  * Un logo blanc donne un halo argent, pas un aplat. Proche du violet : le fichier tel quel.
+ *
+ * Le lettrage « IRIS » est legerement lavande dans le fichier : tourne, il prenait un reflet du
+ * theme. Le shader du fil GL le protege (zone du centre, pixels peu satures) ; la TextureView de
+ * repli, elle, applique la matrice partout.
  *
  * Cout : un seul passage de couleur, dans le shader du fil GL (ou la TextureView en repli), fait par le
  * processeur graphique ; le decodage n'est pas touche.

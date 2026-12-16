@@ -268,7 +268,16 @@ uniform mat3 uColor;
 uniform float uLevel;
 varying vec2 vUv;
 void main() {
-    vec3 c = clamp(uColor * texture2D(uSrc, vUv).rgb, 0.0, 1.0);
+    vec3 s = texture2D(uSrc, vUv).rgb;
+    // Le lettrage « IRIS » (centre de l'image, peu sature) garde le blanc du fichier ; le
+    // diaphragme et le halo prennent la couleur du theme. La zone est symetrique : le sens de
+    // la texture n'y change rien.
+    float hi = max(s.r, max(s.g, s.b));
+    float sat = hi > 0.0 ? (hi - min(s.r, min(s.g, s.b))) / hi : 0.0;
+    vec2 d = abs(vUv - 0.5);
+    float letters = (1.0 - smoothstep(0.10, 0.13, d.x)) * (1.0 - smoothstep(0.055, 0.08, d.y));
+    float w = max(smoothstep(0.16, 0.36, sat), 1.0 - letters);
+    vec3 c = clamp(mix(s, uColor * s, w), 0.0, 1.0);
     gl_FragColor = vec4(c * uLevel, uLevel);
 }
 """
