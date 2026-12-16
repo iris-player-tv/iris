@@ -1,4 +1,4 @@
-@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@file:OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class, kotlinx.coroutines.FlowPreview::class)
 
 package com.nuvio.tv.ui.iris.universes
 
@@ -78,6 +78,8 @@ import com.nuvio.tv.ui.iris.irisFocusProgress
 import com.nuvio.tv.ui.iris.irisFocusable
 import com.nuvio.tv.ui.iris.irisHalo
 import com.nuvio.tv.ui.iris.s
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
 /**
@@ -103,6 +105,8 @@ private class RowRegistry {
 
 /** Ou commencent les rangees quand on parcourt : sous l'en-tete « Toutes mes sagas ». */
 private const val BROWSE_TOP = 296
+private const val UNIVERSE_BATCH_MS = 300L
+private const val UNIVERSE_BACKDROP_SETTLE_MS = 280L
 
 @Composable
 internal fun IrisUniversesIndex(
@@ -114,9 +118,11 @@ internal fun IrisUniversesIndex(
 ) {
     LaunchedEffect(Unit) { viewModel.prepareLanding() }
     val collections by viewModel.collections.collectAsStateWithLifecycle()
-    val infos by viewModel.infos.collectAsStateWithLifecycle()
-    val extras by viewModel.extras.collectAsStateWithLifecycle()
-    val imdb by viewModel.imdb.collectAsStateWithLifecycle()
+    // Les infos arrivent saga par saga et les IMDb film par film : a chaque arrivee, toute la page
+    // se redessinait, des dizaines de fois par seconde pendant le chargement. Regroupees ici.
+    val infos by remember { viewModel.infos.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.infos.value)
+    val extras by remember { viewModel.extras.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.extras.value)
+    val imdb by remember { viewModel.imdb.sample(UNIVERSE_BATCH_MS) }.collectAsStateWithLifecycle(viewModel.imdb.value)
     val watched by viewModel.watched.collectAsStateWithLifecycle()
     val started by viewModel.started.collectAsStateWithLifecycle()
     val landing by viewModel.landing.collectAsStateWithLifecycle()
@@ -136,10 +142,12 @@ internal fun IrisUniversesIndex(
             }
         }
     }
-    val rows = remember(sagas, progress, fromHistory) {
+    // Les rangees ne changent que si la liste des sagas commencees change, pas a chaque info.
+    val startedKeys = remember(progress) { progress.filterValues { it.started }.keys }
+    val rows = remember(sagas, startedKeys, fromHistory) {
         buildList {
             val begun = (fromHistory.mapNotNull { k -> sagas.firstOrNull { it.key == k } } +
-                sagas.filter { progress[it.key]?.started == true }).distinctBy { it.key }
+                sagas.filter { it.key in startedKeys }).distinctBy { it.key }
             if (begun.isNotEmpty()) add(SagaRowModel("__started__", "", begun))
             sagas.groupBy { it.shelfId }.forEach { (id, list) -> add(SagaRowModel(id, list.first().shelfTitle, list)) }
         }
@@ -206,7 +214,14 @@ internal fun IrisUniversesIndex(
             } else runCatching { primaryFocus.requestFocus() }
         }
 
-        val backdrop = if (browsing) focusedSagaKey?.let { infos[it]?.backdrop } ?: landingInfo?.backdrop else landingInfo?.backdrop
+        val wanted = if (browsing) focusedSagaKey?.let { infos[it]?.backdrop } ?: landingInfo?.backdrop else landingInfo?.backdrop
+        // En parcourant, le fond ne suit que la tuile ou l'on s'arrete : plus de fondu ni d'image
+        // 1280 a decoder pour chaque tuile simplement traversee.
+        var backdrop by remember { mutableStateOf(wanted) }
+        LaunchedEffect(wanted) {
+            if (browsing && backdrop != null) delay(UNIVERSE_BACKDROP_SETTLE_MS)
+            backdrop = wanted
+        }
         Crossfade(backdrop, animationSpec = tween(450), label = "universBackdrop") { url ->
             Box(Modifier.fillMaxSize()) {
                 if (url != null) {
