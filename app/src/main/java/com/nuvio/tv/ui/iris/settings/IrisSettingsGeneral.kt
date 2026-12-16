@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -303,7 +304,12 @@ private val PresetLabels = listOf(
     R.string.iris_settings_color_violet,
     R.string.iris_settings_color_red,
     R.string.iris_settings_color_green,
-    R.string.iris_settings_color_white
+    R.string.iris_settings_color_white,
+    R.string.iris_settings_color_arc_gold,
+    R.string.iris_settings_color_jade,
+    R.string.iris_settings_color_rose_gold,
+    R.string.iris_settings_color_arctic,
+    R.string.iris_settings_color_graphite
 )
 
 /** Carte « Theme de couleur » : les six accents de la palette normative, et une valeur HEX. */
@@ -317,7 +323,7 @@ private fun ThemeCard(
     val theme = LocalIrisTheme.current
     val scope = rememberCoroutineScope()
     val current = theme.accent.rgb()
-    val presets = remember { IrisTheme.presets.map { (_, argb) -> (argb and 0xFFFFFF).toInt() } }
+    val presets = remember { (IrisTheme.presets + IrisTheme.arcPresets).map { (_, argb) -> (argb and 0xFFFFFF).toInt() } }
     var typing by remember { mutableStateOf(false) }
     val customFocus = remember { FocusRequester() }
     Column(modifier.irisSettingsCard(sc).padding(horizontal = sc.d(22))) {
@@ -329,28 +335,40 @@ private fun ThemeCard(
             Modifier.padding(start = sc.d(6))
         )
         Spacer(Modifier.height(sc.d(18)))
-        Row(Modifier.fillMaxWidth().height(sc.d(137)), horizontalArrangement = Arrangement.spacedBy(sc.d(10))) {
-            presets.forEachIndexed { index, rgb ->
-                Swatch(
-                    sc = sc,
-                    label = stringResource(PresetLabels.getOrElse(index) { R.string.iris_settings_color_custom }),
-                    color = opaque(rgb),
-                    rainbow = false,
-                    selected = rgb == current,
-                    onClick = { onPick(rgb) },
-                    modifier = if (index == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier
-                )
+        // Iris (16/12) : onze couleurs au lieu de six. Les vignettes gardent la taille de la
+        // maquette (7,3 parts de la carte) et la rangee defile ; la suivante depasse au repos.
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().height(sc.d(137))) {
+            val gap = sc.d(10)
+            val cell = (maxWidth - gap * 6) / 7.3f
+            Row(
+                Modifier.fillMaxSize().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(gap)
+            ) {
+                presets.forEachIndexed { index, rgb ->
+                    Row(Modifier.width(cell).fillMaxHeight()) {
+                        Swatch(
+                            sc = sc,
+                            label = stringResource(PresetLabels.getOrElse(index) { R.string.iris_settings_color_custom }),
+                            color = opaque(rgb),
+                            rainbow = false,
+                            selected = rgb == current,
+                            onClick = { onPick(rgb) },
+                            modifier = if (index == 0 && firstFocus != null) Modifier.focusRequester(firstFocus) else Modifier
+                        )
+                    }
+                }
+                Row(Modifier.width(cell * 1.3f).fillMaxHeight()) {
+                    Swatch(
+                        sc = sc,
+                        label = stringResource(R.string.iris_settings_color_custom),
+                        color = theme.accent,
+                        rainbow = true,
+                        selected = current !in presets,
+                        onClick = { typing = true },
+                        modifier = Modifier.focusRequester(customFocus)
+                    )
+                }
             }
-            Swatch(
-                sc = sc,
-                label = stringResource(R.string.iris_settings_color_custom),
-                color = theme.accent,
-                rainbow = true,
-                selected = current !in presets,
-                onClick = { typing = true },
-                modifier = Modifier.focusRequester(customFocus),
-                weight = 1.3f
-            )
         }
     }
     if (typing) {

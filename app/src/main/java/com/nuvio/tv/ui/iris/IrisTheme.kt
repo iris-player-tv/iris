@@ -69,6 +69,15 @@ data class IrisTheme(
             "Blanc" to 0xFFEEEEEE
         )
 
+        /** Les cinq couleurs d'Arc reservees a ses soutiens, ouvertes dans Iris (16/12). */
+        val arcPresets: List<Pair<String, Long>> = listOf(
+            "Doré" to 0xFFE8A91C,
+            "Jade" to 0xFF22D37C,
+            "Or rose" to 0xFFEC70A9,
+            "Arctique" to 0xFF3185F5,
+            "Graphite" to 0xFFAAB2BE
+        )
+
         fun of(accent: Color, logoArgb: Long?, haloPercent: Int, borderPercent: Int = 100, scalePercent: Int = 100): IrisTheme {
             // Un theme sans accent exploitable (transparent, noir) retombe sur l'or.
             val a = if (accent.alpha < 0.5f || accent.luminanceApprox() < 0.08f) Gold else accent.copy(alpha = 1f)

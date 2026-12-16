@@ -152,7 +152,7 @@ private fun IrisColorRow(
     var typing by remember { mutableStateOf(false) }
     val rowFocus = remember { FocusRequester() }
     val custom = stringResource(R.string.iris_color_custom)
-    val presets = remember { IrisTheme.presets.map { (name, argb) -> (argb and 0xFFFFFF).toInt() to name } }
+    val presets = remember { (IrisTheme.presets + IrisTheme.arcPresets).map { (name, argb) -> (argb and 0xFFFFFF).toInt() to name } }
     val refocus: () -> Unit = {
         scope.launch {
             repeat(2) { withFrameNanos { } }

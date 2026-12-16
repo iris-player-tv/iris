@@ -148,6 +148,11 @@
     <string name="iris_settings_color_red">Red</string>
     <string name="iris_settings_color_green">Green</string>
     <string name="iris_settings_color_white">White</string>
+    <string name="iris_settings_color_arc_gold">Arc gold</string>
+    <string name="iris_settings_color_jade">Jade</string>
+    <string name="iris_settings_color_rose_gold">Rose gold</string>
+    <string name="iris_settings_color_arctic">Arctic</string>
+    <string name="iris_settings_color_graphite">Graphite</string>
     <string name="iris_settings_color_custom">Custom</string>
     <string name="iris_settings_logo_title">Logo colour</string>
     <string name="iris_settings_logo_hint">Follows the theme, or keeps its own colour.</string>
