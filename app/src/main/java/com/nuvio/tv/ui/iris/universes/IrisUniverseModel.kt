@@ -195,6 +195,8 @@ internal fun IrisSagaFilm.isReleased(today: String): Boolean = !released.isNullO
 private const val IMG = "https://image.tmdb.org/t/p/"
 private const val STALE_MS = 7L * 24 * 60 * 60 * 1000
 private const val LOGO_RECHECK_MS = 14L * 24 * 60 * 60 * 1000
+/** Date des regles de logo actuelles : une absence constatee avant est re-verifiee tout de suite. */
+private const val LOGO_RULES_AT = 1797422400000L
 private const val FANART_MOVIES = "https://webservice.fanart.tv/v3.2/movies/"
 private const val FILE_NAME = "iris/sagas.json"
 
@@ -417,7 +419,9 @@ class IrisSagaStore @Inject constructor(
      */
     private suspend fun fetchLogo(saga: IrisSaga, info: IrisSagaInfo) {
         _logos.value[saga.key]?.let { known ->
-            if (known.url.isNotEmpty() || System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS) return
+            if (known.url.isNotEmpty() ||
+                (known.checkedAt >= LOGO_RULES_AT && System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS)
+            ) return
         }
         if (!pendingLogos.add(saga.key)) return
         try {
@@ -425,9 +429,12 @@ class IrisSagaStore @Inject constructor(
                 val fanart = fanartLogo(saga, info)
                 if (!fanart.isNullOrEmpty()) return@withPermit fanart
                 val tmdb = tmdbLogo(saga, info)
+                if (!tmdb.isNullOrEmpty()) return@withPermit tmdb
+                // Le francais d'abord ; l'anglais seulement si la marque s'ecrit pareil.
+                val brand = fanartLogo(saga, info, sameBrand = true)
                 when {
-                    !tmdb.isNullOrEmpty() -> tmdb
-                    fanart == null || tmdb == null -> null
+                    !brand.isNullOrEmpty() -> brand
+                    fanart == null || tmdb == null || brand == null -> null
                     else -> ""
                 }
             } ?: return
@@ -444,19 +451,21 @@ class IrisSagaStore @Inject constructor(
      * L'Intégrale ») : elle se demande par l'identifiant TMDB de la collection, SANS
      * `source=tmdb_collection` -- cette option renvoie le premier film. Sinon, le premier film.
      */
-    private fun fanartLogo(saga: IrisSaga, info: IrisSagaInfo): String? {
+    private fun fanartLogo(saga: IrisSaga, info: IrisSagaInfo, sameBrand: Boolean = false): String? {
         val key = BuildConfig.FANART_API_KEY.takeIf { it.isNotBlank() } ?: return ""
-        if (saga.list) {
-            // Une liste TMDB n'a pas de fiche chez fanart.tv : son premier film.
-            val first = info.films.firstOrNull()?.tmdbId ?: return ""
-            return fanartFrenchLogo(key, first.toString(), expectCollection = null)
+        val name = irisSagaName(saga.title ?: info.name ?: "")
+        // Une liste TMDB n'a pas de fiche chez fanart.tv : son premier film.
+        val firstFilm = if (saga.list) info.films.firstOrNull()?.tmdbId?.toString() ?: return ""
+            else "${saga.tmdbId}?source=tmdb_collection"
+        if (sameBrand) {
+            // Dernier recours avant le texte : le logo anglais du premier film, si la marque
+            // s'ecrit pareil en francais (« Star Trek », « My Hero Academia », « Evangelion »).
+            return fanartFrenchLogo(key, firstFilm, expectCollection = null, sameName = name, sameBrand = true)
         }
-        val collection = fanartFrenchLogo(
-            key, saga.tmdbId.toString(), expectCollection = saga.tmdbId,
-            sameName = irisSagaName(saga.title ?: info.name ?: "")
-        )
+        if (saga.list) return fanartFrenchLogo(key, firstFilm, expectCollection = null)
+        val collection = fanartFrenchLogo(key, saga.tmdbId.toString(), expectCollection = saga.tmdbId, sameName = name)
         if (!collection.isNullOrEmpty()) return collection
-        val film = fanartFrenchLogo(key, "${saga.tmdbId}?source=tmdb_collection", expectCollection = null)
+        val film = fanartFrenchLogo(key, firstFilm, expectCollection = null)
         return when {
             !film.isNullOrEmpty() -> film
             collection == null || film == null -> null
@@ -469,8 +478,13 @@ class IrisSagaStore @Inject constructor(
      * cette collection (un film qui aurait le meme numero TMDB ne compte pas). `sameName` : sans
      * logo francais, un logo anglais est accepte si le nom de la saga s'ecrit pareil dans les deux
      * langues (« Harry Potter Collection », « John Wick Collection ») -- il se lit en francais.
+     * `sameBrand` : il suffit que le nom de la saga, sans parentheses, figure dans celui de la
+     * fiche (« Evangelion » dans « Evangelion 1.0 : You Are (Not) Alone »). Un logo sans langue
+     * (lang vide ou "00") est toujours accepte apres le francais.
      */
-    private fun fanartFrenchLogo(key: String, path: String, expectCollection: Int?, sameName: String? = null): String? {
+    private fun fanartFrenchLogo(
+        key: String, path: String, expectCollection: Int?, sameName: String? = null, sameBrand: Boolean = false
+    ): String? {
         val request = Request.Builder().url(FANART_MOVIES + path).header("api-key", key).build()
         return runCatching {
             http.newCall(request).execute().use { response ->
@@ -487,10 +501,14 @@ class IrisSagaStore @Inject constructor(
                         .sortedByDescending { it.optString("likes").toIntOrNull() ?: 0 }
                 }
                 val english = sameName?.takeIf { it.isNotBlank() }?.let { name ->
-                    val theirs = irisSagaName(root.optString("name"))
-                    irisFold(theirs).trim() == irisFold(name).trim()
+                    val theirs = irisFold(irisSagaName(root.optString("name"))).trim()
+                    val ours = irisFold(name).replace(Regex("""\(.*?\)"""), " ").trim()
+                    theirs == ours || (sameBrand && ours.length >= 4 &&
+                        " ${theirs.replace(Regex("[^a-z0-9]+"), " ")} ".contains(" ${ours.replace(Regex("[^a-z0-9]+"), " ")} "))
                 } == true
                 (inLang("hdmovielogo", "fr") + inLang("movielogo", "fr") +
+                    inLang("hdmovielogo", "") + inLang("movielogo", "") +
+                    inLang("hdmovielogo", "00") + inLang("movielogo", "00") +
                     (if (english) inLang("hdmovielogo", "en") + inLang("movielogo", "en") else emptyList())
                 ).firstNotNullOfOrNull { logo ->
                     logo.optString("url").takeIf { it.startsWith("https://assets.fanart.tv/fanart/") }
