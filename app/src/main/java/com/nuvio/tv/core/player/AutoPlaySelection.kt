@@ -37,7 +37,7 @@ object AutoPlaySelection {
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
         val preferredBingeGroup: String?,
-        val listSort: StreamListSort
+        val listSort: StreamListSort,
         /** Iris : le titre attendu ; un lien qui en designe un autre n'est pas lance. Null = pas de jugement. */
         val irisIdentity: com.nuvio.tv.core.iris.IrisIdentityTarget? = null
     ) {

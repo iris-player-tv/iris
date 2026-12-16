@@ -239,6 +239,8 @@ fun IrisSettingsPage(
     var qualityRulesTrip by remember { mutableStateOf(QualityRulesTrip.None) }
     val atmosphereViewModel: AtmosphereSettingsViewModel = hiltViewModel()
     val heldRowReturning by atmosphereViewModel.heldRowReturning.collectAsStateWithLifecycle()
+    val searchViewModel: com.nuvio.tv.ui.screens.settings.SettingsSearchViewModel = hiltViewModel()
+    val simklConnected by searchViewModel.simklConnected.collectAsStateWithLifecycle()
     var atmosphereTrip by remember {
         mutableStateOf(
             if (atmospherePageWanted(atmosphereViewModel.triedThemeWaiting)) AtmosphereTrip.Out else AtmosphereTrip.None
@@ -733,6 +735,7 @@ fun IrisSettingsPage(
                                                 },
                                                 visibleCategories = visible,
                                                 isEssentialMode = essential,
+                                                simklConnected = simklConnected,
                                                 listState = searchListState,
                                                 returnKey = searchReturnKey,
                                                 initialFocusRequester = requester,
