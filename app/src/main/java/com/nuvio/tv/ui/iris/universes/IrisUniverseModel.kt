@@ -6,6 +6,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.R
 import com.nuvio.tv.core.iris.IrisFilmProgress
 import com.nuvio.tv.core.iris.IrisSagaFilmRef
 import com.nuvio.tv.core.iris.IrisSagaProgress
@@ -42,6 +43,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -112,6 +114,18 @@ data class IrisSagaFilm(
     val itemId: String get() = "tmdb:$tmdbId"
 }
 
+/** Retirer une saga du haut de l'Univers : pour un temps, ou pour de bon. */
+enum class IrisSagaHide { LATER, NEVER }
+
+/**
+ * Une saga retiree, et depuis quand. « Plus tard » dure [HIDE_LATER_MS] ; les deux tombent des
+ * qu'un de ses films est relance apres coup (voir [IrisSagaStore.sagasFromHistory]).
+ */
+@Immutable
+data class IrisSagaHidden(val mode: IrisSagaHide, val at: Long) {
+    fun active(now: Long): Boolean = mode == IrisSagaHide.NEVER || now - at < HIDE_LATER_MS
+}
+
 /** Ce que seule la page d'une saga demande : la duree, le logo, la collection du film. */
 @Immutable
 data class IrisFilmExtra(val runtime: Int?, val logo: String?, val collection: Int?)
@@ -164,6 +178,13 @@ fun extractSagas(collections: List<Collection>): List<IrisSaga> {
             }
         }
     }
+    // Le Marvel Cinematic Universe en entier, devant la premiere saga Marvel du profil : aucune
+    // collection TMDB ne le contient, et l'ordre de l'histoire traverse toutes les sagas Marvel.
+    val marvel = out.indexOfFirst { !it.list && it.tmdbId in MCU_COLLECTIONS }
+    if (marvel >= 0) {
+        val m = out[marvel]
+        out.add(marvel, IrisSaga(MCU_SAGA_KEY, 0, false, MCU_TITLE, m.shelfId, m.shelfTitle))
+    }
     return out
 }
 
@@ -199,6 +220,23 @@ private const val LOGO_RECHECK_MS = 14L * 24 * 60 * 60 * 1000
 private const val LOGO_RULES_AT = 1797422400000L
 private const val FANART_MOVIES = "https://webservice.fanart.tv/v3.2/movies/"
 private const val FILE_NAME = "iris/sagas.json"
+private const val PREFS_FILE = "iris/saga-prefs.json"
+private const val HIDE_LATER_MS = 14L * 24 * 60 * 60 * 1000
+
+/** La saga « Marvel Cinematic Universe », construite film par film ([IrisChronology.MCU]). */
+const val MCU_SAGA_KEY = "mcu"
+private const val MCU_TITLE = "Marvel Cinematic Universe"
+/** Les collections TMDB des films Marvel Studios : leur presence fait apparaitre la saga MCU. */
+private val MCU_COLLECTIONS = setOf(86311, 131292, 131295, 131296, 284433, 422834, 529892, 531241, 618529, 623911)
+
+/** L'ordre choisi pour une saga : la MCU s'ouvre dans l'ordre de l'histoire, les autres de sortie. */
+fun irisChronoOn(key: String, prefs: Map<String, Boolean>): Boolean = prefs[key] ?: (key == MCU_SAGA_KEY)
+
+/** Les infos, avec l'ordre de l'histoire la ou il est choisi. */
+fun irisOrdered(infos: Map<String, IrisSagaInfo>, prefs: Map<String, Boolean>): Map<String, IrisSagaInfo> =
+    infos.mapValues { (key, info) ->
+        if (irisChronoOn(key, prefs)) IrisChronology.reorder(info.films)?.let { info.copy(films = it) } ?: info else info
+    }
 
 /**
  * Le cache des sagas, partage par l'Univers, la page d'une saga et la recherche.
@@ -211,7 +249,7 @@ private const val FILE_NAME = "iris/sagas.json"
  */
 @Singleton
 class IrisSagaStore @Inject constructor(
-    @ApplicationContext context: Context,
+    @ApplicationContext private val context: Context,
     private val api: TmdbApi,
     private val tmdbService: TmdbService,
     private val idStore: TmdbIdStore,
@@ -220,6 +258,7 @@ class IrisSagaStore @Inject constructor(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val file = File(context.filesDir, FILE_NAME)
+    private val prefsFile = File(context.filesDir, PREFS_FILE)
     private val loaded = CompletableDeferred<Unit>()
 
     private val _infos = MutableStateFlow<Map<String, IrisSagaInfo>>(emptyMap())
@@ -232,6 +271,12 @@ class IrisSagaStore @Inject constructor(
     /** sagaKey → logo en francais (ou son absence verifiee). */
     private val _logos = MutableStateFlow<Map<String, IrisSagaLogo>>(emptyMap())
     val logos: StateFlow<Map<String, IrisSagaLogo>> = _logos.asStateFlow()
+    /** sagaKey → ordre de l'histoire (true) ou de sortie (false) ; absent = le defaut. */
+    private val _chrono = MutableStateFlow<Map<String, Boolean>>(emptyMap())
+    val chrono: StateFlow<Map<String, Boolean>> = _chrono.asStateFlow()
+    /** Les sagas retirees du haut de l'Univers. */
+    private val _hidden = MutableStateFlow<Map<String, IrisSagaHidden>>(emptyMap())
+    val hidden: StateFlow<Map<String, IrisSagaHidden>> = _hidden.asStateFlow()
 
     /** Null tant que l'historique n'a pas repondu : inconnu n'est pas zero. */
     val watched: StateFlow<Set<String>?> = watchProgress.observeWatchedMovieIds()
@@ -252,14 +297,14 @@ class IrisSagaStore @Inject constructor(
         .catch { emit(emptyMap()) }
         .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    /** Les films de l'historique, du plus recent au plus ancien. */
+    /** Les films de l'historique, du plus recent au plus ancien, avec leur date. */
     private val recentMovies = watchProgress.allProgress
         .map { list ->
             list.filter { it.contentType.equals("movie", ignoreCase = true) }
                 .sortedByDescending { it.lastWatched }
-                .map { it.contentId }
-                .distinct()
+                .distinctBy { it.contentId }
                 .take(12)
+                .map { it.contentId to it.lastWatched }
         }
 
     private val infoGate = Semaphore(3)
@@ -276,6 +321,7 @@ class IrisSagaStore @Inject constructor(
     init {
         scope.launch {
             runCatching { readDisk() }
+            runCatching { readPrefs() }
             // Les IMDb deja connus d'Arc, d'un coup et sans reseau.
             runCatching {
                 val known = HashMap<Int, String>()
@@ -333,17 +379,21 @@ class IrisSagaStore @Inject constructor(
      */
     suspend fun sagasFromHistory(sagas: List<IrisSaga>, onFound: (IrisSaga) -> Unit = {}): List<IrisSaga> {
         loaded.await()
-        val ids = withTimeoutOrNull(4_000) { recentMovies.first() } ?: return emptyList()
-        val byCollection = sagas.filter { !it.list }.associateBy { it.tmdbId }
+        val recent = withTimeoutOrNull(4_000) { recentMovies.first() } ?: return emptyList()
+        val byCollection = sagas.filter { !it.list && it.key != MCU_SAGA_KEY }.associateBy { it.tmdbId }
         val out = LinkedHashSet<IrisSaga>()
-        for (contentId in ids) {
+        for ((contentId, watchedAt) in recent) {
             val tmdbId = contentId.removePrefix("tmdb:").toIntOrNull()
                 ?: (if (contentId.startsWith("tt")) runCatching { tmdbService.imdbToTmdb(contentId, "movie") }.getOrNull() else null)
                 ?: continue
-            val known = sagas.firstOrNull { s -> _infos.value[s.key]?.films?.any { it.tmdbId == tmdbId } == true }
-            if (known != null) { if (out.add(known)) onFound(known); continue }
-            val collection = (_extras.value[tmdbId] ?: fetchExtra(tmdbId))?.collection ?: continue
-            byCollection[collection]?.let { if (out.add(it)) onFound(it) }
+            // La saga propre au film d'abord (Thor plutot que la MCU entiere).
+            val holds = { s: IrisSaga -> _infos.value[s.key]?.films?.any { it.tmdbId == tmdbId } == true }
+            val found = sagas.firstOrNull { it.key != MCU_SAGA_KEY && holds(it) } ?: sagas.firstOrNull(holds)
+                ?: (_extras.value[tmdbId] ?: fetchExtra(tmdbId))?.collection?.let(byCollection::get)
+                ?: continue
+            // Un film relance apres le retrait d'une saga la fait revenir.
+            _hidden.value[found.key]?.let { if (watchedAt > it.at) unhide(found.key) }
+            if (out.add(found)) onFound(found)
         }
         return out.toList()
     }
@@ -351,7 +401,13 @@ class IrisSagaStore @Inject constructor(
     private suspend fun fetch(saga: IrisSaga): IrisSagaInfo? {
         if (!pendingInfo.add(saga.key)) return null
         return try {
-            infoGate.withPermit { if (saga.list) fetchList(saga.tmdbId) else fetchCollection(saga.tmdbId) }
+            infoGate.withPermit {
+                when {
+                    saga.key == MCU_SAGA_KEY -> fetchMcu()
+                    saga.list -> fetchList(saga.tmdbId)
+                    else -> fetchCollection(saga.tmdbId)
+                }
+            }
                 ?.also { info ->
                     _infos.update { it + (saga.key to info) }
                     scheduleSave()
@@ -384,6 +440,39 @@ class IrisSagaStore @Inject constructor(
             overview = body.overview?.takeIf { it.isNotBlank() },
             backdrop = body.backdropPath?.let { IMG + "w1280" + it },
             poster = body.posterPath?.let { IMG + "w342" + it },
+            films = films,
+            fetchedAt = System.currentTimeMillis()
+        )
+    }
+
+    /**
+     * La saga MCU : ses films un par un (aucune collection TMDB ne les reunit), rendus dans
+     * l'ordre de sortie comme les autres ; l'ordre de l'histoire vient de [IrisChronology]. Si
+     * plus d'un film sur quatre manque, on redemandera plutot que de garder une saga trouee.
+     */
+    private suspend fun fetchMcu(): IrisSagaInfo? {
+        val details = IrisChronology.MCU.map { id ->
+            id to runCatching { api.getMovieDetails(id, BuildConfig.TMDB_API_KEY, language()).body() }.getOrNull()
+        }
+        val films = details.mapNotNull { (id, d) ->
+            val title = d?.title?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            IrisSagaFilm(
+                tmdbId = id,
+                title = title,
+                year = d.releaseDate?.take(4)?.toIntOrNull(),
+                released = d.releaseDate?.takeIf { it.isNotBlank() },
+                poster = d.posterPath?.let { IMG + "w342" + it },
+                backdrop = d.backdropPath?.let { IMG + "w780" + it },
+                overview = d.overview?.takeIf { it.isNotBlank() }
+            )
+        }.sortedWith(compareBy<IrisSagaFilm> { it.released == null }.thenBy { it.released })
+        if (films.size * 4 < IrisChronology.MCU.size * 3) return null
+        return IrisSagaInfo(
+            name = MCU_TITLE,
+            overview = context.getString(R.string.iris_saga_mcu_overview),
+            backdrop = details.firstOrNull { it.first == 299534 }?.second?.backdropPath?.let { IMG + "w1280" + it }
+                ?: films.firstOrNull { it.backdrop != null }?.backdrop,
+            poster = films.firstOrNull { it.poster != null }?.poster,
             films = films,
             fetchedAt = System.currentTimeMillis()
         )
@@ -433,6 +522,8 @@ class IrisSagaStore @Inject constructor(
      * Un echec reseau n'est pas retenu : on redemandera.
      */
     private suspend fun fetchLogo(saga: IrisSaga, info: IrisSagaInfo) {
+        // Les logos Marvel Studios de TMDB ont « STUDIOS » en noir : illisibles sur une tuile.
+        if (saga.key == MCU_SAGA_KEY) return
         _logos.value[saga.key]?.let { known ->
             if (known.url.isNotEmpty() ||
                 (known.checkedAt >= LOGO_RULES_AT && System.currentTimeMillis() - known.checkedAt < LOGO_RECHECK_MS)
@@ -590,6 +681,57 @@ class IrisSagaStore @Inject constructor(
         }
     }
 
+    fun setChrono(key: String, on: Boolean) {
+        _chrono.update { it + (key to on) }
+        savePrefs()
+    }
+
+    fun hide(key: String, mode: IrisSagaHide) {
+        _hidden.update { it + (key to IrisSagaHidden(mode, System.currentTimeMillis())) }
+        savePrefs()
+    }
+
+    private fun unhide(key: String) {
+        _hidden.update { it - key }
+        savePrefs()
+    }
+
+    private fun savePrefs() {
+        scope.launch {
+            synchronized(saveLock) {
+                runCatching {
+                    val chrono = JSONObject()
+                    _chrono.value.forEach { (k, v) -> chrono.put(k, v) }
+                    val hidden = JSONObject()
+                    _hidden.value.forEach { (k, h) -> hidden.put(k, JSONObject().put("m", h.mode.name).put("t", h.at)) }
+                    prefsFile.parentFile?.mkdirs()
+                    val tmp = File(prefsFile.parentFile, prefsFile.name + ".tmp")
+                    tmp.writeText(JSONObject().put("v", 1).put("chrono", chrono).put("hidden", hidden).toString())
+                    if (!tmp.renameTo(prefsFile)) { prefsFile.delete(); tmp.renameTo(prefsFile) }
+                }
+            }
+        }
+    }
+
+    private fun readPrefs() {
+        if (!prefsFile.exists()) return
+        val root = JSONObject(prefsFile.readText())
+        root.optJSONObject("chrono")?.let { o ->
+            val map = HashMap<String, Boolean>()
+            o.keys().forEach { k -> map[k] = o.optBoolean(k) }
+            _chrono.update { map + it }
+        }
+        root.optJSONObject("hidden")?.let { o ->
+            val map = HashMap<String, IrisSagaHidden>()
+            o.keys().forEach { k ->
+                val h = o.getJSONObject(k)
+                val mode = runCatching { IrisSagaHide.valueOf(h.optString("m")) }.getOrNull() ?: return@forEach
+                map[k] = IrisSagaHidden(mode, h.optLong("t"))
+            }
+            _hidden.update { map + it }
+        }
+    }
+
     private fun scheduleSave() {
         synchronized(saveLock) {
             saveJob?.cancel()
@@ -717,7 +859,11 @@ class IrisUniversesViewModel @Inject constructor(
         .map<List<Collection>, List<Collection>?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val infos: StateFlow<Map<String, IrisSagaInfo>> = store.infos
+    /** Les infos dans l'ordre choisi pour chaque saga (sortie, liste ou histoire). */
+    val infos: StateFlow<Map<String, IrisSagaInfo>> = combine(store.infos, store.chrono) { i, c -> irisOrdered(i, c) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, irisOrdered(store.infos.value, store.chrono.value))
+    val chrono: StateFlow<Map<String, Boolean>> = store.chrono
+    val hidden: StateFlow<Map<String, IrisSagaHidden>> = store.hidden
     val extras: StateFlow<Map<Int, IrisFilmExtra>> = store.extras
     val imdb: StateFlow<Map<Int, String>> = store.imdb
     val logos: StateFlow<Map<String, IrisSagaLogo>> = store.logos
@@ -731,6 +877,24 @@ class IrisUniversesViewModel @Inject constructor(
     val fromHistory: StateFlow<List<String>> = _fromHistory.asStateFlow()
 
     private var landingAsked = false
+    private var allSagas: List<IrisSaga> = emptyList()
+
+    private fun shown(key: String): Boolean = store.hidden.value[key]?.active(System.currentTimeMillis()) != true
+
+    /** La saga du haut : la plus recente de l'historique qui n'est pas retiree, sinon la premiere du profil. */
+    private fun nextLanding(): IrisSagaLandingChoice? =
+        _fromHistory.value.firstOrNull(::shown)?.let { IrisSagaLandingChoice(it, true) }
+            ?: allSagas.firstOrNull { shown(it.key) }?.let { IrisSagaLandingChoice(it.key, false) }
+
+    /** Retire la saga du haut ; la suivante prend sa place tout de suite. */
+    fun hideSaga(key: String, mode: IrisSagaHide) {
+        store.hide(key, mode)
+        if (_landing.value?.key == key) _landing.value = nextLanding()
+    }
+
+    fun setChrono(key: String, on: Boolean) {
+        store.setChrono(key, on)
+    }
 
     /** L'Univers seulement (pas la recherche, qui partage ce modele) : on remonte l'historique. */
     fun prepareLanding() {
@@ -738,19 +902,20 @@ class IrisUniversesViewModel @Inject constructor(
         landingAsked = true
         viewModelScope.launch {
             val sagas = extractSagas(collections.filterNotNull().first())
+            allSagas = sagas
             if (sagas.isEmpty()) return@launch
             // Ce que l'historique revele arrive au fil de l'eau. La premiere saga trouvee dans
             // les 2,5 s ouvre l'Univers ; passe ce delai, on ouvre sur la premiere saga du profil
             // (avec « Commencer ») et on ne bascule plus : rien ne saute sous les yeux.
             launch {
                 store.sagasFromHistory(sagas) { found ->
-                    if (_landing.value == null) _landing.value = IrisSagaLandingChoice(found.key, true)
+                    if (_landing.value == null && shown(found.key)) _landing.value = IrisSagaLandingChoice(found.key, true)
                     _fromHistory.update { it + found.key }
                     store.request(found)
                 }
             }
             delay(2_500)
-            if (_landing.value == null) _landing.value = IrisSagaLandingChoice(sagas.first().key, false)
+            if (_landing.value == null) _landing.value = nextLanding()
         }
     }
 

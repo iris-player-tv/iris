@@ -168,6 +168,8 @@ internal fun IrisUniversesIndex(
     val started by viewModel.started.collectAsStateWithLifecycle()
     val landing by viewModel.landing.collectAsStateWithLifecycle()
     val fromHistory by viewModel.fromHistory.collectAsStateWithLifecycle()
+    val chrono by viewModel.chrono.collectAsStateWithLifecycle()
+    val hidden by viewModel.hidden.collectAsStateWithLifecycle()
     val today = remember { irisToday() }
 
     val sagas = remember(collections) { collections?.let(::extractSagas).orEmpty() }
@@ -185,10 +187,12 @@ internal fun IrisUniversesIndex(
     }
     // Les rangees ne changent que si la liste des sagas commencees change, pas a chaque info.
     val startedKeys = remember(progress) { progress.filterValues { it.started }.keys }
-    val rows = remember(sagas, startedKeys, fromHistory) {
+    // « Ne plus proposer » sort aussi la saga des « Commencées » ; « Plus tard » l'y laisse.
+    val dropped = remember(hidden) { hidden.filterValues { it.mode == IrisSagaHide.NEVER }.keys }
+    val rows = remember(sagas, startedKeys, fromHistory, dropped) {
         buildList {
             val begun = (fromHistory.mapNotNull { k -> sagas.firstOrNull { it.key == k } } +
-                sagas.filter { it.key in startedKeys }).distinctBy { it.key }
+                sagas.filter { it.key in startedKeys }).distinctBy { it.key }.filter { it.key !in dropped }
             if (begun.isNotEmpty()) add(SagaRowModel("__started__", "", begun))
             sagas.groupBy { it.shelfId }.forEach { (id, list) -> add(SagaRowModel(id, list.first().shelfTitle, list)) }
         }
@@ -317,7 +321,10 @@ internal fun IrisUniversesIndex(
                     onPlayFilm = { onOpenFilm(it.itemId, true) },
                     onOpenFilm = { onOpenFilm(it.itemId, false) },
                     onOpenSaga = { onOpenSaga(it.key) },
-                    onDown = { focusRow(0) }
+                    onDown = { focusRow(0) },
+                    chrono = landingInfo?.takeIf(IrisChronology::available)?.let { irisChronoOn(landingSaga.key, chrono) },
+                    onToggleChrono = { viewModel.setChrono(landingSaga.key, !irisChronoOn(landingSaga.key, chrono)) },
+                    onHide = { mode -> viewModel.hideSaga(landingSaga.key, mode) }
                 )
             }
             item(key = "__all__") {

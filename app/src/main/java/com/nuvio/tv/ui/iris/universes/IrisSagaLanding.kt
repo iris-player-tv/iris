@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.iris.universes
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -96,7 +98,12 @@ internal fun IrisSagaLanding(
     onOpenFilm: (IrisSagaFilm) -> Unit,
     onOpenSaga: (IrisSaga) -> Unit,
     onDown: (() -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** null : la saga n'a qu'un ordre. true : l'ordre de l'histoire est affiche. */
+    chrono: Boolean? = null,
+    onToggleChrono: () -> Unit = {},
+    /** Retirer la saga du haut de l'Univers ; null sur la page d'une saga. */
+    onHide: ((IrisSagaHide) -> Unit)? = null
 ) {
     val today = remember { irisToday() }
     val films = info?.films.orEmpty()
@@ -123,6 +130,35 @@ internal fun IrisSagaLanding(
             runCatching { requesters[i]?.requestFocus() }
         }
     }
+    val orderFocus = remember { FocusRequester() }
+    val hideFocus = remember { FocusRequester() }
+    val laterFocus = remember { FocusRequester() }
+    // « Retirer » ouvre ses deux choix a la place des boutons ; Retour ou « Annuler » les referme.
+    var hiding by remember(saga.key) { mutableStateOf(false) }
+    LaunchedEffect(hiding) {
+        if (!hiding) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { laterFocus.requestFocus() }
+    }
+    val closeHiding: () -> Unit = {
+        hiding = false
+        scope.launch { withFrameNanos { }; runCatching { hideFocus.requestFocus() } }
+    }
+    BackHandler(enabled = hiding) { closeHiding() }
+    val hide: (IrisSagaHide) -> Unit = { mode ->
+        hiding = false
+        onHide?.invoke(mode)
+        // La saga suivante prend la place : le focus reste sur son bouton principal.
+        scope.launch { repeat(2) { withFrameNanos { } }; runCatching { primaryFocus.requestFocus() } }
+    }
+    // Vers le bas depuis les boutons : la bascule d'ordre si elle existe, sinon les films.
+    val buttonsDown = Modifier.onPreviewKeyEvent { e ->
+        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && films.isNotEmpty()) {
+            if (chrono != null) runCatching { orderFocus.requestFocus() }
+            else focusFilm(films.indexOfFirst { it.tmdbId == panelFilm?.tmdbId }.coerceAtLeast(0))
+            true
+        } else false
+    }
 
     Box(modifier.fillMaxWidth().height(sc.d(LANDING_HEIGHT))) {
         // --- Titre, infos, boutons ---------------------------------------------------------
@@ -136,6 +172,23 @@ internal fun IrisSagaLanding(
                 SagaMetaLine(sc, info, extras, today, Modifier.padding(top = sc.d(12)))
             }
             Row(Modifier.padding(top = sc.d(26)), horizontalArrangement = Arrangement.spacedBy(sc.d(20))) {
+                if (hiding) {
+                    IrisButton(
+                        sc, stringResource(R.string.iris_saga_hide_later), IrisIcons.Clock, primary = false,
+                        onClick = { hide(IrisSagaHide.LATER) },
+                        modifier = Modifier.focusRequester(laterFocus).then(buttonsDown)
+                    )
+                    IrisButton(
+                        sc, stringResource(R.string.iris_saga_hide_never), IrisIcons.Close, primary = false,
+                        onClick = { hide(IrisSagaHide.NEVER) },
+                        modifier = buttonsDown
+                    )
+                    IrisButton(
+                        sc, stringResource(R.string.iris_saga_hide_cancel), IrisIcons.Undo, primary = false,
+                        onClick = closeHiding,
+                        modifier = buttonsDown
+                    )
+                } else {
                 val label = when {
                     target == null -> stringResource(R.string.iris_saga_begin)
                     progress == null || !progress.started -> stringResource(R.string.iris_saga_begin)
@@ -147,22 +200,22 @@ internal fun IrisSagaLanding(
                 IrisButton(
                     sc, label, IrisIcons.Play, primary = true,
                     onClick = { target?.let(onPlayFilm) },
-                    modifier = Modifier.focusRequester(primaryFocus).onPreviewKeyEvent { e ->
-                        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && films.isNotEmpty()) {
-                            focusFilm(films.indexOfFirst { it.tmdbId == panelFilm?.tmdbId }.coerceAtLeast(0)); true
-                        } else false
-                    }
+                    modifier = Modifier.focusRequester(primaryFocus).then(buttonsDown)
                 )
                 if (target != null) {
                     IrisButton(
                         sc, stringResource(R.string.iris_saga_film_sheet), IrisIcons.Info, primary = false,
                         onClick = { onOpenFilm(target) },
-                        modifier = Modifier.onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && films.isNotEmpty()) {
-                                focusFilm(films.indexOfFirst { it.tmdbId == panelFilm?.tmdbId }.coerceAtLeast(0)); true
-                            } else false
-                        }
+                        modifier = buttonsDown
                     )
+                }
+                if (onHide != null) {
+                    IrisButton(
+                        sc, stringResource(R.string.iris_saga_hide), IrisIcons.Close, primary = false,
+                        onClick = { hiding = true },
+                        modifier = Modifier.focusRequester(hideFocus).then(buttonsDown)
+                    )
+                }
                 }
             }
         }
@@ -176,17 +229,58 @@ internal fun IrisSagaLanding(
             Text(stringResource(R.string.iris_saga_watch_order), color = IrisColors.t1, fontFamily = IrisFont,
                 fontSize = sc.s(30), fontWeight = FontWeight.Medium, maxLines = 1)
             val theme = LocalIrisTheme.current
-            Box(
-                Modifier.height(sc.d(44)).clip(RoundedCornerShape(sc.d(22)))
-                    .background(Brush.verticalGradient(listOf(theme.accentLight, theme.accent, theme.accentDark)))
-                    .padding(horizontal = sc.d(16)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    stringResource(if (saga.list) R.string.iris_saga_order_list else R.string.iris_saga_order_release),
-                    color = IrisColors.onAccent, fontFamily = IrisFont, fontSize = sc.s(19),
-                    fontWeight = FontWeight.SemiBold, maxLines = 1
-                )
+            val orderLabel = stringResource(
+                when {
+                    chrono == true -> R.string.iris_saga_order_chrono
+                    saga.list -> R.string.iris_saga_order_list
+                    else -> R.string.iris_saga_order_release
+                }
+            )
+            if (chrono == null) {
+                Box(
+                    Modifier.height(sc.d(44)).clip(RoundedCornerShape(sc.d(22)))
+                        .background(Brush.verticalGradient(listOf(theme.accentLight, theme.accent, theme.accentDark)))
+                        .padding(horizontal = sc.d(16)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(orderLabel, color = IrisColors.onAccent, fontFamily = IrisFont, fontSize = sc.s(19),
+                        fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            } else {
+                // La meme pastille, mais on peut s'y poser : OK bascule entre la sortie et l'histoire.
+                var focused by remember { mutableStateOf(false) }
+                val p by irisFocusProgress(focused)
+                val shape = RoundedCornerShape(sc.d(22))
+                Row(
+                    Modifier
+                        .focusRequester(orderFocus)
+                        .onFocusChanged { focused = it.isFocused }
+                        .onPreviewKeyEvent { e ->
+                            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                            when (e.key) {
+                                Key.DirectionUp -> { runCatching { (if (hiding) laterFocus else primaryFocus).requestFocus() }; true }
+                                Key.DirectionDown -> {
+                                    focusFilm(films.indexOfFirst { it.tmdbId == panelFilm?.tmdbId }.coerceAtLeast(0)); true
+                                }
+                                Key.DirectionLeft, Key.DirectionRight -> true
+                                else -> false
+                            }
+                        }
+                        .irisFocusable(onToggleChrono)
+                        .graphicsLayer { val k = 1f + 0.04f * p; scaleX = k; scaleY = k }
+                        .height(sc.d(44))
+                        .irisHalo(theme.accent, { theme.halo * p }, sc.d(22), sc.d(18))
+                        .clip(shape)
+                        .background(Brush.verticalGradient(listOf(theme.accentLight, theme.accent, theme.accentDark)))
+                        .border(sc.d(if (focused) 3f else 0f) * theme.border, theme.focusBorder, shape)
+                        .padding(horizontal = sc.d(16)),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(sc.d(8))
+                ) {
+                    Icon(IrisIcons.ArrowUpDown, null, Modifier.size(sc.d(20)), tint = IrisColors.onAccent)
+                    Text(orderLabel, color = IrisColors.onAccent, fontFamily = IrisFont, fontSize = sc.s(19),
+                        fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
             }
         }
 
@@ -197,7 +291,10 @@ internal fun IrisSagaLanding(
                 .onPreviewKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (e.key) {
-                        Key.DirectionUp -> { runCatching { primaryFocus.requestFocus() }; true }
+                        Key.DirectionUp -> {
+                            runCatching { (if (chrono != null) orderFocus else if (hiding) laterFocus else primaryFocus).requestFocus() }
+                            true
+                        }
                         Key.DirectionDown -> if (onDown != null) { onDown(); true } else true
                         else -> false
                     }

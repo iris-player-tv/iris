@@ -285,7 +285,13 @@
     <string name="iris_saga_watch_order">Ordre de visionnage</string>
     <string name="iris_saga_order_release">Ordre de sortie</string>
     <string name="iris_saga_order_list">Ordre de la liste</string>
-    <string name="iris_saga_whole">la saga entière : %1$s</string>
+    <string name="iris_saga_whole">la saga entière :</string>
+    <string name="iris_saga_order_chrono">Chronologique</string>
+    <string name="iris_saga_hide">Retirer</string>
+    <string name="iris_saga_hide_later">Plus tard (14 jours)</string>
+    <string name="iris_saga_hide_never">Ne plus proposer</string>
+    <string name="iris_saga_hide_cancel">Annuler</string>
+    <string name="iris_saga_mcu_overview">Tous les films Marvel Studios, de Captain America aux 4 Fantastiques, dans l\'ordre de l\'histoire ou dans l\'ordre de sortie.</string>
     <string name="iris_saga_seen">Vu</string>
     <string name="iris_saga_left">%1$s restantes</string>
     <string name="iris_saga_to_see">À voir</string>

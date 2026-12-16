@@ -49,6 +49,7 @@ fun IrisSagaScreen(
     val imdb by viewModel.imdb.collectAsStateWithLifecycle()
     val watched by viewModel.watched.collectAsStateWithLifecycle()
     val started by viewModel.started.collectAsStateWithLifecycle()
+    val chrono by viewModel.chrono.collectAsStateWithLifecycle()
     val today = remember { irisToday() }
 
     val sagas = remember(collections) { collections?.let(::extractSagas).orEmpty() }
@@ -106,7 +107,9 @@ fun IrisSagaScreen(
             onPlayFilm = { onOpenFilm(it.itemId, true) },
             onOpenFilm = { onOpenFilm(it.itemId, false) },
             onOpenSaga = { onOpenSaga(it.key) },
-            onDown = null
+            onDown = null,
+            chrono = info?.takeIf(IrisChronology::available)?.let { irisChronoOn(saga.key, chrono) },
+            onToggleChrono = { viewModel.setChrono(saga.key, !irisChronoOn(saga.key, chrono)) }
         )
     }
     }
