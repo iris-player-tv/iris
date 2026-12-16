@@ -29,15 +29,9 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListLayoutInfo
-import androidx.compose.foundation.lazy.LazyListPrefetchScope
-import androidx.compose.foundation.lazy.LazyListPrefetchStrategy
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
-import androidx.compose.foundation.lazy.layout.LazyLayoutPrefetchState
-import androidx.compose.foundation.lazy.layout.NestedPrefetchScope
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -86,7 +80,10 @@ import com.nuvio.tv.ui.iris.IrisColors
 import com.nuvio.tv.ui.iris.IrisHeroScrims
 import com.nuvio.tv.ui.iris.IrisIcons
 import com.nuvio.tv.ui.iris.IrisText
+import com.nuvio.tv.ui.iris.IRIS_ROWS_CACHE_WINDOW
+import com.nuvio.tv.ui.iris.IrisRowPrefetch
 import com.nuvio.tv.ui.iris.IrisScale
+import com.nuvio.tv.ui.iris.irisVisibleCards
 import com.nuvio.tv.ui.iris.IrisSectionTitle
 import com.nuvio.tv.ui.iris.IrisTile
 import com.nuvio.tv.ui.iris.LocalIrisTheme
@@ -127,46 +124,6 @@ import kotlinx.coroutines.launch
  */
 
 private const val HERO_SETTLE_MS = 400L
-
-/**
- * Repris d'Arc (ModernHomeContent) : les rangees d'un ecran au-dessus et d'un ecran en dessous
- * sont construites pendant les images libres. Sans ca, monter ou descendre construisait la
- * rangee d'arrivee sur l'appui meme, d'ou l'accroc en vertical.
- */
-private val IRIS_ROWS_CACHE_WINDOW = LazyLayoutCacheWindow(aheadFraction = 1f, behindFraction = 1f)
-private const val ROW_PREFETCH_MIN = 2
-private const val ROW_PREFETCH_MAX = 12
-
-/**
- * Le prechargement d'une rangee : la carte suivante dans le sens du defilement, comme celui de
- * Compose, et surtout TOUTES les cartes visibles quand la rangee est preparee d'avance (Compose
- * n'en prepare que 2). Meme principe que RowTravelPrefetchStrategy d'Arc.
- */
-private class IrisRowPrefetch(var cards: Int) : LazyListPrefetchStrategy {
-    private var handle: LazyLayoutPrefetchState.PrefetchHandle? = null
-    private var handleIndex = -1
-
-    override fun LazyListPrefetchScope.onScroll(delta: Float, layoutInfo: LazyListLayoutInfo) {
-        val visible = layoutInfo.visibleItemsInfo
-        if (delta == 0f || visible.isEmpty()) return
-        val next = if (delta < 0f) visible.last().index + 1 else visible.first().index - 1
-        if (next !in 0 until layoutInfo.totalItemsCount || next == handleIndex) return
-        handle?.cancel()
-        handle = schedulePrefetch(next)
-        handleIndex = next
-    }
-
-    override fun LazyListPrefetchScope.onVisibleItemsUpdated(layoutInfo: LazyListLayoutInfo) {
-        if (handleIndex >= 0 && layoutInfo.visibleItemsInfo.any { it.index == handleIndex }) {
-            handle = null
-            handleIndex = -1
-        }
-    }
-
-    override fun NestedPrefetchScope.onNestedPrefetch(firstVisibleItemIndex: Int) {
-        repeat(cards) { schedulePrecomposition(firstVisibleItemIndex + it) }
-    }
-}
 
 /**
  * Le texte du hero est ANCRE EN BAS, juste au-dessus des boutons : logo, ligne d'infos,
@@ -623,11 +580,11 @@ private fun IrisHomeRow(
     actions: IrisHomeActions
 ) {
     // Les cartes visibles d'un coup, d'apres la largeur de la rangee et celle de ses cartes.
-    val prefetchCards = run {
-        val step = (row.cards.firstOrNull()?.cardWidth ?: IrisCardKind.LANDSCAPE.width) + 16
-        val width = sc.w.toInt() - rightMargin - 68
-        ((width + step - 1) / step).coerceIn(ROW_PREFETCH_MIN, ROW_PREFETCH_MAX)
-    }
+    val prefetchCards = irisVisibleCards(
+        width = sc.w.toInt() - rightMargin - 68,
+        card = row.cards.firstOrNull()?.cardWidth ?: IrisCardKind.LANDSCAPE.width,
+        gap = 16
+    )
     val prefetch = remember { IrisRowPrefetch(prefetchCards) }
     SideEffect { prefetch.cards = prefetchCards }
     val listState: LazyListState = rememberLazyListState(prefetchStrategy = prefetch)

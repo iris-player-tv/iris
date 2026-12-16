@@ -2,6 +2,9 @@
 
 package com.nuvio.tv.ui.iris.universes
 
+import com.nuvio.tv.ui.iris.IRIS_ROWS_CACHE_WINDOW
+import com.nuvio.tv.ui.iris.IrisRowPrefetch
+import com.nuvio.tv.ui.iris.irisVisibleCards
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
@@ -224,7 +227,8 @@ internal fun IrisUniversesIndex(
             return@BoxWithConstraints
         }
         val scope = rememberCoroutineScope()
-        val columnState = rememberLazyListState()
+        // Les rangees voisines sont construites d'avance, avec toutes leurs tuiles visibles.
+        val columnState = rememberLazyListState(cacheWindow = IRIS_ROWS_CACHE_WINDOW)
         val registry = remember { RowRegistry() }
         val primaryFocus = remember { FocusRequester() }
         var browsing by rememberSaveable { mutableStateOf(false) }
@@ -412,7 +416,8 @@ private fun SagaShelfRow(
     onVertical: (Int) -> Boolean,
     onOpen: (IrisSaga) -> Unit
 ) {
-    val listState = rememberLazyListState()
+    val prefetch = remember { IrisRowPrefetch(irisVisibleCards(sc.w.toInt() - 68, 344, 16)) }
+    val listState = rememberLazyListState(prefetchStrategy = prefetch)
     var last by rememberSaveable(row.key) { mutableIntStateOf(0) }
     val requesters = remember { HashMap<Int, FocusRequester>() }
     val scope = rememberCoroutineScope()
