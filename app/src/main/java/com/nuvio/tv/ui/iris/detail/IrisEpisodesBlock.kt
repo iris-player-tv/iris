@@ -1,5 +1,6 @@
 package com.nuvio.tv.ui.iris.detail
 
+import android.os.SystemClock
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -25,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -88,6 +91,8 @@ import kotlinx.coroutines.launch
  */
 
 private const val SEASON_SELECT_DELAY_MS = 150L
+/** Touche maintenue dans la colonne des saisons : une saison au plus tous les 90 ms. */
+private const val SEASON_RAIL_REPEAT_MS = 90L
 private const val SCROLL_REPEAT_THROTTLE_MS = 80L
 private const val RESTORE_FALLBACK_MS = 250L
 private const val RESTORE_FOCUS_ATTEMPTS = 24
@@ -137,8 +142,46 @@ fun IrisSeasonRail(
     val listState = rememberLazyListState(
         initialFirstVisibleItemIndex = seasons.indexOf(selectedSeason).coerceAtLeast(0)
     )
+    // Haut / bas : c'est la colonne qui deplace le focus, pas la recherche de Compose. Touche
+    // maintenue, la saison suivante n'etait pas encore dessinee : le focus sortait de la colonne
+    // vers le bas de la fiche, et la page sautait. Au bord, une pression simple sort encore ;
+    // une touche maintenue s'arrete sur la premiere ou la derniere saison.
+    val requesters = remember(seasons) { seasons.associateWith { FocusRequester() } }
+    val currentSelected by rememberUpdatedState(selectedSeason)
+    val currentSelectedRequester by rememberUpdatedState(selectedFocusRequester)
+    fun requesterOf(season: Int): FocusRequester =
+        if (season == currentSelected) currentSelectedRequester else requesters.getValue(season)
+    var focusedIndex by remember { mutableIntStateOf(-1) }
+    var lastMoveAt by remember { mutableLongStateOf(0L) }
     LazyColumn(
-        modifier = modifier.width(sc.d(IRIS_SEASON_RAIL_WIDTH)).height(sc.d(height)),
+        modifier = modifier.width(sc.d(IRIS_SEASON_RAIL_WIDTH)).height(sc.d(height))
+            .onPreviewKeyEvent { e ->
+                val n = e.nativeKeyEvent
+                val step = when (n.keyCode) {
+                    AndroidKeyEvent.KEYCODE_DPAD_DOWN -> 1
+                    AndroidKeyEvent.KEYCODE_DPAD_UP -> -1
+                    else -> return@onPreviewKeyEvent false
+                }
+                if (n.action != AndroidKeyEvent.ACTION_DOWN) return@onPreviewKeyEvent false
+                val from = focusedIndex.takeIf { it in seasons.indices } ?: return@onPreviewKeyEvent false
+                val to = from + step
+                if (to !in seasons.indices) return@onPreviewKeyEvent n.repeatCount > 0
+                val now = SystemClock.uptimeMillis()
+                if (n.repeatCount > 0 && now - lastMoveAt < SEASON_RAIL_REPEAT_MS) return@onPreviewKeyEvent true
+                lastMoveAt = now
+                val shown = listState.layoutInfo.visibleItemsInfo.any { it.index == to }
+                if (shown && runCatching { requesterOf(seasons[to]).requestFocus() }.isSuccess) {
+                    return@onPreviewKeyEvent true
+                }
+                scope.launch {
+                    // La saison quittee reste a l'ecran pendant le defilement : le focus ne se perd pas.
+                    val keep = (listState.layoutInfo.visibleItemsInfo.size - 1).coerceAtLeast(1)
+                    listState.scrollToItem(if (step > 0) (to - keep + 1).coerceAtLeast(0) else to)
+                    withFrameNanos { }
+                    runCatching { requesterOf(seasons[to]).requestFocus() }
+                }
+                true
+            },
         state = listState,
         contentPadding = PaddingValues(vertical = sc.d(10)),
         verticalArrangement = Arrangement.spacedBy(sc.d(14))
@@ -146,7 +189,7 @@ fun IrisSeasonRail(
         items(seasons, key = { it }) { season ->
             val isTop = season == seasons.firstOrNull()
             val selected = season == selectedSeason
-            val ownRequester = remember(season) { FocusRequester() }
+            val ownRequester = requesters.getValue(season)
             IrisSeasonCard(
                 sc = sc,
                 label = seasonLabel(season),
@@ -160,7 +203,10 @@ fun IrisSeasonRail(
                 upFocusRequester = if (isTop) upFocusRequester else null,
                 isFocusEnabled = isFocusEnabled,
                 onUpFromTop = if (isTop) onUpFromTop else null,
-                onFocused = { if (season != selectedSeason) pending = season },
+                onFocused = {
+                    focusedIndex = seasons.indexOf(season)
+                    if (season != selectedSeason) pending = season
+                },
                 onClick = {
                     pending = null
                     if (season != selectedSeason) currentSelect(season)
