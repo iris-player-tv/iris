@@ -2,6 +2,7 @@ package com.nuvio.tv.core.player
 
 import com.nuvio.tv.data.local.StreamAutoPlayMode
 import com.nuvio.tv.data.local.StreamAutoPlaySource
+import com.nuvio.tv.data.local.StreamListSort
 import com.nuvio.tv.domain.model.DebridStreamPreferences
 import com.nuvio.tv.domain.model.Stream
 
@@ -36,6 +37,7 @@ object AutoPlaySelection {
         val selectedAddons: Set<String>,
         val selectedPlugins: Set<String>,
         val preferredBingeGroup: String?,
+        val listSort: StreamListSort
         /** Iris : le titre attendu ; un lien qui en designe un autre n'est pas lance. Null = pas de jugement. */
         val irisIdentity: com.nuvio.tv.core.iris.IrisIdentityTarget? = null
     ) {
@@ -69,6 +71,7 @@ object AutoPlaySelection {
         preferredBingeGroup = inputs.preferredBingeGroup,
         preferBingeGroupInSelection = inputs.preferredBingeGroup != null,
         bingeGroupOnly = bingeGroupOnly,
-        debridStreamPreferences = debridStreamPreferences
+        debridStreamPreferences = debridStreamPreferences,
+        listSort = inputs.listSort
     )
 }

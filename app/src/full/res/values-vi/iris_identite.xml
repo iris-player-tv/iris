@@ -2,9 +2,11 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Cập nhật từ các bản phát hành Nuvio Iris trên GitHub.</string>
+    <string name="addon_install_notice">Tiện ích bổ sung do người khác làm, không phải Iris. Bạn chịu trách nhiệm về những gì mình cài và phát.</string>
     <string name="addon_tracking_consent_body">%1$s là một tiện ích theo dõi. Nuvio Iris sẽ gửi cho tiện ích này hoạt động của bạn: những gì bạn phát, tạm dừng và dừng kèm vị trí phát lại, nội dung bạn thêm vào hoặc xóa khỏi thư viện và nội dung bạn đánh dấu đã xem hoặc chưa xem. Dữ liệu này sẽ rời khỏi Nuvio Iris và được xử lý bởi nhà phát triển tiện ích cùng dịch vụ mà nó kết nối tới.</string>
     <string name="advanced_poster_updates_every_start">Mỗi lần Iris khởi động</string>
     <string name="advanced_quiet_for_launchers_subtitle">Khi dịch vụ hỗ trợ tiếp cận duy nhất trên thiết bị này thuộc về một trình khởi chạy như Projectivy, Iris ngừng mô tả màn hình của mình cho dịch vụ đó để cuộn mượt hơn. Trình đọc màn hình như TalkBack luôn nhận được toàn bộ màn hình.</string>
+    <string name="ai_subs_consent_body_openrouter">Nội dung phụ đề tiếng Anh, tên phim và tên diễn viên được gửi qua OpenRouter đến OpenAI hoặc Google, tùy Iris chọn cho ngôn ngữ đó, bằng khóa của bạn. Iris chỉ dùng nhà cung cấp không lưu dữ liệu. Không gửi âm thanh và không gửi gì về bạn. Bản dịch AI có thể sai.</string>
     <string name="ai_subs_stop_failing">Dịch AI đã dừng: dịch vụ liên tục trả về phản hồi mà Iris không dùng được</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Chuyển sang %1$s sẽ khởi động lại Nuvio Iris với biểu tượng mới. Màn hình chính có thể cần vài giây để hiển thị, và ảnh biểu ngữ TV có thể cần khởi động lại thiết bị để cập nhật. Chọn OK để tiếp tục.</string>
@@ -42,6 +44,7 @@
     <string name="heavy_setup_notice_body_streams">Mỗi lần bạn nhấn Phát, Nuvio Iris hỏi luồng phát từ %1$d tiện ích cùng lúc. Thiết bị này chỉ có %2$s bộ nhớ, và như vậy là vượt quá mức nó có thể xử lý thoải mái.</string>
     <string name="heavy_setup_notice_effect_catalogues">Đó là lý do Trang chủ có thể tải lâu và Iris đôi khi bị treo. Gỡ các tiện ích bạn không dùng sẽ giúp mọi thứ nhanh hơn.</string>
     <string name="heavy_setup_notice_effect_streams">Đó là lý do danh sách luồng phát có thể hiện chậm và Iris đôi khi bị treo. Tắt các tiện ích bạn ít dùng sẽ giúp mọi thứ nhanh hơn.</string>
+    <string name="layout_detail_button_labels_sub">Hiển thị tên trên mọi nút của trang chi tiết trong giao diện Iris, hoặc chỉ trên nút đang chọn.</string>
     <string name="layout_episode_synopsis_under_row_sub">Hiển thị tóm tắt của tập phim đang chọn dưới hàng tập phim trong giao diện Iris.</string>
     <string name="layout_selection_welcome">Chào mừng đến Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris sử dụng Bộ dữ liệu phi thương mại của IMDb, bao gồm title.ratings.tsv.gz, để cung cấp điểm đánh giá và số lượt bình chọn trên IMDb. Thông tin do IMDb cung cấp (https://www.imdb.com). Được sử dụng với sự cho phép. Dữ liệu IMDb chỉ dành cho mục đích cá nhân và phi thương mại theo điều khoản của IMDb.</string>
@@ -71,19 +74,30 @@
     <string name="playback_engine_mvplayer_desc">Sử dụng libmpv với các điều khiển hiển thị trên màn hình của Nuvio Iris. Tính năng thử nghiệm.</string>
     <string name="playback_player_internal_desc">Sử dụng trình phát tích hợp của Nuvio Iris</string>
     <string name="playback_release_decoder_on_background_sub">Giải phóng bộ giải mã video khi Nuvio Iris chuyển sang nền. Bật tùy chọn này nếu phát lại bị lỗi bộ giải mã sau khi quay lại ứng dụng. Trình phát sẽ tải lại khi quay lại, kể cả sau khi trình bảo vệ màn hình hoạt động.</string>
+    <string name="player_check_slow">Phim đang tải về khoảng %1$s, trong khi phim này cần khoảng %2$s để phát không bị dừng. Iris không thể làm phim tải về nhanh hơn. Hãy thử nguồn khác hoặc một bản nhỏ hơn, như 1080p.</string>
+    <string name="player_check_slow_everywhere">%1$d nguồn gần nhất, mỗi nguồn từ một máy chủ khác nhau, đều chỉ tải về %2$s trở xuống, trong khi phim này cần khoảng %3$s. Khi mọi máy chủ đều chậm như vậy, giới hạn thường nằm ở kết nối internet hoặc Wi-Fi, không phải ở Iris. Hãy chọn một bản nhỏ hơn, như 1080p hoặc WEB.</string>
+    <string name="player_check_torrent_dead">Trong %1$d giây không ai gửi bất kỳ phần nào của torrent này. Nguyên nhân là ở torrent, không phải ở Iris. Hãy thử nguồn có nhiều seed hơn hoặc nguồn Debrid.</string>
     <string name="player_dts_hd_decoding_notice">Đầu ra DTS-HD lossless đã ngừng hoạt động, nên Nuvio Iris đang tự giải mã âm thanh của nội dung này.</string>
+    <string name="player_error_card_bandwidth">Máy chủ của nguồn này cho biết đã dùng hết băng thông trong lúc này (lỗi %1$d). Nguyên nhân là ở nguồn, không phải ở Iris. Hãy thử nguồn khác hoặc thử lại nguồn này sau.</string>
     <string name="player_error_card_blocked">Máy chủ của nguồn này đã từ chối liên kết (lỗi %1$d). Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác.</string>
-    <string name="player_error_card_box">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản khác của nội dung này, như 4K hoặc 1080p.</string>
-    <string name="player_error_card_box_no_detail">Định dạng video của tệp này vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản khác của nội dung này, như 4K hoặc 1080p.</string>
+    <string name="player_error_card_box">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản khác của nội dung này.</string>
+    <string name="player_error_card_box_hi10p">Tệp này dùng 10-bit H.264, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264 8-bit).</string>
+    <string name="player_error_card_box_large">Tệp này là %1$s, vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn bản 1080p của nội dung này.</string>
+    <string name="player_error_card_box_no_detail">Định dạng video của tệp này vượt quá khả năng của chip video trên thiết bị này. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản khác của nội dung này.</string>
+    <string name="player_error_card_box_rext">Tệp này dùng HEVC Range Extensions, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264).</string>
+    <string name="player_error_card_box_rext_slow">Tệp này dùng HEVC Range Extensions, một định dạng hiếm gặp mà chip video của hầu hết thiết bị TV không phát được. Thiết bị này cũng quá chậm để phát bằng phần mềm. Lỗi này đến từ thiết bị, không phải từ Iris. Hãy chọn một bản chuẩn của nội dung này (HEVC Main 10 hoặc H.264).</string>
+    <string name="player_error_card_box_software">Thiết bị này không có chip video cho %1$s, nên hình ảnh phải được giải mã bằng phần mềm, và thiết bị này quá chậm để làm việc đó. Nguyên nhân là ở thiết bị, không phải ở Iris. Hãy chọn bản khác ở định dạng khác, như H.264.</string>
+    <string name="player_error_card_empty_playlist">Máy chủ của nguồn này trả về một danh sách phát trống, nên không có gì để phát. Nguyên nhân là ở nguồn, không phải ở Iris. Hãy thử nguồn khác hoặc thử lại nguồn này sau.</string>
     <string name="player_error_card_fault">Máy chủ của nguồn này đã trả về lỗi (%1$d). Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác, hoặc thử lại nguồn này sau.</string>
     <string name="player_error_card_gone">Máy chủ cho biết tệp này không còn nữa (lỗi %1$d). Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác.</string>
     <string name="player_error_card_incomplete">Nhà cung cấp chỉ có %1$s của tệp này, còn việc phát cần một phần không có ở đó. Lỗi này đến từ nhà cung cấp, không phải từ Iris. Hãy chọn nguồn khác.</string>
     <string name="player_error_card_limit">Dịch vụ này đang yêu cầu Iris chậm lại. Lỗi này đến từ dịch vụ, không phải từ Iris. Hãy chờ một chút rồi thử lại, hoặc chọn nguồn từ máy chủ khác.</string>
+    <string name="player_error_card_limit_wait">Dịch vụ này yêu cầu Iris đợi %1$s trước khi thử lại. Nguyên nhân là ở dịch vụ, không phải ở Iris. Hãy chọn nguồn từ máy chủ khác hoặc thử nguồn này sau.</string>
     <string name="player_error_card_no_ranges">Máy chủ của nguồn này chỉ gửi phim từ đầu, nên Iris không thể đọc chỉ mục của phim. Lỗi này đến từ nguồn, không phải từ Iris. Hãy phát lại để xem từ đầu (tua sẽ không hoạt động) hoặc thử nguồn khác.</string>
     <string name="player_error_card_not_video">Máy chủ đã gửi thứ không phải video, thường là một trang web hoặc tệp nén. Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác.</string>
     <string name="player_error_card_notice">Thay vì phim, tiện ích hoặc dịch vụ Debrid đã gửi một video thông báo ngắn. Điều này thường có nghĩa là tệp chưa sẵn sàng, tài khoản của bạn đã đạt giới hạn, hoặc phiên đăng nhập đã hết hạn. Lỗi này đến từ tiện ích, không phải từ Iris. Hãy kiểm tra tiện ích hoặc tài khoản Debrid của bạn, hoặc thử nguồn khác.</string>
     <string name="player_error_card_silent">Máy chủ của nguồn này không gửi video trong %1$d giây. Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác, hoặc thử lại nguồn này sau.</string>
-    <string name="player_error_card_slow">Iris nhận được %1$s trong %2$d giây, khoảng %3$s. Phim này cần khoảng %4$s để phát không bị dừng. Lỗi này đến từ nguồn, không phải từ Iris. Hãy thử nguồn khác.</string>
+    <string name="player_error_card_slow">Iris nhận được %1$s trong %2$d giây, khoảng %3$s. Phim này cần khoảng %4$s để phát không bị dừng. Iris không thể làm phim tải về nhanh hơn. Hãy thử nguồn khác hoặc một bản nhỏ hơn, như 1080p.</string>
     <string name="player_error_card_uncached">Nguồn này được đánh dấu Uncached: dịch vụ Debrid chưa chuẩn bị xong tệp nên chưa thể gửi video. Lỗi này đến từ dịch vụ, không phải từ Iris. Hãy chọn một nguồn đã được cache, hoặc thử lại nguồn này sau.</string>
     <string name="player_error_card_unreachable_title">Iris không thể kết nối tới nguồn</string>
     <string name="player_error_card_unreadable_title">Iris không đọc được hình ảnh của tệp này</string>
@@ -93,6 +107,7 @@
     <string name="plex_remote_pass_needed">Plex không phát nội dung này khi bạn ở xa nhà. Với ứng dụng như Nuvio Iris, cần Plex Pass trên máy chủ hoặc Remote Watch Pass cho bạn. Ở nhà thì phát miễn phí.</string>
     <string name="plex_sign_in_subtitle">Không cần địa chỉ máy chủ: Nuvio Iris tìm máy chủ Plex của bạn sau khi bạn đăng nhập.</string>
     <string name="plex_users_subtitle">Tài khoản Plex của bạn có người dùng Plex Home. Nuvio Iris dùng người bạn chọn cho tiến độ xem, đánh dấu đã xem và Tiếp tục xem trên %1$s. Bạn có thể đổi sau trên trang của máy chủ.</string>
+    <string name="plugin_install_notice">Plugin do người khác làm, không phải Iris. Bạn chịu trách nhiệm về những gì mình cài và phát.</string>
     <string name="plugin_synced_message">Trình mở rộng của chúng chạy bên trong Iris và một số có thể đọc khóa tài khoản của bạn. Hãy xóa mọi kho lưu trữ bạn không nhận ra.</string>
     <string name="plugin_trust_message">Trình mở rộng từ kho lưu trữ chạy bên trong Iris. Một số có quyền truy cập như chính ứng dụng và có thể đọc khóa debrid, Trakt và các tài khoản khác của bạn.</string>
     <string name="profile_pin_ask_not_start">Không hỏi khi Iris khởi động</string>
@@ -104,6 +119,7 @@
     <string name="rating_limit_party_unrated">Nhóm đang xem %1$s, nội dung không có phân loại mà Iris kiểm tra được. Giới hạn của %2$s là %3$s.</string>
     <string name="rating_limit_play_unrated">Iris không tìm thấy phân loại cho %1$s. Giới hạn của %2$s là %3$s.</string>
     <string name="report_check_blocked_hint">Nguồn này hiện không hoạt động. Iris không thể khắc phục, nên bạn không cần báo cáo. Hãy thử nguồn khác.</string>
+    <string name="report_check_blocked_hint_here">Iris không thể khắc phục, nên bạn không cần báo cáo.</string>
     <string name="report_check_blocked_hint_notice">Nguồn này hiện không hoạt động. Iris không thể khắc phục, nên bạn không cần báo cáo. Hãy kiểm tra tiện ích hay tài khoản Debrid của bạn, hoặc thử nguồn khác.</string>
     <string name="report_check_box_runtime">Iris liên tục bị đóng bên trong phần quản lý bộ nhớ của chính Android trên thiết bị này, mỗi lần ở một chỗ khác. Điều này thường do chính thiết bị (bộ nhớ hoặc phần mềm hệ thống). Hãy rút điện thiết bị trong một phút và kiểm tra bản cập nhật hệ thống. Nếu các ứng dụng khác cũng tự đóng, thiết bị có thể bị lỗi.</string>
     <string name="report_check_hint">Đây có vẻ là sự cố bên ngoài Iris, nên báo cáo không thể khắc phục được. Hãy thử những cách sau trước.</string>
@@ -146,6 +162,8 @@
     <string name="report_status_outside">Không phải do Iris</string>
     <string name="report_steps_not_followed">Báo cáo này được gửi trước khi Iris có thể theo dõi báo cáo, nên trạng thái của nó không hiển thị ở đây.</string>
     <string name="report_steps_outside">Nguyên nhân nằm ngoài Iris: nguồn phát, tiện ích, máy chủ debrid hoặc máy chủ đa phương tiện, hoặc chính thiết bị. Bước tiếp theo tốt nhất là thử nguồn khác, hoặc xem trợ giúp của tiện ích hay dịch vụ đó.</string>
+    <string name="scout_ai_openrouter_choice">Iris chọn AI đã được kiểm chứng cho từng việc và luôn cập nhật. Bạn chỉ trả cho OpenRouter phần bạn dùng.</string>
+    <string name="scout_ai_openrouter_line">Một khóa cho mọi thứ. Iris chọn AI tốt nhất cho từng việc</string>
     <string name="scout_question_error_model">Mô hình này không còn khả dụng. Bản cập nhật Iris sẽ có mô hình mới, hoặc hãy dùng dịch vụ khác.</string>
     <string name="scout_question_mic_permission">Iris cần micro để nghe. Hoặc hãy nhập câu hỏi.</string>
     <string name="scout_use_ratings_sub">Điểm bạn chấm trên các dịch vụ theo dõi sẽ thành đánh giá tại đây: 9 hoặc 10 là Rất thích, 6 đến 8 là Tôi thích, 1 đến 4 là Không hợp với tôi. Đánh giá bạn bấm trong Iris luôn được ưu tiên.</string>

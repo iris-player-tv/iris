@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
+    <string name="addon_install_notice">Shtesat i bëjnë njerëz të tjerë, jo Iris. Përgjegjësia për atë që instaloni dhe luani është e juaja.</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="assessment_grounds_addon_load_catalogues">Shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo është më shumë sesa mund të përballojë lehtë një pajisje me %2$s memorie, ndaj Faqja kryesore ngarkohet ngadalë dhe Iris mund të ngrijë. Hiqni shtesat që nuk i përdorni; çaktivizimi i katalogëve që nuk i hapni kurrë ndihmon gjithashtu pak (Cilësimet &gt; Shtesa).</string>
     <string name="assessment_grounds_addon_load_catalogues_app">Shtesat tuaja ngarkojnë së bashku %1$s katalogë. Kjo është më shumë sesa mund të mbajë lehtë Nuvio Iris në memorie, madje edhe në këtë pajisje, ndaj Faqja kryesore ngarkohet ngadalë dhe Iris mund të ngrijë. Hiqni shtesat që nuk i përdorni; çaktivizimi i katalogëve që nuk i hapni kurrë ndihmon gjithashtu pak (Cilësimet &gt; Shtesa).</string>
@@ -29,6 +30,7 @@
     <string name="playback_player_internal_desc">Përdor luajtësin e integruar të Nuvio Iris</string>
     <string name="player_error_card_incomplete">Ofruesi ka vetëm %1$s të këtij skedari, dhe luajtja ka nevojë për një pjesë që mungon. Kjo vjen nga ofruesi, jo nga Iris. Zgjidhni një burim tjetër.</string>
     <string name="player_error_card_no_ranges">Serveri i këtij burimi e dërgon filmin vetëm nga fillimi, prandaj Iris nuk arriti të lexojë indeksin e filmit. Kjo vjen nga burimi, jo nga Iris. Luajeni përsëri për ta parë nga fillimi (kalimi përpara e prapa nuk do të funksionojë) ose provoni një burim tjetër.</string>
+    <string name="plugin_install_notice">Plugin-et i bëjnë njerëz të tjerë, jo Iris. Përgjegjësia për atë që instaloni dhe luani është e juaja.</string>
     <string name="report_found_firmware">Iris u mbyll nga një defekt brenda firmuerit të pajisjes (një pjesë me emrin %1$s), jo në Iris. Kjo ndodh në firmuerin e Ugoos. Nëse FEL është aktiv, provo ta çaktivizosh te cilësimet e pajisjes, ose prit një përditësim firmueri nga Ugoos.</string>
     <string name="report_found_firmware_test">Iris u mbyll nga një defekt brenda firmuerit të pajisjes (një pjesë me emrin %1$s), jo në Iris. Kjo ndodh në firmuerin provë të Ugoos. Nëse FEL është aktiv, provo ta çaktivizosh te cilësimet e pajisjes, ose prit një përditësim firmueri nga Ugoos.</string>
     <string name="report_found_memory">Android e mbylli Iris sepse pajisjes i mungonte memoria. Vetë Iris përdorte një sasi normale. Rinise pajisjen për të liruar memorien dhe mbyll aplikacionet që punojnë në sfond. Një kopje 1080p e një filmi kërkon më pak memorie se një kopje e madhe 4K.</string>

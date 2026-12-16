@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Opdateringer fra Nuvio Iris-udgivelserne på GitHub.</string>
+    <string name="addon_install_notice">Tilføjelser laves af andre, ikke af Iris. Du står selv til ansvar for, hvad du installerer og afspiller.</string>
     <string name="advanced_poster_updates_every_start">Hver gang Iris starter</string>
     <string name="advanced_quiet_for_launchers_subtitle">Når den eneste hjælpefunktionstjeneste på denne boks tilhører en launcher som Projectivy, holder Iris op med at beskrive sin skærm for den, så rulning bliver mere flydende. Skærmlæsere som TalkBack får altid hele skærmen.</string>
+    <string name="ai_subs_consent_body_openrouter">Teksten i den engelske undertekst, titlen og navnene på rollelisten sendes via OpenRouter til OpenAI eller Google, alt efter hvad Iris vælger til sproget, med din nøgle. Iris bruger kun udbydere, der ikke gemmer data. Der sendes ingen lyd og intet om dig. AI-oversættelser kan være forkerte.</string>
     <string name="ai_subs_stop_failing">AI-oversættelse stoppet: tjenesten blev ved med at give svar, som Iris ikke kunne bruge</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Et skift til %1$s genstarter Nuvio Iris med det nye ikon. Startskærmen kan være et par sekunder om at vise det, og TV-banneret kan kræve en genstart af enheden. Vælg OK for at fortsætte.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Hver gang du trykker Afspil, beder Nuvio Iris %1$d addons om streams på én gang. Denne boks har kun %2$s hukommelse, og det er mere, end den kan klare uden besvær.</string>
     <string name="heavy_setup_notice_effect_catalogues">Derfor kan Hjem være længe om at indlæse, og Iris kan nogle gange fryse. Hvis du fjerner de addons, du ikke bruger, bliver alt hurtigere.</string>
     <string name="heavy_setup_notice_effect_streams">Derfor kan listen over streams være længe om at blive fyldt, og Iris kan nogle gange fryse. Hvis du slår de addons fra, du sjældent bruger, bliver alt hurtigere.</string>
+    <string name="layout_detail_button_labels_sub">Vis navnet på hver knap på detaljesiden i Iris-stilen, eller kun på den valgte.</string>
     <string name="layout_episode_synopsis_under_row_sub">Vis beskrivelsen af den fokuserede episode under episoderækken i Iris-stilen.</string>
     <string name="layout_selection_welcome">Velkommen til Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris bruger IMDb Non-Commercial Datasets, herunder title.ratings.tsv.gz, til IMDb-vurderinger og stemmeantal. Information venligst stillet til rådighed af IMDb (https://www.imdb.com). Brugt med tilladelse. IMDb-data er til personlig og ikke-kommerciel brug under IMDb\'s vilkår.</string>
@@ -69,19 +72,30 @@
     <string name="playback_engine_mvplayer_desc">Bruger libmpv med Nuvio Iris OSD-kontrol. Eksperimentel.</string>
     <string name="playback_player_internal_desc">Brug Nuvio Iris\'s indbyggede afspiller</string>
     <string name="playback_release_decoder_on_background_sub">Frigiver videodekoderen, når Nuvio Iris går i baggrunden. Slå til, hvis afspilningen fejler med en dekoderfejl, når du vender tilbage til appen. Afspilleren genindlæses ved tilbagevenden, også efter pauseskærmen</string>
+    <string name="player_check_slow">Den kommer ind med omkring %1$s, og denne film skal bruge omkring %2$s for at spille uden stop. Iris kan ikke få den til at komme hurtigere. Prøv en anden kilde eller en mindre kopi, f.eks. 1080p.</string>
+    <string name="player_check_slow_everywhere">De seneste %1$d kilder, hver fra en anden server, kom alle ind med %2$s eller mindre, og denne film skal bruge omkring %3$s. Når alle servere er så langsomme, ligger grænsen som regel i internetforbindelsen eller wi-fi, ikke i Iris. Vælg en mindre kopi, f.eks. 1080p eller WEB.</string>
+    <string name="player_check_torrent_dead">I %1$d sekunder sendte ingen noget af denne torrent. Det skyldes torrenten, ikke Iris. Prøv en kilde med flere seeds eller en Debrid-kilde.</string>
     <string name="player_dts_hd_decoding_notice">Tabsfri DTS-HD-udgang holdt op med at virke, så Nuvio Iris afkoder selv lyden til denne titel.</string>
+    <string name="player_error_card_bandwidth">Serveren for denne kilde siger, at dens båndbredde er brugt op for nu (fejl %1$d). Det skyldes kilden, ikke Iris. Prøv en anden kilde, eller prøv denne igen senere.</string>
     <string name="player_error_card_blocked">Kildens server afviste linket (fejl %1$d). Det skyldes kilden, ikke Iris. Prøv en anden kilde.</string>
-    <string name="player_error_card_box">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Iris. Vælg en anden udgave af titlen, fx 4K eller 1080p.</string>
-    <string name="player_error_card_box_no_detail">Filens videoformat er mere, end enhedens videochip kan afspille. Det skyldes enheden, ikke Iris. Vælg en anden udgave af titlen, fx 4K eller 1080p.</string>
+    <string name="player_error_card_box">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Iris. Vælg en anden udgave af titlen.</string>
+    <string name="player_error_card_box_hi10p">Filen bruger 10-bit H.264, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Det skyldes enheden, ikke Iris. Vælg en standardudgave af titlen (HEVC Main 10 eller 8-bit H.264).</string>
+    <string name="player_error_card_box_large">Filen er %1$s, mere end enhedens videochip kan afspille. Det skyldes enheden, ikke Iris. Vælg en 1080p-udgave af titlen.</string>
+    <string name="player_error_card_box_no_detail">Filens videoformat er mere, end enhedens videochip kan afspille. Det skyldes enheden, ikke Iris. Vælg en anden udgave af titlen.</string>
+    <string name="player_error_card_box_rext">Filen bruger HEVC Range Extensions, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Det skyldes enheden, ikke Iris. Vælg en standardudgave af titlen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_rext_slow">Filen bruger HEVC Range Extensions, et usædvanligt format, som videochippen i de fleste tv-enheder ikke kan afspille. Enheden er også for langsom til at afspille den med software. Det skyldes enheden, ikke Iris. Vælg en standardudgave af titlen (HEVC Main 10 eller H.264).</string>
+    <string name="player_error_card_box_software">Denne boks har ingen videochip til %1$s, så billedet skal afkodes i software, og denne boks er for langsom til det. Det skyldes boksen, ikke Iris. Vælg en anden kopi i et andet format, f.eks. H.264.</string>
+    <string name="player_error_card_empty_playlist">Serveren for denne kilde svarede med en tom playliste, så der er intet at afspille. Det skyldes kilden, ikke Iris. Prøv en anden kilde, eller prøv denne igen senere.</string>
     <string name="player_error_card_fault">Kildens server svarede med en fejl (%1$d). Det skyldes kilden, ikke Iris. Prøv en anden kilde, eller prøv denne igen senere.</string>
     <string name="player_error_card_gone">Serveren siger, at filen ikke længere findes (fejl %1$d). Det skyldes kilden, ikke Iris. Prøv en anden kilde.</string>
     <string name="player_error_card_incomplete">Udbyderen har kun %1$s af denne fil, og afspilningen skal bruge en del, der mangler. Det skyldes udbyderen, ikke Iris. Vælg en anden kilde.</string>
     <string name="player_error_card_limit">Tjenesten beder Iris om at sætte tempoet ned. Det skyldes tjenesten, ikke Iris. Vent lidt, før du prøver igen, eller vælg en kilde fra en anden server.</string>
+    <string name="player_error_card_limit_wait">Denne tjeneste beder Iris om at vente %1$s, før den prøver igen. Det skyldes tjenesten, ikke Iris. Vælg en kilde fra en anden server, eller prøv denne senere.</string>
     <string name="player_error_card_no_ranges">Denne kildes server sender kun filmen fra begyndelsen, så Iris kunne ikke læse filmens indeks. Det skyldes kilden, ikke Iris. Afspil den igen for at se den fra begyndelsen (spoling virker ikke), eller prøv en anden kilde.</string>
     <string name="player_error_card_not_video">Serveren sendte noget, der ikke er en video, ofte en webside eller et arkiv. Det skyldes kilden, ikke Iris. Prøv en anden kilde.</string>
     <string name="player_error_card_notice">I stedet for filmen sendte addon\'en eller Debrid-tjenesten en kort video med en besked. Det betyder som regel, at filen ikke er klar endnu, at din konto har nået en grænse, eller at et login er udløbet. Det skyldes addon\'en, ikke Iris. Tjek addon\'en eller din Debrid-konto, eller prøv en anden kilde.</string>
     <string name="player_error_card_silent">Kildens server sendte ingen video i %1$d s. Det skyldes kilden, ikke Iris. Prøv en anden kilde, eller prøv denne igen senere.</string>
-    <string name="player_error_card_slow">Iris modtog %1$s på %2$d s, omkring %3$s. Denne film skal bruge omkring %4$s for at spille uden stop. Det skyldes kilden, ikke Iris. Prøv en anden kilde.</string>
+    <string name="player_error_card_slow">Iris modtog %1$s på %2$d s, omkring %3$s. Denne film skal bruge omkring %4$s for at spille uden stop. Iris kan ikke få den til at komme hurtigere. Prøv en anden kilde eller en mindre kopi, f.eks. 1080p.</string>
     <string name="player_error_card_uncached">Denne kilde er markeret Uncached: Debrid-tjenesten har ikke filen klar endnu, så den kan ikke sende videoen. Det skyldes tjenesten, ikke Iris. Vælg en cachet kilde, eller prøv denne igen senere.</string>
     <string name="player_error_card_unreachable_title">Iris kunne ikke nå kilden</string>
     <string name="player_error_card_unreadable_title">Iris kan ikke læse filens billede</string>
@@ -90,6 +104,7 @@
     <string name="plex_remote_pass_needed">Plex afspiller ikke dette uden for hjemmet. I apps som Nuvio Iris kræver det Plex Pass på serveren eller et Remote Watch Pass til dig. Derhjemme afspilles det gratis.</string>
     <string name="plex_sign_in_subtitle">Ingen serveradresse nødvendig: Nuvio Iris finder dine Plex-servere, når du har logget ind.</string>
     <string name="plex_users_subtitle">Din Plex-konto har Plex Home-brugere. Nuvio Iris bruger den, du vælger, til fremskridt, set-markeringer og Fortsæt med at se på %1$s. Du kan ændre den senere på serverens side.</string>
+    <string name="plugin_install_notice">Plugins laves af andre, ikke af Iris. Du står selv til ansvar for, hvad du installerer og afspiller.</string>
     <string name="plugin_synced_message">Deres plugins kører inde i Iris, og nogle kunne læse dine kontonøgler. Fjern alle repositories, du ikke genkender.</string>
     <string name="plugin_trust_message">Plugins fra et repository kører inde i Iris. Nogle får samme adgang som selve appen og kunne læse dine nøgler til debrid, Trakt og andre konti.</string>
     <string name="profile_pin_ask_not_start">Ikke når Iris starter</string>
@@ -101,6 +116,7 @@
     <string name="rating_limit_party_unrated">Seerfesten ser %1$s, som ikke har en mærkning, Iris kan tjekke. Grænsen for %2$s er %3$s.</string>
     <string name="rating_limit_play_unrated">Iris kan ikke finde en aldersmærkning for %1$s. Grænsen for %2$s er %3$s.</string>
     <string name="report_check_blocked_hint">Denne kilde virker ikke lige nu. Iris kan ikke rette det, så der er ingen grund til at rapportere det. Prøv en anden kilde.</string>
+    <string name="report_check_blocked_hint_here">Iris kan ikke rette det, så der er ingen grund til at rapportere det.</string>
     <string name="report_check_blocked_hint_notice">Denne kilde virker ikke lige nu. Iris kan ikke rette det, så der er ingen grund til at rapportere det. Tjek din addon eller Debrid-konto, eller prøv en anden kilde.</string>
     <string name="report_check_box_runtime">Iris lukker gentagne gange inde i Androids egen hukommelseshåndtering på denne boks, hver gang et nyt sted. Det peger som regel på selve boksen (dens hukommelse eller systemsoftware). Prøv at tage strømmen fra den i et minut, og søg efter en systemopdatering. Hvis andre apps også lukker af sig selv, kan boksen være defekt.</string>
     <string name="report_check_hint">Det ligner et problem uden for Iris, så en rapport kan ikke løse det. Prøv dette først.</string>
@@ -144,6 +160,8 @@
     <string name="report_status_outside">Ikke forårsaget af Iris</string>
     <string name="report_steps_not_followed">Denne rapport blev sendt, før Iris kunne følge rapporter, så dens status vises ikke her.</string>
     <string name="report_steps_outside">Årsagen ligger uden for Iris: kilden, addonet, debrid- eller medieserveren eller selve enheden. En anden kilde eller addonets eller tjenestens egen hjælp er det bedste næste skridt.</string>
+    <string name="scout_ai_openrouter_choice">Iris vælger en afprøvet AI til hver opgave og holder den opdateret. Du betaler kun OpenRouter for det, du bruger.</string>
+    <string name="scout_ai_openrouter_line">Én nøgle til alt. Iris vælger den bedste AI til hver opgave</string>
     <string name="scout_question_error_model">Denne model er ikke længere tilgængelig. En Iris-opdatering giver en ny, eller brug en anden tjeneste.</string>
     <string name="scout_question_mic_permission">Iris skal bruge mikrofonen for at lytte. Eller skriv dit spørgsmål.</string>
     <string name="scout_use_ratings_sub">Bedømmelser, du har givet på dine trackere, bliver til tommelfingre her: 9 eller 10 er Elsker, 6 til 8 Kan lide, 1 til 4 Ikke noget for mig. En tommelfinger, du trykker på i Iris, vinder altid.</string>

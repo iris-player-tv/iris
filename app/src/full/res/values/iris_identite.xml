@@ -2,9 +2,11 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Updates from the Iris releases on GitHub.</string>
+    <string name="addon_install_notice">Addons are made by other people, not by Iris. What you install and play is your responsibility.</string>
     <string name="addon_tracking_consent_body">%1$s is a tracking addon. Iris will send it your activity: what you play, pause and stop with the playback position, what you add to or remove from your library, and what you mark as watched or unwatched. This data leaves Iris and is handled by the addon\'s developer and the service it connects to.</string>
     <string name="advanced_poster_updates_every_start">Every time Iris starts</string>
     <string name="advanced_quiet_for_launchers_subtitle">When the only accessibility service on this box belongs to a launcher such as Projectivy, Iris stops describing its screen to it, so scrolling is smoother. Screen readers like TalkBack always get the full screen.</string>
+    <string name="ai_subs_consent_body_openrouter">The text of the English subtitle, the title and its cast names go through OpenRouter to OpenAI or Google, whichever Iris picks for the language, using your key. Iris only uses providers that keep no data. No sound is sent, and nothing about you. AI translations can be wrong.</string>
     <string name="ai_subs_stop_failing">AI translation stopped: the service kept giving answers Iris could not use</string>
     <string name="app_name">Iris</string>
     <string name="appearance_app_icon_confirmation_message">Changing to %1$s restarts Iris with the new icon. Your home screen can take a few seconds to show it, and the TV banner may need a device restart. Select OK to continue.</string>
@@ -42,6 +44,7 @@
     <string name="heavy_setup_notice_body_streams">Each time you press Play, Iris asks %1$d add-ons for streams at once. This box has only %2$s of memory, and that is more than it can comfortably handle.</string>
     <string name="heavy_setup_notice_effect_catalogues">That is why Home can take a while to load, and why Iris may sometimes freeze. Removing the add-ons you don\'t use will make everything quicker.</string>
     <string name="heavy_setup_notice_effect_streams">That is why the list of streams can be slow to fill, and why Iris may sometimes freeze. Turning off the add-ons you rarely use will make everything quicker.</string>
+    <string name="layout_detail_button_labels_sub">Show the name on every button of the details page in the Iris look, or only on the selected one.</string>
     <string name="layout_episode_synopsis_under_row_sub">Show the focused episode\'s synopsis under the episode row in the Iris look.</string>
     <string name="layout_selection_welcome">Welcome to Iris</string>
     <string name="licenses_attributions_imdb_body">Iris uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
@@ -71,19 +74,30 @@
     <string name="playback_engine_mvplayer_desc">Uses libmpv with Iris OSD controls. Experimental.</string>
     <string name="playback_player_internal_desc">Use Iris\'s built-in player</string>
     <string name="playback_release_decoder_on_background_sub">Free the video decoder when Iris goes to the background. Turn on if playback fails with a decoder error after returning to the app. The player reloads on return, also after the screensaver</string>
+    <string name="player_check_slow">It is arriving at about %1$s, and this film needs about %2$s to play without stopping. Iris can\'t make it arrive faster. Try another source, or a smaller copy such as 1080p.</string>
+    <string name="player_check_slow_everywhere">The last %1$d sources, each from a different server, all arrived at %2$s or less, and this film needs about %3$s. When every server is this slow, the limit is usually the internet connection or Wi-Fi, not Iris. Pick a smaller copy, such as 1080p or WEB.</string>
+    <string name="player_check_torrent_dead">For %1$d seconds no one sent any of this torrent. This comes from the torrent, not from Iris. Try a source with more seeds, or a Debrid source.</string>
     <string name="player_dts_hd_decoding_notice">Lossless DTS-HD output stopped working, so Iris is decoding this title\'s sound itself.</string>
+    <string name="player_error_card_bandwidth">This source\'s server says it has used up its bandwidth for now (error %1$d). This comes from the source, not from Iris. Try another source, or try this one again later.</string>
     <string name="player_error_card_blocked">This source\'s server refused the link (error %1$d). This comes from the source, not from Iris. Try another source.</string>
-    <string name="player_error_card_box">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Iris. Pick another copy of the title, such as 4K or 1080p.</string>
-    <string name="player_error_card_box_no_detail">This file\'s video format is more than this box\'s video chip can play. This comes from the box, not from Iris. Pick another copy of the title, such as 4K or 1080p.</string>
+    <string name="player_error_card_box">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Iris. Pick another copy of the title.</string>
+    <string name="player_error_card_box_hi10p">This file uses 10-bit H.264, an unusual format most TV boxes\' video chips can\'t play. This comes from the box, not from Iris. Pick a standard copy of the title (HEVC Main 10 or 8-bit H.264).</string>
+    <string name="player_error_card_box_large">This file is %1$s, more than this box\'s video chip can play. This comes from the box, not from Iris. Pick a 1080p copy of the title.</string>
+    <string name="player_error_card_box_no_detail">This file\'s video format is more than this box\'s video chip can play. This comes from the box, not from Iris. Pick another copy of the title.</string>
+    <string name="player_error_card_box_rext">This file uses HEVC Range Extensions, an unusual format most TV boxes\' video chips can\'t play. This comes from the box, not from Iris. Pick a standard copy of the title (HEVC Main 10 or H.264).</string>
+    <string name="player_error_card_box_rext_slow">This file uses HEVC Range Extensions, an unusual format most TV boxes\' video chips can\'t play. This box is also too slow to play it in software. This comes from the box, not from Iris. Pick a standard copy of the title (HEVC Main 10 or H.264).</string>
+    <string name="player_error_card_box_software">This box has no video chip for %1$s, so the picture has to be decoded in software, and this box is too slow for that. This comes from the box, not from Iris. Pick another copy in a different format, such as H.264.</string>
+    <string name="player_error_card_empty_playlist">This source\'s server answered with an empty playlist, so there is nothing to play. This comes from the source, not from Iris. Try another source, or try this one again later.</string>
     <string name="player_error_card_fault">This source\'s server answered with an error (%1$d). This comes from the source, not from Iris. Try another source, or try this one again later.</string>
     <string name="player_error_card_gone">The server says this file is no longer there (error %1$d). This comes from the source, not from Iris. Try another source.</string>
     <string name="player_error_card_incomplete">The provider holds only %1$s of this file, and playback needs a part that isn\'t there. This comes from the provider, not from Iris. Pick another source.</string>
     <string name="player_error_card_limit">This service is asking Iris to slow down. This comes from the service, not from Iris. Wait a little before trying again, or pick a source from another server.</string>
+    <string name="player_error_card_limit_wait">This service is asking Iris to wait %1$s before trying again. This comes from the service, not from Iris. Pick a source from another server, or try this one later.</string>
     <string name="player_error_card_no_ranges">This source\'s server only sends the film from the beginning, so Iris couldn\'t read the film\'s index. This comes from the source, not from Iris. Play it again to watch from the beginning (skipping won\'t work), or try another source.</string>
     <string name="player_error_card_not_video">The server sent something that isn\'t a video, often a web page or an archive. This comes from the source, not from Iris. Try another source.</string>
     <string name="player_error_card_notice">Instead of the film, the add-on or Debrid service sent a short notice video. That usually means the file isn\'t ready yet, your account has reached a limit, or a sign-in has expired. This comes from the add-on, not from Iris. Check the add-on or your Debrid account, or try another source.</string>
     <string name="player_error_card_silent">This source\'s server sent no video for %1$d seconds. This comes from the source, not from Iris. Try another source, or try this one again later.</string>
-    <string name="player_error_card_slow">Iris received %1$s in %2$d seconds, about %3$s. This film needs about %4$s to play without stopping. This comes from the source, not from Iris. Try another source.</string>
+    <string name="player_error_card_slow">Iris received %1$s in %2$d seconds, about %3$s. This film needs about %4$s to play without stopping. Iris can\'t make it arrive faster. Try another source, or a smaller copy such as 1080p.</string>
     <string name="player_error_card_uncached">This source is marked Uncached: the Debrid service doesn\'t have the file ready yet, so it can\'t send the video. This comes from the service, not from Iris. Pick a cached source, or try this one again later.</string>
     <string name="player_error_card_unreachable_title">Iris couldn\'t reach the source</string>
     <string name="player_error_card_unreadable_title">Iris can\'t read this file\'s picture</string>
@@ -93,6 +107,7 @@
     <string name="plex_remote_pass_needed">Plex won\'t play this away from home. In apps like Iris that needs Plex Pass on the server, or a Remote Watch Pass for you. At home it plays free.</string>
     <string name="plex_sign_in_subtitle">No server address needed: Iris finds your Plex servers after you sign in.</string>
     <string name="plex_users_subtitle">Your Plex account has Plex Home users. Iris uses the one you pick for progress, watched marks and Continue Watching on %1$s. You can change it later on the server\'s page.</string>
+    <string name="plugin_install_notice">Plugins are made by other people, not by Iris. What you install and play is your responsibility.</string>
     <string name="plugin_synced_message">Their extensions run inside Iris and some could read your account keys. Remove any repository you don\'t recognise.</string>
     <string name="plugin_trust_message">Extensions from a repository run inside Iris. Some get the same access as the app itself and could read your debrid, Trakt and other account keys.</string>
     <string name="profile_pin_ask_not_start">Not when Iris starts</string>
@@ -104,6 +119,7 @@
     <string name="rating_limit_party_unrated">The party is watching %1$s, which has no rating Iris can check. %2$s\'s limit is %3$s.</string>
     <string name="rating_limit_play_unrated">Iris can\'t find a rating for %1$s. %2$s\'s limit is %3$s.</string>
     <string name="report_check_blocked_hint">This source isn\'t working right now. Iris can\'t fix that, so there\'s no need to report it. Try another source.</string>
+    <string name="report_check_blocked_hint_here">Iris can\'t fix this, so there\'s no need to report it.</string>
     <string name="report_check_blocked_hint_notice">This source isn\'t working right now. Iris can\'t fix that, so there\'s no need to report it. Check your add-on or Debrid account, or try another source.</string>
     <string name="report_check_box_runtime">Iris keeps closing inside Android\'s own memory handling on this box, in a different place each time. That usually points to the box itself (its memory or system software). Try switching it off at the wall for a minute and check for a system update. If other apps also close on their own, the box may be faulty.</string>
     <string name="report_check_hint">This looks like a problem outside Iris, so a report can\'t fix it. Here\'s what to try first.</string>
@@ -147,6 +163,8 @@
     <string name="report_status_outside">Not caused by Iris</string>
     <string name="report_steps_not_followed">This report was sent before Iris could follow reports, so its status is not shown here.</string>
     <string name="report_steps_outside">The cause is outside Iris: the source, the add-on, the debrid or media server, or the box itself. Another source, or the add-on\'s or service\'s own help, is the best next step.</string>
+    <string name="scout_ai_openrouter_choice">Iris chooses a tested AI for each job and keeps it up to date. You pay OpenRouter only for what you use.</string>
+    <string name="scout_ai_openrouter_line">One key for everything. Iris picks the best AI for each job</string>
     <string name="scout_question_error_model">This model is not available any more. An Iris update will bring a new one, or use another service.</string>
     <string name="scout_question_mic_permission">Iris needs the microphone to listen. Or type your question.</string>
     <string name="scout_use_ratings_sub">Ratings you gave on your trackers become thumbs here: 9 or 10 is love, 6 to 8 like, 1 to 4 not for me. A thumb you press in Iris always wins.</string>

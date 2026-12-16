@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">GitHub\'daki Nuvio Iris sürümlerinden güncellemeler.</string>
+    <string name="addon_install_notice">Eklentileri Iris değil, başka kişiler yapar. Yüklediğiniz ve oynattığınız şeylerin sorumluluğu size aittir.</string>
     <string name="advanced_poster_updates_every_start">Iris her başladığında</string>
     <string name="advanced_quiet_for_launchers_subtitle">Bu cihazdaki tek erişilebilirlik hizmeti Projectivy gibi bir başlatıcıya aitse Iris ona ekranını tarif etmeyi bırakır, böylece kaydırma daha akıcı olur. TalkBack gibi ekran okuyucular her zaman ekranın tamamını alır.</string>
+    <string name="ai_subs_consent_body_openrouter">İngilizce altyazının metni, yapımın adı ve oyuncu adları anahtarınızla OpenRouter üzerinden OpenAI veya Google hizmetlerinden birine gönderilir; hangisi olacağını Iris dile göre seçer. Iris yalnızca veri saklamayan sağlayıcıları kullanır. Ses gönderilmez, sizinle ilgili hiçbir şey de gönderilmez. YZ çevirileri yanlış olabilir.</string>
     <string name="ai_subs_stop_failing">YZ çevirisi durdu: hizmet, Iris\'ın kullanamadığı yanıtlar vermeye devam etti</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">%1$s stiline geçmek Nuvio Iris\'ı yeni simgeyle yeniden başlatır. Ana ekranın bunu göstermesi birkaç saniye sürebilir ve TV afişinin güncellenmesi için cihazın yeniden başlatılması gerekebilir. Devam etmek için Tamam\'ı seçin.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Oynatmayı her başlattığınızda Nuvio Iris aynı anda %1$d eklentiden kaynak istiyor. Bu cihazda yalnızca %2$s bellek var ve bu, rahatça kaldırabileceğinden fazla.</string>
     <string name="heavy_setup_notice_effect_catalogues">Bu yüzden Ana Menü\'nün yüklenmesi biraz sürebilir ve Iris zaman zaman donabilir. Kullanmadığınız eklentileri kaldırmak her şeyi hızlandırır.</string>
     <string name="heavy_setup_notice_effect_streams">Bu yüzden kaynak listesinin dolması uzun sürebilir ve Iris zaman zaman donabilir. Nadiren kullandığınız eklentileri kapatmak her şeyi hızlandırır.</string>
+    <string name="layout_detail_button_labels_sub">Iris görünümünde ayrıntılar sayfasındaki her düğmede adı gösterir veya yalnızca seçili düğmede gösterir.</string>
     <string name="layout_episode_synopsis_under_row_sub">Iris görünümünde seçilen bölümün özetini bölüm satırının altında gösterir.</string>
     <string name="layout_selection_welcome">Nuvio Iris\'ya Hoş Geldiniz</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris, IMDb Non-Commercial Datasets (title.ratings.tsv.gz dahil) kullanarak IMDb puanları ve oy sayılarını gösterir. Bilgiler IMDb\'nin izniyle sunulmaktadır (https://www.imdb.com). IMDb verileri yalnızca kişisel ve ticari olmayan kullanım içindir.</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">Nuvio Iris ekran kontrolleriyle libmpv kullanır. Deneysel.</string>
     <string name="playback_player_internal_desc">Nuvio Iris\'nin dahili oynatıcısını kullan</string>
     <string name="playback_release_decoder_on_background_sub">Nuvio Iris arka plana geçtiğinde video dekoderini serbest bırakır. Uygulamaya geri döndükten sonra oynatma dekoder hatası veriyorsa açın. Oynatıcı geri dönüldüğünde ve ekran koruyucudan sonra yeniden yüklenir</string>
+    <string name="player_check_slow">Yaklaşık %1$s hızla geliyor, bu filmin ise durmadan oynaması için yaklaşık %2$s gerekiyor. Iris bunu hızlandıramaz. Başka bir kaynak ya da 1080p gibi daha küçük bir kopya dene.</string>
+    <string name="player_check_slow_everywhere">Her biri farklı bir sunucudan gelen son %1$d kaynak en fazla %2$s hızla geldi, bu film ise yaklaşık %3$s istiyor. Tüm sunucular bu kadar yavaşsa sınır genellikle internet bağlantısı ya da Wi-Fi\'dir, Iris değil. 1080p ya da WEB gibi daha küçük bir kopya seç.</string>
+    <string name="player_check_torrent_dead">%1$d saniye boyunca kimse bu torrentten hiçbir şey göndermedi. Sorun torrentte, Iris\'ta değil. Daha çok seed\'i olan bir kaynak ya da bir Debrid kaynağı dene.</string>
     <string name="player_dts_hd_decoding_notice">Kayıpsız DTS-HD çıkışı çalışmayı durdurdu, bu nedenle bu içeriğin sesinin kodunu Nuvio Iris kendisi çözüyor.</string>
+    <string name="player_error_card_bandwidth">Bu kaynağın sunucusu şimdilik bant genişliğini tükettiğini söylüyor (hata %1$d). Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene ya da bunu daha sonra yeniden dene.</string>
     <string name="player_error_card_blocked">Bu kaynağın sunucusu bağlantıyı reddetti (hata %1$d). Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene.</string>
-    <string name="player_error_card_box">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Iris\'ta değil. Bu içeriğin 4K veya 1080p gibi başka bir kopyasını seç.</string>
-    <string name="player_error_card_box_no_detail">Bu dosyanın video biçimi, cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Iris\'ta değil. Bu içeriğin 4K veya 1080p gibi başka bir kopyasını seç.</string>
+    <string name="player_error_card_box">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Iris\'ta değil. Bu içeriğin başka bir kopyasını seç.</string>
+    <string name="player_error_card_box_hi10p">Bu dosya 10-bit H.264 kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Sorun cihazda, Iris\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya 8 bit H.264).</string>
+    <string name="player_error_card_box_large">Bu dosyanın biçimi (%1$s) cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Iris\'ta değil. Bu içeriğin 1080p kopyasını seç.</string>
+    <string name="player_error_card_box_no_detail">Bu dosyanın video biçimi, cihazın video çipinin oynatabileceğinden fazla. Sorun cihazda, Iris\'ta değil. Bu içeriğin başka bir kopyasını seç.</string>
+    <string name="player_error_card_box_rext">Bu dosya HEVC Range Extensions kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Sorun cihazda, Iris\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya H.264).</string>
+    <string name="player_error_card_box_rext_slow">Bu dosya HEVC Range Extensions kullanıyor, çoğu TV cihazının video çipinin oynatamadığı alışılmadık bir biçim. Bu cihaz ayrıca onu yazılımla oynatmak için fazla yavaş. Sorun cihazda, Iris\'ta değil. Bu içeriğin standart bir kopyasını seç (HEVC Main 10 veya H.264).</string>
+    <string name="player_error_card_box_software">Bu cihazda %1$s için bir video çipi yok, bu yüzden görüntünün yazılımla çözülmesi gerekiyor ve bu cihaz bunun için çok yavaş. Sorun cihazda, Iris\'ta değil. H.264 gibi farklı bir biçimde başka bir kopya seç.</string>
+    <string name="player_error_card_empty_playlist">Bu kaynağın sunucusu boş bir oynatma listesiyle yanıt verdi, yani oynatılacak bir şey yok. Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene ya da bunu daha sonra yeniden dene.</string>
     <string name="player_error_card_fault">Bu kaynağın sunucusu bir hatayla yanıt verdi (%1$d). Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene veya bunu daha sonra tekrar dene.</string>
     <string name="player_error_card_gone">Sunucu bu dosyanın artık orada olmadığını söylüyor (hata %1$d). Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene.</string>
     <string name="player_error_card_incomplete">Sağlayıcıda bu dosyanın yalnızca %1$s kadarı var ve oynatma için olmayan bir kısım gerekiyor. Sorun sağlayıcıda, Iris\'ta değil. Başka bir kaynak seç.</string>
     <string name="player_error_card_limit">Bu hizmet Iris\'tan yavaşlamasını istiyor. Sorun hizmette, Iris\'ta değil. Tekrar denemeden önce biraz bekle veya başka bir sunucudan kaynak seç.</string>
+    <string name="player_error_card_limit_wait">Bu hizmet, Iris\'tan yeniden denemeden önce %1$s beklemesini istiyor. Sorun hizmette, Iris\'ta değil. Başka bir sunucudan kaynak seç ya da bunu daha sonra dene.</string>
     <string name="player_error_card_no_ranges">Bu kaynağın sunucusu filmi yalnızca baştan gönderiyor, bu yüzden Iris filmin dizinini okuyamadı. Sorun kaynakta, Iris\'ta değil. Baştan izlemek için yeniden oynat (ileri ve geri sarma çalışmayacak) ya da başka bir kaynak dene.</string>
     <string name="player_error_card_not_video">Sunucu video olmayan bir şey gönderdi, genellikle bir web sayfası veya arşiv. Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene.</string>
     <string name="player_error_card_notice">Eklenti veya Debrid hizmeti film yerine kısa bir uyarı videosu gönderdi. Bu genellikle dosyanın henüz hazır olmadığı, hesabının bir sınıra ulaştığı veya oturumunun süresinin dolduğu anlamına gelir. Sorun eklentide, Iris\'ta değil. Eklentiyi veya Debrid hesabını kontrol et ya da başka bir kaynak dene.</string>
     <string name="player_error_card_silent">Bu kaynağın sunucusu %1$d saniye boyunca video göndermedi. Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene veya bunu daha sonra tekrar dene.</string>
-    <string name="player_error_card_slow">Iris %2$d saniyede %1$s aldı, yaklaşık %3$s. Bu filmin durmadan oynaması için yaklaşık %4$s gerekiyor. Sorun kaynakta, Iris\'ta değil. Başka bir kaynak dene.</string>
+    <string name="player_error_card_slow">Iris %2$d saniyede %1$s aldı, yaklaşık %3$s. Bu filmin durmadan oynaması için yaklaşık %4$s gerekiyor. Iris bunu hızlandıramaz. Başka bir kaynak ya da 1080p gibi daha küçük bir kopya dene.</string>
     <string name="player_error_card_uncached">Bu kaynak Uncached olarak işaretli: Debrid hizmetinde dosya henüz hazır değil, bu yüzden videoyu gönderemiyor. Sorun hizmette, Iris\'ta değil. Önbellekte olan bir kaynak seç veya bunu daha sonra tekrar dene.</string>
     <string name="player_error_card_unreachable_title">Iris kaynağa ulaşamadı</string>
     <string name="player_error_card_unreadable_title">Iris bu dosyanın görüntüsünü okuyamıyor</string>
@@ -92,6 +106,7 @@
     <string name="plex_remote_pass_needed">Plex bunu ev dışında oynatmaz. Nuvio Iris gibi uygulamalarda bunun için sunucuda Plex Pass veya sizde Remote Watch Pass gerekir. Evde ücretsiz oynatılır.</string>
     <string name="plex_sign_in_subtitle">Sunucu adresi gerekmez: giriş yaptıktan sonra Nuvio Iris, Plex sunucularınızı bulur.</string>
     <string name="plex_users_subtitle">Plex hesabınızda Plex Home kullanıcıları var. Nuvio Iris, %1$s üzerinde ilerleme, izlendi işaretleri ve İzlemeye Devam Et için seçtiğiniz kullanıcıyı kullanır. Bunu daha sonra sunucunun sayfasından değiştirebilirsiniz.</string>
+    <string name="plugin_install_notice">Pluginleri Iris değil, başka kişiler yapar. Yüklediğiniz ve oynattığınız şeylerin sorumluluğu size aittir.</string>
     <string name="plugin_synced_message">Bu depolardaki uzantılar Iris içinde çalışır ve bazıları hesap anahtarlarınızı okuyabilir. Tanımadığınız depoları kaldırın.</string>
     <string name="plugin_trust_message">Bir depodaki uzantılar Iris içinde çalışır. Bazıları uygulamanın kendisiyle aynı erişime sahiptir ve debrid, Trakt ve diğer hesap anahtarlarınızı okuyabilir.</string>
     <string name="profile_pin_ask_not_start">Iris açılırken değil</string>
@@ -103,6 +118,7 @@
     <string name="rating_limit_party_unrated">Partide %1$s izleniyor ve Iris derecelendirmesini kontrol edemiyor. %2$s profilinin sınırı: %3$s.</string>
     <string name="rating_limit_play_unrated">Iris, %1$s için derecelendirme bulamıyor. %2$s profilinin sınırı: %3$s.</string>
     <string name="report_check_blocked_hint">Bu kaynak şu anda çalışmıyor. Iris bunu düzeltemez, bu yüzden bildirmene gerek yok. Başka bir kaynak dene.</string>
+    <string name="report_check_blocked_hint_here">Iris bunu düzeltemez, bu yüzden bildirmene gerek yok.</string>
     <string name="report_check_blocked_hint_notice">Bu kaynak şu anda çalışmıyor. Iris bunu düzeltemez, bu yüzden bildirmene gerek yok. Eklentini ya da Debrid hesabını kontrol et veya başka bir kaynak dene.</string>
     <string name="report_check_box_runtime">Iris bu cihazda Android\'in kendi bellek yönetiminin içinde, her seferinde farklı bir yerde kapanıyor. Bu genellikle cihazın kendisine işaret eder (belleği veya sistem yazılımı). Bir dakika fişten çekip sistem güncellemesi olup olmadığına bak. Başka uygulamalar da kendiliğinden kapanıyorsa cihaz arızalı olabilir.</string>
     <string name="report_check_hint">Bu, Iris dışında bir sorun gibi görünüyor, bu yüzden bir rapor bunu düzeltemez. Önce şunu dene.</string>
@@ -145,6 +161,8 @@
     <string name="report_status_outside">Iris kaynaklı değil</string>
     <string name="report_steps_not_followed">Bu rapor, Iris raporları takip edemeden önce gönderildi, bu yüzden durumu burada gösterilmiyor.</string>
     <string name="report_steps_outside">Neden Iris dışında: kaynak, eklenti, debrid veya medya sunucusu ya da cihazın kendisi. En iyi sonraki adım başka bir kaynak ya da eklentinin veya hizmetin kendi yardımı.</string>
+    <string name="scout_ai_openrouter_choice">Iris her iş için denenmiş bir YZ seçer ve güncel tutar. OpenRouter\'a yalnızca kullandığınız kadar ödersiniz.</string>
+    <string name="scout_ai_openrouter_line">Her şey için tek anahtar. Iris her iş için en iyi YZ modelini seçer</string>
     <string name="scout_question_error_model">Bu model artık kullanılamıyor. Bir Iris güncellemesi yenisini getirecek ya da başka bir hizmet kullanın.</string>
     <string name="scout_question_mic_permission">Iris\'ın dinlemesi için mikrofon gerekir. Ya da sorunuzu yazın.</string>
     <string name="scout_use_ratings_sub">Takip servislerinde verdiğiniz puanlar burada başparmağa dönüşür: 9 veya 10 Bayıldım, 6-8 Beğendim, 1-4 Bana göre değil. Iris\'ta bastığınız başparmak her zaman önceliklidir.</string>

@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">GitHub पर Nuvio Iris रिलीज़ से अपडेट।</string>
+    <string name="addon_install_notice">ऐडऑन दूसरे लोग बनाते हैं, Iris नहीं। आप जो इंस्टॉल करते और चलाते हैं, उसकी ज़िम्मेदारी आपकी है।</string>
     <string name="advanced_poster_updates_every_start">हर बार Iris शुरू होने पर</string>
     <string name="advanced_quiet_for_launchers_subtitle">जब इस डिवाइस पर अकेली सुलभता सेवा Projectivy जैसे किसी लॉन्चर की हो, तो Iris उसे अपनी स्क्रीन का ब्योरा देना बंद कर देता है, जिससे स्क्रॉलिंग ज़्यादा स्मूद होती है। TalkBack जैसे स्क्रीन रीडर को हमेशा पूरी स्क्रीन मिलती है।</string>
+    <string name="ai_subs_consent_body_openrouter">अंग्रेज़ी सबटाइटल का टेक्स्ट, शीर्षक और कलाकारों के नाम आपकी Key से OpenRouter के ज़रिए OpenAI या Google को भेजे जाते हैं, जिसे Iris उस भाषा के लिए चुनता है। Iris सिर्फ़ ऐसे प्रदाता इस्तेमाल करता है जो कोई डेटा नहीं रखते। कोई आवाज़ नहीं भेजी जाती, और आपके बारे में कुछ नहीं। AI अनुवाद गलत हो सकते हैं।</string>
     <string name="ai_subs_stop_failing">AI अनुवाद रुका: सेवा ऐसे जवाब देती रही जिन्हें Iris इस्तेमाल नहीं कर सका</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">%1$s पर बदलने से Nuvio Iris नए आइकन के साथ रीस्टार्ट होगा। होम स्क्रीन पर इसे दिखने में कुछ सेकंड लग सकते हैं, और TV बैनर के लिए डिवाइस रीस्टार्ट करना पड़ सकता है। जारी रखने के लिए ठीक है चुनें।</string>
@@ -38,6 +40,7 @@
     <string name="heavy_setup_notice_body_streams">हर बार जब आप प्ले दबाते हैं, Nuvio Iris एक साथ %1$d ऐडऑन से स्ट्रीम माँगता है। इस डिवाइस में केवल %2$s मेमोरी है, और यह उसके आराम से संभालने से ज़्यादा है।</string>
     <string name="heavy_setup_notice_effect_catalogues">इसी वजह से होम लोड होने में समय ले सकता है, और Iris कभी-कभी अटक सकता है। जिन ऐडऑन का आप उपयोग नहीं करते, उन्हें हटाने से सब कुछ तेज़ हो जाएगा।</string>
     <string name="heavy_setup_notice_effect_streams">इसी वजह से स्ट्रीम की सूची धीरे भर सकती है, और Iris कभी-कभी अटक सकता है। जिन ऐडऑन का आप कम उपयोग करते हैं, उन्हें बंद करने से सब कुछ तेज़ हो जाएगा।</string>
+    <string name="layout_detail_button_labels_sub">Iris लुक में विवरण पेज के हर बटन पर नाम दिखाएँ, या केवल चुने हुए बटन पर।</string>
     <string name="layout_episode_synopsis_under_row_sub">Iris लुक में फोकस्ड एपिसोड का सारांश एपिसोड रो के नीचे दिखाएँ।</string>
     <string name="layout_selection_welcome">Nuvio Iris में आपका स्वागत है</string>
     <string name="licenses_attributions_media_servers_body">Nuvio Iris आपके अपने Jellyfin, Emby, Silo या Plex सर्वर से कनेक्ट होता है। उनके नाम और लोगो उनके मालिकों के हैं। Nuvio Iris का Jellyfin, Emby या Silo से कोई संबंध नहीं है और न ही यह उनके द्वारा समर्थित है।</string>
@@ -54,19 +57,30 @@
     <string name="playback_afr_other_sizes_sub">अगर इस रिज़ॉल्यूशन पर आपके टीवी में मेल खाता रेट नहीं है, तो Iris ऐसे रिज़ॉल्यूशन पर जा सकता है जिसमें हो, जैसे 4K पर 24 Hz. वीडियो से कभी कम नहीं. रोकने पर आपका सामान्य रिज़ॉल्यूशन लौट आता है.</string>
     <string name="playback_afr_seamless_switch_sub">आपका टीवी पूरा मोड बदले बिना रिफ़्रेश दर बदल सकता है। फ़िल्में काली स्क्रीन के बिना शुरू होती हैं, पर कुछ बॉक्स पर तस्वीर कम समान रूप से चलती है। बंद: Iris पूरा मोड बदलता है।</string>
     <string name="playback_release_decoder_on_background_sub">जब Nuvio Iris बैकग्राउंड में जाता है तो वीडियो डिकोडर को खाली कर देता है। अगर ऐप पर लौटने के बाद प्लेबैक डिकोडर त्रुटि के साथ विफल हो तो इसे चालू करें। लौटने पर प्लेयर फिर से लोड होता है, स्क्रीनसेवर के बाद भी</string>
+    <string name="player_check_slow">यह लगभग %1$s की रफ़्तार से आ रही है, जबकि इस फ़िल्म को बिना रुके चलने के लिए लगभग %2$s चाहिए। Iris इसे तेज़ी से नहीं ला सकता। कोई दूसरा सोर्स या छोटी कॉपी, जैसे 1080p, आज़माएँ।</string>
+    <string name="player_check_slow_everywhere">पिछले %1$d सोर्स, हर एक अलग सर्वर से, सभी %2$s या उससे कम पर आए, जबकि इस फ़िल्म को लगभग %3$s चाहिए। जब हर सर्वर इतना धीमा हो, तो सीमा आम तौर पर इंटरनेट कनेक्शन या Wi-Fi की होती है, Iris की नहीं। कोई छोटी कॉपी चुनें, जैसे 1080p या WEB।</string>
+    <string name="player_check_torrent_dead">%1$d सेकंड तक किसी ने इस टोरेंट का कुछ भी नहीं भेजा। यह टोरेंट की वजह से है, Iris की वजह से नहीं। ज़्यादा सीड वाला सोर्स या Debrid सोर्स आज़माएँ।</string>
     <string name="player_dts_hd_decoding_notice">लॉसलेस DTS-HD आउटपुट ने काम करना बंद कर दिया, इसलिए Nuvio Iris इस टाइटल की आवाज़ खुद डिकोड कर रहा है।</string>
+    <string name="player_error_card_bandwidth">इस सोर्स का सर्वर कह रहा है कि उसकी बैंडविड्थ अभी खत्म हो गई है (त्रुटि %1$d)। यह सोर्स की वजह से है, Iris की वजह से नहीं। कोई दूसरा सोर्स आज़माएँ, या इसे बाद में फिर से आज़माएँ।</string>
     <string name="player_error_card_blocked">इस सोर्स के सर्वर ने लिंक अस्वीकार कर दिया (त्रुटि %1$d)। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
-    <string name="player_error_card_box">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें, जैसे 4K या 1080p।</string>
-    <string name="player_error_card_box_no_detail">इस फ़ाइल का वीडियो फ़ॉर्मेट इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें, जैसे 4K या 1080p।</string>
+    <string name="player_error_card_box">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें।</string>
+    <string name="player_error_card_box_hi10p">यह फ़ाइल 10-bit H.264 इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या 8-bit H.264)।</string>
+    <string name="player_error_card_box_large">यह फ़ाइल %1$s है, जो इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की 1080p कॉपी चुनें।</string>
+    <string name="player_error_card_box_no_detail">इस फ़ाइल का वीडियो फ़ॉर्मेट इस डिवाइस की वीडियो चिप की क्षमता से ज़्यादा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई दूसरी कॉपी चुनें।</string>
+    <string name="player_error_card_box_rext">यह फ़ाइल HEVC Range Extensions इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या H.264)।</string>
+    <string name="player_error_card_box_rext_slow">यह फ़ाइल HEVC Range Extensions इस्तेमाल करती है, जो एक असामान्य फ़ॉर्मेट है और ज़्यादातर टीवी डिवाइसों की वीडियो चिप इसे नहीं चला सकती। यह डिवाइस इसे सॉफ़्टवेयर से चलाने के लिए भी बहुत धीमा है। यह समस्या डिवाइस की ओर से है, Iris की ओर से नहीं। इस टाइटल की कोई स्टैंडर्ड कॉपी चुनें (HEVC Main 10 या H.264)।</string>
+    <string name="player_error_card_box_software">इस डिवाइस में %1$s के लिए वीडियो चिप नहीं है, इसलिए तस्वीर को सॉफ़्टवेयर से डिकोड करना पड़ता है, और यह डिवाइस उसके लिए बहुत धीमा है। यह डिवाइस की वजह से है, Iris की वजह से नहीं। किसी दूसरे फ़ॉर्मेट में दूसरी कॉपी चुनें, जैसे H.264।</string>
+    <string name="player_error_card_empty_playlist">इस सोर्स के सर्वर ने खाली प्लेलिस्ट भेजी, इसलिए चलाने के लिए कुछ नहीं है। यह सोर्स की वजह से है, Iris की वजह से नहीं। कोई दूसरा सोर्स आज़माएँ, या इसे बाद में फिर से आज़माएँ।</string>
     <string name="player_error_card_fault">इस सोर्स के सर्वर ने त्रुटि के साथ जवाब दिया (%1$d)। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ, या बाद में इसी को फिर से आज़माएँ।</string>
     <string name="player_error_card_gone">सर्वर के अनुसार यह फ़ाइल अब मौजूद नहीं है (त्रुटि %1$d)। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
     <string name="player_error_card_incomplete">प्रदाता के पास इस फ़ाइल का केवल %1$s है, और चलाने के लिए ऐसा हिस्सा चाहिए जो वहाँ नहीं है। यह समस्या प्रदाता की है, Iris की नहीं। कोई दूसरा स्रोत चुनें।</string>
     <string name="player_error_card_limit">यह सेवा Iris से धीमा होने को कह रही है। यह समस्या सेवा की ओर से है, Iris की ओर से नहीं। दोबारा कोशिश करने से पहले थोड़ा रुकें, या किसी दूसरे सर्वर का सोर्स चुनें।</string>
+    <string name="player_error_card_limit_wait">यह सेवा Iris से दोबारा कोशिश करने से पहले %1$s रुकने को कह रही है। यह सेवा की वजह से है, Iris की वजह से नहीं। किसी दूसरे सर्वर का सोर्स चुनें, या इसे बाद में आज़माएँ।</string>
     <string name="player_error_card_no_ranges">इस स्रोत का सर्वर फ़िल्म केवल शुरुआत से भेजता है, इसलिए Iris फ़िल्म का इंडेक्स नहीं पढ़ सका। यह समस्या स्रोत की है, Iris की नहीं। शुरुआत से देखने के लिए इसे फिर से चलाएँ (आगे-पीछे करना काम नहीं करेगा), या कोई दूसरा स्रोत आज़माएँ।</string>
     <string name="player_error_card_not_video">सर्वर ने कुछ ऐसा भेजा जो वीडियो नहीं है, अक्सर कोई वेब पेज या आर्काइव। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
     <string name="player_error_card_notice">फ़िल्म की जगह ऐडऑन या Debrid सेवा ने सूचना वाला एक छोटा वीडियो भेजा। आम तौर पर इसका मतलब है कि फ़ाइल अभी तैयार नहीं है, आपका खाता किसी सीमा तक पहुँच गया है, या साइन-इन की अवधि खत्म हो गई है। यह समस्या ऐडऑन की ओर से है, Iris की ओर से नहीं। ऐडऑन या अपना Debrid खाता जांचें, या कोई दूसरा सोर्स आज़माएँ।</string>
     <string name="player_error_card_silent">इस सोर्स के सर्वर ने %1$d सेकंड तक कोई वीडियो नहीं भेजा। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ, या बाद में इसी को फिर से आज़माएँ।</string>
-    <string name="player_error_card_slow">Iris को %2$d सेकंड में %1$s मिला, लगभग %3$s। बिना रुके चलने के लिए इस फ़िल्म को लगभग %4$s चाहिए। यह समस्या सोर्स की ओर से है, Iris की ओर से नहीं। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="player_error_card_slow">Iris को %2$d सेकंड में %1$s मिला, लगभग %3$s। बिना रुके चलने के लिए इस फ़िल्म को लगभग %4$s चाहिए। Iris इसे तेज़ी से नहीं ला सकता। कोई दूसरा सोर्स या छोटी कॉपी, जैसे 1080p, आज़माएँ।</string>
     <string name="player_error_card_uncached">इस सोर्स पर Uncached लिखा है: Debrid सेवा के पास फ़ाइल अभी तैयार नहीं है, इसलिए वह वीडियो नहीं भेज सकती। यह समस्या सेवा की ओर से है, Iris की ओर से नहीं। कोई कैश्ड सोर्स चुनें, या इसे बाद में फिर से आज़माएँ।</string>
     <string name="player_error_card_unreachable_title">Iris सोर्स तक नहीं पहुँच सका</string>
     <string name="player_error_card_unreadable_title">Iris इस फ़ाइल की तस्वीर नहीं पढ़ सकता</string>
@@ -76,6 +90,7 @@
     <string name="plex_remote_pass_needed">Plex इसे घर से बाहर नहीं चलाता। Nuvio Iris जैसे ऐप्स में इसके लिए सर्वर पर Plex Pass, या आपके लिए Remote Watch Pass चाहिए। घर पर यह मुफ़्त चलता है।</string>
     <string name="plex_sign_in_subtitle">सर्वर एड्रेस की ज़रूरत नहीं: साइन इन के बाद Nuvio Iris आपके Plex सर्वर ढूँढ लेता है।</string>
     <string name="plex_users_subtitle">आपके Plex खाते में Plex Home यूज़र हैं। Nuvio Iris आपके चुने यूज़र को %1$s पर प्रगति, देखे गए के निशान और देखना जारी रखें के लिए इस्तेमाल करता है। आप इसे बाद में सर्वर के पेज पर बदल सकते हैं।</string>
+    <string name="plugin_install_notice">प्लगइन दूसरे लोग बनाते हैं, Iris नहीं। आप जो इंस्टॉल करते और चलाते हैं, उसकी ज़िम्मेदारी आपकी है।</string>
     <string name="plugin_synced_message">इनके प्लगइन Iris के अंदर चलते हैं और कुछ आपकी अकाउंट कुंजियाँ पढ़ सकते हैं। जिस रिपॉजिटरी को आप नहीं पहचानते, उसे हटा दें।</string>
     <string name="plugin_trust_message">रिपॉजिटरी के प्लगइन Iris के अंदर चलते हैं। कुछ को ऐप जितनी ही पहुँच मिलती है और वे आपकी debrid, Trakt और दूसरे अकाउंट की कुंजियाँ पढ़ सकते हैं।</string>
     <string name="profile_pin_ask_not_start">Iris शुरू होने पर नहीं</string>
@@ -87,6 +102,7 @@
     <string name="rating_limit_party_unrated">पार्टी में %1$s देखा जा रहा है, जिसकी रेटिंग Iris जाँच नहीं सकता। %2$s की सीमा %3$s है।</string>
     <string name="rating_limit_play_unrated">Iris को %1$s की रेटिंग नहीं मिली। %2$s की सीमा %3$s है।</string>
     <string name="report_check_blocked_hint">यह सोर्स अभी काम नहीं कर रहा है। Iris इसे ठीक नहीं कर सकता, इसलिए इसकी रिपोर्ट करने की ज़रूरत नहीं है। कोई दूसरा सोर्स आज़माएँ।</string>
+    <string name="report_check_blocked_hint_here">Iris इसे ठीक नहीं कर सकता, इसलिए इसकी रिपोर्ट करने की ज़रूरत नहीं है।</string>
     <string name="report_check_blocked_hint_notice">यह सोर्स अभी काम नहीं कर रहा है। Iris इसे ठीक नहीं कर सकता, इसलिए इसकी रिपोर्ट करने की ज़रूरत नहीं है। अपना ऐडऑन या Debrid खाता जांचें, या कोई दूसरा सोर्स आज़माएँ।</string>
     <string name="report_check_box_runtime">इस बॉक्स पर Iris बार-बार Android के अपने मेमोरी प्रबंधन के अंदर बंद हो रहा है, हर बार अलग जगह पर। आम तौर पर इसका मतलब है कि समस्या बॉक्स में ही है (उसकी मेमोरी या सिस्टम सॉफ़्टवेयर)। इसे एक मिनट के लिए बिजली से हटाएँ और सिस्टम अपडेट देखें। अगर दूसरे ऐप भी अपने आप बंद होते हैं, तो बॉक्स ख़राब हो सकता है।</string>
     <string name="report_check_hint">यह Iris के बाहर की समस्या लगती है, इसलिए रिपोर्ट से यह ठीक नहीं होगी। पहले यह आज़माएँ।</string>
@@ -130,6 +146,8 @@
     <string name="report_status_outside">Iris की वजह से नहीं</string>
     <string name="report_steps_not_followed">यह रिपोर्ट तब भेजी गई थी जब Iris रिपोर्टों पर नज़र नहीं रख सकता था, इसलिए इसकी स्थिति यहाँ नहीं दिखती।</string>
     <string name="report_steps_outside">कारण Iris के बाहर है: स्रोत, ऐडऑन, debrid या मीडिया सर्वर, या खुद डिवाइस। अगला सबसे अच्छा कदम है कोई दूसरा स्रोत, या ऐडऑन या सेवा की अपनी मदद।</string>
+    <string name="scout_ai_openrouter_choice">Iris हर काम के लिए परखा हुआ AI चुनता है और उसे अपडेट रखता है। आप OpenRouter को सिर्फ़ इस्तेमाल का भुगतान करते हैं।</string>
+    <string name="scout_ai_openrouter_line">सब कुछ एक कुंजी से। Iris हर काम के लिए सबसे अच्छा AI चुनता है</string>
     <string name="scout_question_error_model">यह मॉडल अब उपलब्ध नहीं है। Iris अपडेट नया मॉडल लाएगा, या दूसरी सेवा इस्तेमाल करें।</string>
     <string name="scout_question_mic_permission">सुनने के लिए Iris को माइक चाहिए। या अपना सवाल लिखें।</string>
     <string name="scout_use_ratings_sub">आपके ट्रैकर पर दी गई रेटिंग यहाँ थंब बन जाती हैं: 9 या 10 बहुत पसंद है, 6 से 8 मुझे पसंद है, 1 से 4 मेरे लिए नहीं। Iris में दबाए गए थंब को हमेशा प्राथमिकता मिलती है।</string>

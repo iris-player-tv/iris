@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Atualizações das versões do Nuvio Iris no GitHub.</string>
+    <string name="addon_install_notice">Os extras são feitos por outras pessoas, não pela Iris. O que instala e reproduz é da sua responsabilidade.</string>
     <string name="advanced_poster_updates_every_start">Sempre que o Iris inicia</string>
     <string name="advanced_quiet_for_launchers_subtitle">Quando o único serviço de acessibilidade neste dispositivo pertence a um launcher como o Projectivy, o Iris deixa de lhe descrever o ecrã e o deslocamento fica mais fluido. Leitores de ecrã como o TalkBack recebem sempre o ecrã completo.</string>
+    <string name="ai_subs_consent_body_openrouter">O texto da legenda em inglês, o título e os nomes do elenco são enviados através do OpenRouter para a OpenAI ou a Google, conforme o que o Iris escolher para o idioma, com a tua chave. O Iris só usa fornecedores que não guardam dados. Não é enviado som, nem nada sobre ti. As traduções por IA podem ter erros.</string>
     <string name="ai_subs_stop_failing">Tradução por IA parada: o serviço continuou a dar respostas que o Iris não conseguiu usar</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Mudar para %1$s reinicia o Nuvio Iris com o novo ícone. O ecrã inicial pode demorar alguns segundos a mostrá-lo e o banner da TV pode exigir um reinício do dispositivo. Seleciona OK para continuar.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Sempre que inicias uma reprodução, o Nuvio Iris pede streams a %1$d addons ao mesmo tempo. Este dispositivo tem apenas %2$s de memória, e isso é mais do que aguenta com folga.</string>
     <string name="heavy_setup_notice_effect_catalogues">É por isso que o Início pode demorar a carregar e o Iris pode bloquear de vez em quando. Remover os addons que não usas torna tudo mais rápido.</string>
     <string name="heavy_setup_notice_effect_streams">É por isso que a lista de streams pode demorar a preencher e o Iris pode bloquear de vez em quando. Desativar os addons que usas pouco torna tudo mais rápido.</string>
+    <string name="layout_detail_button_labels_sub">Mostra o nome em cada botão da página de detalhes no estilo Iris, ou apenas no selecionado.</string>
     <string name="layout_episode_synopsis_under_row_sub">Mostra a sinopse do episódio focado por baixo da linha de episódios no estilo Iris.</string>
     <string name="layout_selection_welcome">Bem-vindo ao Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">O Nuvio Iris utiliza os conjuntos de dados não comerciais do IMDb, incluindo title.ratings.tsv.gz, para classificações e contagens de votos do IMDb. Informação cedida pelo IMDb (https://www.imdb.com). Utilizado com permissão. Os dados do IMDb destinam-se a uso pessoal e não comercial nos termos do IMDb.</string>
@@ -69,19 +72,30 @@
     <string name="playback_engine_mvplayer_desc">Utiliza a libmpv com os controlos OSD do Nuvio Iris. Experimental.</string>
     <string name="playback_player_internal_desc">Utilizar o leitor interno do Nuvio Iris</string>
     <string name="playback_release_decoder_on_background_sub">Liberta o descodificador de vídeo quando o Nuvio Iris passa para segundo plano. Ative se a reprodução falhar com um erro do descodificador ao voltar à aplicação. O leitor volta a carregar ao regressar, também após a proteção de ecrã</string>
+    <string name="player_check_slow">Está a chegar a cerca de %1$s, e este filme precisa de cerca de %2$s para reproduzir sem parar. O Iris não consegue fazê-lo chegar mais depressa. Tenta outra fonte ou uma cópia mais pequena, como 1080p.</string>
+    <string name="player_check_slow_everywhere">As últimas %1$d fontes, cada uma de um servidor diferente, chegaram todas a %2$s ou menos, e este filme precisa de cerca de %3$s. Quando todos os servidores estão assim lentos, o limite costuma ser a ligação à internet ou o Wi-Fi, não o Iris. Escolhe uma cópia mais pequena, como 1080p ou WEB.</string>
+    <string name="player_check_torrent_dead">Durante %1$d segundos ninguém enviou nada deste torrent. Isto vem do torrent, não do Iris. Tenta uma fonte com mais seeds ou uma fonte Debrid.</string>
     <string name="player_dts_hd_decoding_notice">A saída DTS-HD sem perdas deixou de funcionar, por isso o Nuvio Iris está a descodificar ele próprio o áudio deste título.</string>
+    <string name="player_error_card_bandwidth">O servidor desta fonte diz que esgotou a largura de banda por agora (erro %1$d). Isto vem da fonte, não do Iris. Tenta outra fonte ou volta a tentar esta mais tarde.</string>
     <string name="player_error_card_blocked">O servidor desta fonte recusou o link (erro %1$d). Isto vem da fonte, não do Iris. Tenta outra fonte.</string>
-    <string name="player_error_card_box">Este ficheiro é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe outra cópia do título, como 4K ou 1080p.</string>
-    <string name="player_error_card_box_no_detail">O formato de vídeo deste ficheiro excede o que o chip de vídeo deste dispositivo consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe outra cópia do título, como 4K ou 1080p.</string>
+    <string name="player_error_card_box">Este ficheiro é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe outra cópia do título.</string>
+    <string name="player_error_card_box_hi10p">Este ficheiro usa 10-bit H.264, um formato pouco comum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe uma cópia padrão do título (HEVC Main 10 ou H.264 de 8 bits).</string>
+    <string name="player_error_card_box_large">Este ficheiro é %1$s, mais do que o chip de vídeo deste dispositivo consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe uma cópia do título em 1080p.</string>
+    <string name="player_error_card_box_no_detail">O formato de vídeo deste ficheiro excede o que o chip de vídeo deste dispositivo consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe outra cópia do título.</string>
+    <string name="player_error_card_box_rext">Este ficheiro usa HEVC Range Extensions, um formato pouco comum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Isto vem do dispositivo, não do Iris. Escolhe uma cópia padrão do título (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_rext_slow">Este ficheiro usa HEVC Range Extensions, um formato pouco comum que o chip de vídeo da maioria dos dispositivos de TV não consegue reproduzir. Este dispositivo também é demasiado lento para o reproduzir por software. Isto vem do dispositivo, não do Iris. Escolhe uma cópia padrão do título (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_software">Esta box não tem chip de vídeo para %1$s, por isso a imagem tem de ser descodificada por software, e esta box é demasiado lenta para isso. Isto vem da box, não do Iris. Escolhe outra cópia noutro formato, como H.264.</string>
+    <string name="player_error_card_empty_playlist">O servidor desta fonte respondeu com uma lista de reprodução vazia, por isso não há nada para reproduzir. Isto vem da fonte, não do Iris. Tenta outra fonte ou volta a tentar esta mais tarde.</string>
     <string name="player_error_card_fault">O servidor desta fonte respondeu com um erro (%1$d). Isto vem da fonte, não do Iris. Tenta outra fonte ou volta a tentar esta mais tarde.</string>
     <string name="player_error_card_gone">O servidor diz que este ficheiro já não existe (erro %1$d). Isto vem da fonte, não do Iris. Tenta outra fonte.</string>
     <string name="player_error_card_incomplete">O fornecedor só tem %1$s deste ficheiro, e a reprodução precisa de uma parte que falta. Isto vem do fornecedor, não do Iris. Escolhe outra fonte.</string>
     <string name="player_error_card_limit">Este serviço está a pedir ao Iris para abrandar. Isto vem do serviço, não do Iris. Espera um pouco antes de voltar a tentar, ou escolhe uma fonte de outro servidor.</string>
+    <string name="player_error_card_limit_wait">Este serviço pede ao Iris que espere %1$s antes de tentar de novo. Isto vem do serviço, não do Iris. Escolhe uma fonte de outro servidor ou tenta esta mais tarde.</string>
     <string name="player_error_card_no_ranges">O servidor desta fonte só envia o filme desde o início, por isso o Iris não conseguiu ler o índice do filme. Isto vem da fonte, não do Iris. Reproduz novamente para ver desde o início (avançar e recuar não vai funcionar) ou tenta outra fonte.</string>
     <string name="player_error_card_not_video">O servidor enviou algo que não é um vídeo, muitas vezes uma página web ou um arquivo comprimido. Isto vem da fonte, não do Iris. Tenta outra fonte.</string>
     <string name="player_error_card_notice">Em vez do filme, o addon ou o serviço Debrid enviou um vídeo curto com um aviso. Normalmente significa que o ficheiro ainda não está pronto, que a tua conta atingiu um limite ou que uma sessão expirou. Isto vem do addon, não do Iris. Verifica o addon ou a tua conta Debrid, ou tenta outra fonte.</string>
     <string name="player_error_card_silent">O servidor desta fonte não enviou vídeo durante %1$d s. Isto vem da fonte, não do Iris. Tenta outra fonte ou volta a tentar esta mais tarde.</string>
-    <string name="player_error_card_slow">O Iris recebeu %1$s em %2$d s, cerca de %3$s. Este filme precisa de cerca de %4$s para ser reproduzido sem parar. Isto vem da fonte, não do Iris. Tenta outra fonte.</string>
+    <string name="player_error_card_slow">O Iris recebeu %1$s em %2$d s, cerca de %3$s. Este filme precisa de cerca de %4$s para ser reproduzido sem parar. O Iris não consegue fazê-lo chegar mais depressa. Tenta outra fonte ou uma cópia mais pequena, como 1080p.</string>
     <string name="player_error_card_uncached">Esta fonte está marcada como Uncached: o serviço Debrid ainda não tem o ficheiro pronto, por isso não consegue enviar o vídeo. Isto vem do serviço, não do Iris. Escolhe uma fonte em cache, ou volta a tentar esta mais tarde.</string>
     <string name="player_error_card_unreachable_title">O Iris não conseguiu contactar a fonte</string>
     <string name="player_error_card_unreadable_title">O Iris não consegue ler a imagem deste ficheiro</string>
@@ -91,6 +105,7 @@
     <string name="plex_remote_pass_needed">O Plex não reproduz isto fora de casa. Em apps como o Nuvio Iris, é preciso Plex Pass no servidor ou um Remote Watch Pass para ti. Em casa reproduz grátis.</string>
     <string name="plex_sign_in_subtitle">Não precisas do endereço do servidor: o Nuvio Iris encontra os teus servidores Plex depois de iniciares sessão.</string>
     <string name="plex_users_subtitle">A tua conta Plex tem utilizadores do Plex Home. O Nuvio Iris usa o que escolheres para o progresso, as marcas de visto e Continuar a ver no %1$s. Podes mudá-lo mais tarde na página do servidor.</string>
+    <string name="plugin_install_notice">Os plugins são feitos por outras pessoas, não pela Iris. O que instala e reproduz é da sua responsabilidade.</string>
     <string name="plugin_synced_message">Os plugins destes repositórios são executados dentro do Iris e alguns poderiam ler as chaves das suas contas. Remova qualquer repositório que não reconheça.</string>
     <string name="plugin_trust_message">Os plugins de um repositório são executados dentro do Iris. Alguns têm o mesmo acesso que a própria aplicação e poderiam ler as suas chaves de debrid, Trakt e de outras contas.</string>
     <string name="profile_pin_ask_not_start">Não ao iniciar o Iris</string>
@@ -102,6 +117,7 @@
     <string name="rating_limit_party_unrated">A sessão está a ver %1$s, sem classificação que o Iris possa verificar. O limite de %2$s é %3$s.</string>
     <string name="rating_limit_play_unrated">O Iris não encontra uma classificação para %1$s. O limite de %2$s é %3$s.</string>
     <string name="report_check_blocked_hint">Esta fonte não está a funcionar neste momento. O Iris não consegue resolver isto, por isso não é preciso reportar. Tenta outra fonte.</string>
+    <string name="report_check_blocked_hint_here">O Iris não consegue resolver isto, por isso não é preciso reportar.</string>
     <string name="report_check_blocked_hint_notice">Esta fonte não está a funcionar neste momento. O Iris não consegue resolver isto, por isso não é preciso reportar. Verifica o addon ou a tua conta Debrid, ou tenta outra fonte.</string>
     <string name="report_check_box_runtime">O Iris continua a fechar dentro da gestão de memória do próprio Android neste dispositivo, de cada vez num sítio diferente. Isso costuma indicar o próprio dispositivo (a memória ou o software do sistema). Desliga-o da tomada durante um minuto e procura uma atualização do sistema. Se outras apps também fecharem sozinhas, o dispositivo pode estar avariado.</string>
     <string name="report_check_hint">Parece um problema fora do Iris, por isso um relatório não o vai resolver. Eis o que podes experimentar primeiro.</string>
@@ -146,9 +162,12 @@
     <string name="report_status_outside">Não causado pelo Iris</string>
     <string name="report_steps_not_followed">Este relatório foi enviado antes de o Iris poder acompanhar relatórios, por isso o seu estado não é mostrado aqui.</string>
     <string name="report_steps_outside">A causa está fora do Iris: a fonte, o addon, o servidor debrid ou multimédia, ou o próprio dispositivo. Outra fonte, ou a ajuda do addon ou do serviço, é o melhor passo seguinte.</string>
+    <string name="scout_ai_openrouter_choice">O Iris escolhe uma IA testada para cada tarefa e mantém-na atualizada. Pagas ao OpenRouter só o que usares.</string>
+    <string name="scout_ai_openrouter_line">Uma chave para tudo. O Iris escolhe a melhor IA para cada tarefa</string>
     <string name="scout_question_error_model">Este modelo já não está disponível. Uma atualização do Iris trará um novo, ou usa outro serviço.</string>
     <string name="scout_question_mic_permission">O Iris precisa do microfone para ouvir. Ou escreve a pergunta.</string>
     <string name="scout_use_ratings_sub">As classificações que deste nos teus trackers tornam-se polegares aqui: 9 ou 10 é Adoro isto, 6 a 8 Gosto disto, 1 a 4 Não é para mim. Um polegar que carregues no Iris tem sempre prioridade.</string>
+    <string name="scout_web_steps_openrouter">1. Abre openrouter.ai/settings/keys e inicia sessão.\n2. Adiciona crédito em Credits.\n3. Escolhe Create API Key, copia-a e cola-a aqui.\nO Iris escolhe uma IA testada para cada tarefa e só usa fornecedores que não guardam dados. Traduzir as legendas de um filme custa cerca de %1$s.</string>
     <string name="server_home_rows_description">Mostra as linhas do próprio %1$s deste servidor (Adicionados recentemente e mais) no Início do Nuvio Iris.</string>
     <string name="servers_certificate_advice">Se este é o teu próprio servidor e já contavas com isto, podes confiar neste certificado. O Nuvio Iris passa a aceitar apenas este certificado exato para este servidor e avisa-te se alguma vez mudar. Se não estiveres na tua rede doméstica, confirma primeiro a impressão digital com o dono do servidor.</string>
     <string name="servers_certificate_intro">O Nuvio Iris não conseguiu confirmar a identidade de %1$s.</string>

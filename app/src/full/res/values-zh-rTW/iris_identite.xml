@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">來自 GitHub 上 Nuvio Iris 發行版本的更新。</string>
+    <string name="addon_install_notice">外掛程式由其他人製作，並非 Iris。你安裝和播放的內容由你自己負責。</string>
     <string name="advanced_poster_updates_every_start">每次啟動 Iris 時</string>
     <string name="advanced_quiet_for_launchers_subtitle">當此裝置上唯一的無障礙服務屬於 Projectivy 等啟動器時，Iris 不再向其描述自身畫面內容，捲動更流暢。TalkBack 等螢幕閱讀器一律取得完整畫面內容。</string>
+    <string name="ai_subs_consent_body_openrouter">英文字幕文字、片名和演職員姓名會透過您的金鑰，經由 OpenRouter 傳送給 OpenAI 或 Google（由 Iris 依語言選擇）。Iris 只使用不保留資料的服務供應商。不會傳送聲音，也不會傳送任何關於您的資訊。AI 翻譯可能有誤。</string>
     <string name="ai_subs_stop_failing">AI 翻譯已停止：服務一直傳回 Iris 無法使用的回應</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">切換到 %1$s 將以新圖示重新啟動 Nuvio Iris。主畫面可能需要幾秒鐘才會顯示，電視橫幅可能需要重新啟動裝置才能更新。選擇「確定」以繼續。</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">每次開始播放時，Nuvio Iris 都會同時向 %1$d 個擴充套件要求串流。這台裝置只有 %2$s 記憶體，超出它能輕鬆負荷的範圍。</string>
     <string name="heavy_setup_notice_effect_catalogues">因此首頁可能載入較慢，Iris 有時也可能卡住。移除不用的擴充套件會讓一切更快。</string>
     <string name="heavy_setup_notice_effect_streams">因此串流清單可能填入較慢，Iris 有時也可能卡住。關閉很少使用的擴充套件會讓一切更快。</string>
+    <string name="layout_detail_button_labels_sub">在 Iris 外觀下，於詳情頁的每個按鈕上顯示名稱，或僅在選取的按鈕上顯示。</string>
     <string name="layout_episode_synopsis_under_row_sub">在 Iris 外觀下，在集數列下方顯示焦點所在集數的簡介。</string>
     <string name="layout_selection_welcome">歡迎使用 Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris 使用 IMDb 非商業資料集，包括 title.ratings.tsv.gz，以獲取 IMDb 評分和投票數。資訊由 IMDb 提供 (https://www.imdb.com)。經許可使用。IMDb 資料根據 IMDb 條款僅供個人和非商業使用。</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">使用帶有 Nuvio Iris OSD 控制的 libmpv。實驗性功能。</string>
     <string name="playback_player_internal_desc">使用 Nuvio Iris 的內建播放器</string>
     <string name="playback_release_decoder_on_background_sub">Nuvio Iris 轉入背景時釋放視訊解碼器。如果返回應用程式後播放因解碼器錯誤而失敗，請開啟。返回時播放器會重新載入，螢幕保護程式之後也一樣</string>
+    <string name="player_check_slow">目前傳輸速度約為 %1$s，而這部影片需要約 %2$s 才能不中斷地播放。Iris 無法讓它傳輸得更快。請嘗試其他來源，或選擇較小的版本，例如 1080p。</string>
+    <string name="player_check_slow_everywhere">最近 %1$d 個來源分別來自不同的伺服器，速度都在 %2$s 或以下，而這部影片需要約 %3$s。當每個伺服器都這麼慢時，瓶頸通常在網路連線或 Wi-Fi，而不是 Iris。請選擇較小的版本，例如 1080p 或 WEB。</string>
+    <string name="player_check_torrent_dead">在 %1$d 秒內，沒有人傳送這個種子的任何資料。問題出在種子，而不是 Iris。請嘗試做種較多的來源，或 Debrid 來源。</string>
     <string name="player_dts_hd_decoding_notice">無損 DTS-HD 輸出已停止運作，因此 Nuvio Iris 正在自行解碼此內容的音訊。</string>
+    <string name="player_error_card_bandwidth">此來源的伺服器表示其頻寬暫時已用完（錯誤 %1$d）。問題出在來源端，而不是 Iris。請嘗試其他來源，或稍後再試此來源。</string>
     <string name="player_error_card_blocked">此來源的伺服器拒絕了該連結（錯誤 %1$d）。問題出在來源端，而不是 Iris。請嘗試其他來源。</string>
-    <string name="player_error_card_box">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Iris。請選擇此標題的其他版本，例如 4K 或 1080p。</string>
-    <string name="player_error_card_box_no_detail">此檔案的影片格式超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Iris。請選擇此標題的其他版本，例如 4K 或 1080p。</string>
+    <string name="player_error_card_box">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Iris。請選擇此標題的其他版本。</string>
+    <string name="player_error_card_box_hi10p">此檔案使用 10-bit H.264，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。問題出在裝置端，而不是 Iris。請選擇此標題的標準版本（HEVC Main 10 或 8 位元 H.264）。</string>
+    <string name="player_error_card_box_large">此檔案為 %1$s，超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Iris。請選擇此標題的 1080p 版本。</string>
+    <string name="player_error_card_box_no_detail">此檔案的影片格式超出了此裝置視訊晶片的播放能力。問題出在裝置端，而不是 Iris。請選擇此標題的其他版本。</string>
+    <string name="player_error_card_box_rext">此檔案使用 HEVC Range Extensions，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。問題出在裝置端，而不是 Iris。請選擇此標題的標準版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_rext_slow">此檔案使用 HEVC Range Extensions，這是一種少見的格式，大多數電視裝置的視訊晶片無法播放。而且這台裝置太慢，無法用軟體解碼播放。問題出在裝置端，而不是 Iris。請選擇此標題的標準版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_software">這台裝置沒有用於 %1$s 的影像晶片，因此畫面必須用軟體解碼，而這台裝置的速度不夠。問題出在裝置，而不是 Iris。請選擇其他格式的版本，例如 H.264。</string>
+    <string name="player_error_card_empty_playlist">此來源的伺服器回傳了空的播放清單，因此沒有可播放的內容。問題出在來源端，而不是 Iris。請嘗試其他來源，或稍後再試此來源。</string>
     <string name="player_error_card_fault">此來源的伺服器回傳了錯誤（%1$d）。問題出在來源端，而不是 Iris。請嘗試其他來源，或稍後再試此來源。</string>
     <string name="player_error_card_gone">伺服器表示此檔案已不存在（錯誤 %1$d）。問題出在來源端，而不是 Iris。請嘗試其他來源。</string>
     <string name="player_error_card_incomplete">提供方只有此檔案的 %1$s，而播放需要的部分並不存在。問題出在提供方，而不是 Iris。請選擇其他來源。</string>
     <string name="player_error_card_limit">此服務要求 Iris 放慢請求速度。問題出在服務端，而不是 Iris。請稍候片刻再試，或選擇其他伺服器的來源。</string>
+    <string name="player_error_card_limit_wait">此服務要求 Iris 等待 %1$s 後再重試。問題出在服務端，而不是 Iris。請選擇其他伺服器的來源，或稍後再試此來源。</string>
     <string name="player_error_card_no_ranges">此來源的伺服器只能從頭傳送影片，因此 Iris 無法讀取影片的索引。問題出在來源端，而不是 Iris。重新播放即可從頭觀看（無法快轉或倒轉），或嘗試其他來源。</string>
     <string name="player_error_card_not_video">伺服器傳送的內容不是影片，通常是網頁或壓縮檔。問題出在來源端，而不是 Iris。請嘗試其他來源。</string>
     <string name="player_error_card_notice">擴充套件或 Debrid 服務傳來了一段簡短的通知影片，而不是正片。這通常表示檔案尚未準備好、您的帳戶已達上限，或登入已過期。問題出在擴充套件端，而不是 Iris。請檢查擴充套件或您的 Debrid 帳戶，或嘗試其他來源。</string>
     <string name="player_error_card_silent">此來源的伺服器在 %1$d 秒內沒有傳送任何影片。問題出在來源端，而不是 Iris。請嘗試其他來源，或稍後再試此來源。</string>
-    <string name="player_error_card_slow">Iris 在 %2$d 秒內收到 %1$s，約 %3$s。這部影片需要約 %4$s 才能不中斷地播放。問題出在來源端，而不是 Iris。請嘗試其他來源。</string>
+    <string name="player_error_card_slow">Iris 在 %2$d 秒內收到 %1$s，約 %3$s。這部影片需要約 %4$s 才能不中斷地播放。Iris 無法讓它傳輸得更快。請嘗試其他來源，或選擇較小的版本，例如 1080p。</string>
     <string name="player_error_card_uncached">此來源標示為 Uncached：Debrid 服務尚未準備好該檔案，因此無法傳送影片。問題出在服務端，而不是 Iris。請選擇已快取的來源，或稍後再試此來源。</string>
     <string name="player_error_card_unreachable_title">Iris 無法連線到來源</string>
     <string name="player_error_card_unreadable_title">Iris 無法讀取此檔案的畫面</string>
@@ -92,6 +106,7 @@
     <string name="plex_remote_pass_needed">Plex 不允許在家以外播放此內容。在 Nuvio Iris 這類應用程式中，需要伺服器有 Plex Pass，或您有 Remote Watch Pass。在家播放免費。</string>
     <string name="plex_sign_in_subtitle">不需要伺服器位址：登入後 Nuvio Iris 會找到您的 Plex 伺服器。</string>
     <string name="plex_users_subtitle">您的 Plex 帳戶有 Plex Home 使用者。Nuvio Iris 會將您選擇的使用者用於 %1$s 上的觀看進度、已觀看標記和繼續觀看。之後可在伺服器頁面中變更。</string>
+    <string name="plugin_install_notice">擴充功能由其他人製作，並非 Iris。你安裝和播放的內容由你自己負責。</string>
     <string name="plugin_synced_message">其中的外掛在 Iris 內執行，部分可能讀取您的帳戶金鑰。請移除任何您不認得的倉庫。</string>
     <string name="plugin_trust_message">倉庫中的外掛在 Iris 內執行。部分外掛擁有與應用程式本身相同的權限，可能讀取您的 debrid、Trakt 等帳戶金鑰。</string>
     <string name="profile_pin_ask_not_start">Iris 啟動時不詢問</string>
@@ -103,6 +118,7 @@
     <string name="rating_limit_party_unrated">派對正在觀看 %1$s，Iris 無法確認其分級。%2$s 的限制為 %3$s。</string>
     <string name="rating_limit_play_unrated">Iris 找不到 %1$s 的分級。%2$s 的限制為 %3$s。</string>
     <string name="report_check_blocked_hint">此來源目前無法使用。Iris 無法修復這個問題，所以不需要回報。請嘗試其他來源。</string>
+    <string name="report_check_blocked_hint_here">Iris 無法修復這個問題，所以不需要回報。</string>
     <string name="report_check_blocked_hint_notice">此來源目前無法使用。Iris 無法修復這個問題，所以不需要回報。請檢查您的擴充套件或 Debrid 帳戶，或嘗試其他來源。</string>
     <string name="report_check_box_runtime">在這台裝置上，Iris 反覆在 Android 自身的記憶體管理中關閉，每次位置都不同。這通常表示問題出在裝置本身（記憶體或系統軟體）。請拔掉電源一分鐘，並檢查系統更新。如果其他應用程式也會自行關閉，裝置可能有故障。</string>
     <string name="report_check_hint">這看起來是 Iris 以外的問題，送出報告也無法解決。請先試試以下方法。</string>
@@ -145,6 +161,8 @@
     <string name="report_status_outside">非 Iris 造成</string>
     <string name="report_steps_not_followed">這份報告是在 Iris 能追蹤報告之前傳送的，因此這裡不顯示其狀態。</string>
     <string name="report_steps_outside">原因不在 Iris：可能是來源、擴充套件、Debrid 或媒體伺服器，或裝置本身。最好的下一步是換一個來源，或查看擴充套件或服務本身的說明。</string>
+    <string name="scout_ai_openrouter_choice">Iris 會為每項任務選用經過測試的 AI，並保持更新。你只需為實際用量向 OpenRouter 付費。</string>
+    <string name="scout_ai_openrouter_line">一個金鑰搞定所有功能。Iris 為每項任務挑選最合適的 AI</string>
     <string name="scout_question_error_model">這個模型已無法使用。Iris 更新後會換成新的，或者使用其他服務。</string>
     <string name="scout_question_mic_permission">Iris 需要麥克風才能聆聽。或者輸入你的問題。</string>
     <string name="scout_use_ratings_sub">你在追蹤服務上的評分會在這裡變成拇指：9 或 10 分為超愛，6 到 8 分為喜歡，1 到 4 分為不適合我。你在 Iris 中按下的拇指一律優先。</string>

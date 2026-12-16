@@ -2,9 +2,11 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Mises à jour depuis les versions d’Iris sur GitHub.</string>
+    <string name="addon_install_notice">Les addons sont créés par d’autres personnes, pas par Iris. Ce que vous installez et lisez relève de votre responsabilité.</string>
     <string name="addon_tracking_consent_body">%1$s est un addon de suivi. Iris lui enverra votre activité&#160;: ce que vous lancez, mettez en pause et arrêtez avec la position de lecture, ce que vous ajoutez à votre bibliothèque ou en retirez, et ce que vous marquez comme vu ou non vu. Ces données quittent Iris et sont traitées par le développeur de l’addon et par le service auquel il se connecte.</string>
     <string name="advanced_poster_updates_every_start">À chaque démarrage d\'Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">Quand le seul service d\'accessibilité de ce boîtier appartient à un launcher comme Projectivy, Iris cesse de lui décrire son écran pour un défilement plus fluide. Les lecteurs d\'écran comme TalkBack reçoivent toujours l\'écran complet.</string>
+    <string name="ai_subs_consent_body_openrouter">Le texte du sous-titre anglais, le titre et les noms de la distribution sont envoyés via OpenRouter à OpenAI ou à Google, selon le choix d\'Iris pour la langue, avec votre clé. Iris n\'utilise que des fournisseurs qui ne conservent aucune donnée. Aucun son n\'est envoyé, ni rien sur vous. Les traductions par IA peuvent être fausses.</string>
     <string name="ai_subs_stop_failing">Traduction IA arrêtée : le service a continué à donner des réponses qu\'Iris ne pouvait pas utiliser</string>
     <string name="app_name">Iris</string>
     <string name="assessment_grounds_addon_load_catalogues">Vos addons chargent %1$s catalogues au total. C\'est plus qu\'un boîtier avec %2$s de mémoire ne peut gérer confortablement : l\'accueil se charge lentement et Iris peut se figer. Supprimez les addons que vous n\'utilisez pas ; désactiver les catalogues que vous n\'ouvrez jamais aide aussi un peu (Paramètres &gt; Addons).</string>
@@ -40,6 +42,7 @@
     <string name="heavy_setup_notice_body_streams">Chaque fois que vous appuyez sur Regarder, Iris demande des flux à %1$d addons en même temps. Ce boîtier n\'a que %2$s de mémoire, et c\'est plus qu\'il ne peut gérer confortablement.</string>
     <string name="heavy_setup_notice_effect_catalogues">C\'est pourquoi l\'accueil peut mettre du temps à se charger, et Iris peut parfois se figer. Supprimer les addons que vous n\'utilisez pas rendra tout plus rapide.</string>
     <string name="heavy_setup_notice_effect_streams">C\'est pourquoi la liste des flux peut être lente à se remplir, et Iris peut parfois se figer. Désactiver les addons que vous utilisez rarement rendra tout plus rapide.</string>
+    <string name="layout_detail_button_labels_sub">Afficher le nom sur chaque bouton de la page de détails dans le style Iris, ou seulement sur celui sélectionné.</string>
     <string name="layout_episode_synopsis_under_row_sub">Afficher le résumé de l\'épisode sélectionné sous la rangée des épisodes dans le style Iris.</string>
     <string name="layout_selection_welcome">Bienvenue sur Iris</string>
     <string name="licenses_attributions_imdb_body">Iris utilise les jeux de données non commerciaux IMDb, dont title.ratings.tsv.gz, pour les notes et le nombre de votes IMDb. Informations fournies par IMDb (https://www.imdb.com). Utilisées avec autorisation. Les données IMDb sont destinées à un usage personnel et non commercial, conformément aux conditions d’IMDb.</string>
@@ -68,19 +71,30 @@
     <string name="playback_engine_mvplayer_desc">Utilise libmpv avec les contrôles OSD d’Iris. Expérimental.</string>
     <string name="playback_player_internal_desc">Utiliser le lecteur intégré d’Iris</string>
     <string name="playback_release_decoder_on_background_sub">Libérer le décodeur vidéo lorsque Iris passe en arrière-plan. À activer si la lecture échoue avec une erreur de décodeur après le retour dans l’application. Le lecteur se recharge au retour, y compris après l’économiseur d’écran</string>
+    <string name="player_check_slow">Il arrive à environ %1$s, et ce film a besoin d\'environ %2$s pour être lu sans s\'arrêter. Iris ne peut pas le faire arriver plus vite. Essayez une autre source, ou une copie plus légère comme du 1080p.</string>
+    <string name="player_check_slow_everywhere">Les %1$d dernières sources, chacune d\'un serveur différent, sont toutes arrivées à %2$s ou moins, et ce film a besoin d\'environ %3$s. Quand tous les serveurs sont aussi lents, la limite vient en général de la connexion internet ou du Wi-Fi, pas d\'Iris. Choisissez une copie plus légère, comme du 1080p ou du WEB.</string>
+    <string name="player_check_torrent_dead">Pendant %1$d secondes, personne n\'a envoyé la moindre partie de ce torrent. Cela vient du torrent, pas d\'Iris. Essayez une source avec plus de seeds, ou une source Debrid.</string>
     <string name="player_dts_hd_decoding_notice">La sortie DTS-HD sans perte a cessé de fonctionner, Iris décode donc lui-même le son de ce titre.</string>
+    <string name="player_error_card_bandwidth">Le serveur de cette source indique avoir épuisé sa bande passante pour le moment (erreur %1$d). Cela vient de la source, pas d\'Iris. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
     <string name="player_error_card_blocked">Le serveur de cette source a refusé le lien (erreur %1$d). Cela vient de la source, pas d\'Iris. Essayez une autre source.</string>
-    <string name="player_error_card_box">Ce fichier est en %1$s, plus que ce que la puce vidéo de ce boîtier peut lire. Cela vient du boîtier, pas d\'Iris. Choisissez une autre copie du titre, par exemple en 4K ou 1080p.</string>
-    <string name="player_error_card_box_no_detail">Le format vidéo de ce fichier dépasse ce que la puce vidéo de ce boîtier peut lire. Cela vient du boîtier, pas d\'Iris. Choisissez une autre copie du titre, par exemple en 4K ou 1080p.</string>
+    <string name="player_error_card_box">Ce fichier est en %1$s, plus que ce que la puce vidéo de ce boîtier peut lire. Cela vient du boîtier, pas d\'Iris. Choisissez une autre copie du titre.</string>
+    <string name="player_error_card_box_hi10p">Ce fichier utilise 10-bit H.264, un format inhabituel que la puce vidéo de la plupart des boîtiers TV ne peut pas lire. Cela vient du boîtier, pas d\'Iris. Choisissez une copie standard du titre (HEVC Main 10 ou H.264 en 8 bits).</string>
+    <string name="player_error_card_box_large">Ce fichier est en %1$s, plus que ce que la puce vidéo de ce boîtier peut lire. Cela vient du boîtier, pas d\'Iris. Choisissez une copie du titre en 1080p.</string>
+    <string name="player_error_card_box_no_detail">Le format vidéo de ce fichier dépasse ce que la puce vidéo de ce boîtier peut lire. Cela vient du boîtier, pas d\'Iris. Choisissez une autre copie du titre.</string>
+    <string name="player_error_card_box_rext">Ce fichier utilise HEVC Range Extensions, un format inhabituel que la puce vidéo de la plupart des boîtiers TV ne peut pas lire. Cela vient du boîtier, pas d\'Iris. Choisissez une copie standard du titre (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_rext_slow">Ce fichier utilise HEVC Range Extensions, un format inhabituel que la puce vidéo de la plupart des boîtiers TV ne peut pas lire. Ce boîtier est aussi trop lent pour le lire par logiciel. Cela vient du boîtier, pas d\'Iris. Choisissez une copie standard du titre (HEVC Main 10 ou H.264).</string>
+    <string name="player_error_card_box_software">Ce boîtier n\'a pas de puce vidéo pour le %1$s, l\'image doit donc être décodée par logiciel, et ce boîtier est trop lent pour cela. Cela vient du boîtier, pas d\'Iris. Choisissez une autre copie dans un autre format, comme le H.264.</string>
+    <string name="player_error_card_empty_playlist">Le serveur de cette source a répondu avec une playlist vide, il n\'y a donc rien à lire. Cela vient de la source, pas d\'Iris. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
     <string name="player_error_card_fault">Le serveur de cette source a répondu par une erreur (%1$d). Cela vient de la source, pas d\'Iris. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
     <string name="player_error_card_gone">Le serveur indique que ce fichier n\'existe plus (erreur %1$d). Cela vient de la source, pas d\'Iris. Essayez une autre source.</string>
     <string name="player_error_card_incomplete">Le fournisseur n’a que %1$s de ce fichier, et la lecture a besoin d’une partie qui manque. Cela vient du fournisseur, pas d’Iris. Choisissez une autre source.</string>
     <string name="player_error_card_limit">Ce service demande à Iris de ralentir. Cela vient du service, pas d\'Iris. Attendez un peu avant de réessayer, ou choisissez une source sur un autre serveur.</string>
+    <string name="player_error_card_limit_wait">Ce service demande à Iris d\'attendre %1$s avant de réessayer. Cela vient du service, pas d\'Iris. Choisissez une source sur un autre serveur, ou réessayez celle-ci plus tard.</string>
     <string name="player_error_card_no_ranges">Le serveur de cette source n’envoie le film que depuis le début, Iris n’a donc pas pu lire l’index du film. Cela vient de la source, pas d’Iris. Relancez-le pour le regarder depuis le début (l’avance et le retour rapides ne fonctionneront pas) ou essayez une autre source.</string>
     <string name="player_error_card_not_video">Le serveur a envoyé autre chose qu\'une vidéo, souvent une page web ou une archive. Cela vient de la source, pas d\'Iris. Essayez une autre source.</string>
     <string name="player_error_card_notice">Au lieu du film, l\'addon ou le service Debrid a envoyé une courte vidéo avec un message. Cela signifie généralement que le fichier n\'est pas encore prêt, que votre compte a atteint une limite ou qu\'une connexion a expiré. Cela vient de l\'addon, pas d\'Iris. Vérifiez l\'addon ou votre compte Debrid, ou essayez une autre source.</string>
     <string name="player_error_card_silent">Le serveur de cette source n\'a envoyé aucune vidéo pendant %1$d s. Cela vient de la source, pas d\'Iris. Essayez une autre source, ou réessayez celle-ci plus tard.</string>
-    <string name="player_error_card_slow">Iris a reçu %1$s en %2$d s, environ %3$s. Ce film a besoin d\'environ %4$s pour être lu sans s\'arrêter. Cela vient de la source, pas d\'Iris. Essayez une autre source.</string>
+    <string name="player_error_card_slow">Iris a reçu %1$s en %2$d s, environ %3$s. Ce film a besoin d\'environ %4$s pour être lu sans s\'arrêter. Iris ne peut pas le faire arriver plus vite. Essayez une autre source, ou une copie plus légère comme du 1080p.</string>
     <string name="player_error_card_uncached">Cette source est marquée Uncached : le service Debrid n\'a pas encore le fichier prêt, il ne peut donc pas envoyer la vidéo. Cela vient du service, pas d\'Iris. Choisissez une source en cache, ou réessayez celle-ci plus tard.</string>
     <string name="player_error_card_unreachable_title">Iris n\'a pas pu joindre la source</string>
     <string name="player_error_card_unreadable_title">Iris ne peut pas lire l\'image de ce fichier</string>
@@ -90,6 +104,7 @@
     <string name="plex_remote_pass_needed">Plex ne lit pas ceci hors de chez vous. Dans des applis comme Iris, il faut Plex Pass sur le serveur, ou un Remote Watch Pass pour vous. À la maison, c\'est gratuit.</string>
     <string name="plex_sign_in_subtitle">Aucune adresse de serveur requise : Iris trouve vos serveurs Plex après votre connexion.</string>
     <string name="plex_users_subtitle">Votre compte Plex a des utilisateurs Plex Home. Iris utilise celui que vous choisissez pour la progression, l\'état de visionnage et Continuer à regarder sur %1$s. Vous pourrez le changer plus tard sur la page du serveur.</string>
+    <string name="plugin_install_notice">Les plugins sont créés par d’autres personnes, pas par Iris. Ce que vous installez et lisez relève de votre responsabilité.</string>
     <string name="plugin_synced_message">Leurs plugins s\'exécutent dans Iris et certains pourraient lire les clés de vos comptes. Supprimez tout dépôt que vous ne reconnaissez pas.</string>
     <string name="plugin_trust_message">Les plugins d\'un dépôt s\'exécutent dans Iris. Certains ont les mêmes accès que l\'application et pourraient lire vos clés debrid, Trakt et d\'autres comptes.</string>
     <string name="profile_pin_ask_not_start">Pas au démarrage d\'Iris</string>
@@ -101,6 +116,7 @@
     <string name="rating_limit_party_unrated">La watch party regarde %1$s, sans classification vérifiable par Iris. La limite de %2$s est %3$s.</string>
     <string name="rating_limit_play_unrated">Iris ne trouve pas de classification pour %1$s. La limite de %2$s est %3$s.</string>
     <string name="report_check_blocked_hint">Cette source ne fonctionne pas pour le moment. Iris ne peut rien y faire, inutile donc de le signaler. Essayez une autre source.</string>
+    <string name="report_check_blocked_hint_here">Iris ne peut rien y faire, inutile donc de le signaler.</string>
     <string name="report_check_blocked_hint_notice">Cette source ne fonctionne pas pour le moment. Iris ne peut rien y faire, inutile donc de le signaler. Vérifiez votre addon ou votre compte Debrid, ou essayez une autre source.</string>
     <string name="report_check_box_runtime">Iris se ferme régulièrement dans la gestion de la mémoire d\'Android lui-même sur cet appareil, à un endroit différent à chaque fois. Cela vient généralement de l\'appareil lui-même (sa mémoire ou son logiciel système). Débranchez-le une minute et cherchez une mise à jour du système. Si d\'autres applis se ferment aussi toutes seules, l\'appareil est peut-être défectueux.</string>
     <string name="report_check_hint">Le problème semble extérieur à Iris, un signalement ne le réglera donc pas. Voici ce qu\'il faut essayer d\'abord.</string>
@@ -144,6 +160,8 @@
     <string name="report_status_outside">Ne vient pas d\'Iris</string>
     <string name="report_steps_not_followed">Ce signalement a été envoyé avant qu\'Iris puisse suivre les signalements, son statut n\'est donc pas affiché ici.</string>
     <string name="report_steps_outside">La cause est hors d\'Iris : la source, l\'addon, le serveur debrid ou multimédia, ou le boîtier lui-même. Une autre source, ou l\'aide de l\'addon ou du service, est la meilleure étape suivante.</string>
+    <string name="scout_ai_openrouter_choice">Iris choisit une IA éprouvée pour chaque tâche et la garde à jour. Vous ne payez à OpenRouter que ce que vous utilisez.</string>
+    <string name="scout_ai_openrouter_line">Une seule clé pour tout. Iris choisit la meilleure IA pour chaque tâche</string>
     <string name="scout_question_error_model">Ce modèle n\'est plus disponible. Une mise à jour d\'Iris en apportera un nouveau, ou utilisez un autre service.</string>
     <string name="scout_question_mic_permission">Iris a besoin du micro pour écouter. Ou saisissez votre question.</string>
     <string name="scout_use_ratings_sub">Les notes données sur vos trackers deviennent ici des pouces : 9 ou 10 donne J\'adore, 6 à 8 J\'aime, 1 à 4 Pas pour moi. Un pouce attribué dans Iris l\'emporte toujours.</string>

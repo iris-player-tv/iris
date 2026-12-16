@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">التحديثات من إصدارات Nuvio Iris على GitHub.</string>
+    <string name="addon_install_notice">الإضافات يصنعها أشخاص آخرون وليس Iris. أنت مسؤول عمّا تثبّته وتشغّله.</string>
     <string name="advanced_poster_updates_every_start">عند كل تشغيل لـ Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">عندما تكون خدمة إمكانية الوصول الوحيدة على هذا الجهاز تابعة لتطبيق شاشة رئيسية مثل Projectivy، يتوقف Iris عن وصف شاشته لها، فيصبح التمرير أكثر سلاسة. أما قارئات الشاشة مثل TalkBack فتحصل دائمًا على الشاشة كاملة.</string>
+    <string name="ai_subs_consent_body_openrouter">يُرسل نص الترجمة الإنجليزية وعنوان العمل وأسماء طاقم التمثيل عبر OpenRouter إلى OpenAI أو Google، أيهما يختاره Iris للغة، باستخدام مفتاحك. يستخدم Iris فقط مزوّدين لا يحتفظون بأي بيانات. لا يُرسل أي صوت ولا أي شيء عنك. قد تكون ترجمات الذكاء الاصطناعي خاطئة.</string>
     <string name="ai_subs_stop_failing">توقفت الترجمة بالذكاء الاصطناعي: ظلت الخدمة تعطي ردودًا لا يستطيع Iris استخدامها</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">التغيير إلى %1$s يعيد تشغيل Nuvio Iris بالأيقونة الجديدة. قد تستغرق الشاشة الرئيسية بضع ثوانٍ لإظهارها، وقد يحتاج بانر التلفزيون إلى إعادة تشغيل الجهاز. اختر «حسنًا» للمتابعة.</string>
@@ -40,6 +42,7 @@
     <string name="heavy_setup_notice_body_streams">في كل مرة تضغط فيها تشغيل، يطلب Nuvio Iris المصادر من %1$d إضافة في الوقت نفسه. هذا الجهاز فيه %2$s فقط من الذاكرة، وهذا أكثر مما يستطيع تحمّله بسهولة.</string>
     <string name="heavy_setup_notice_effect_catalogues">لهذا قد تتأخر الرئيسية في التحميل، وقد يتجمد Iris أحيانًا. إزالة الإضافات التي لا تستخدمها ستجعل كل شيء أسرع.</string>
     <string name="heavy_setup_notice_effect_streams">لهذا قد تمتلئ قائمة المصادر ببطء، وقد يتجمد Iris أحيانًا. إيقاف الإضافات التي نادرًا ما تستخدمها سيجعل كل شيء أسرع.</string>
+    <string name="layout_detail_button_labels_sub">عرض الاسم على كل زر في صفحة التفاصيل في مظهر Iris، أو على الزر المحدد فقط.</string>
     <string name="layout_episode_synopsis_under_row_sub">إظهار ملخص الحلقة المحددة أسفل صف الحلقات في مظهر Iris.</string>
     <string name="layout_selection_welcome">مرحباً بك في Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris uses IMDb Non-Commercial Datasets, including title.ratings.tsv.gz, for IMDb ratings and vote counts. Information courtesy of IMDb (https://www.imdb.com). Used with permission. IMDb data is for personal and non-commercial use under IMDb terms.</string>
@@ -69,19 +72,30 @@
     <string name="playback_engine_mvplayer_desc">يستخدم libmpv مع عناصر تحكم Nuvio Iris (OSD). تجريبي.</string>
     <string name="playback_player_internal_desc">استخدام مشغل Nuvio Iris المدمج</string>
     <string name="playback_release_decoder_on_background_sub">يحرر أداة فك تشفير الفيديو عندما ينتقل Nuvio Iris إلى الخلفية. فعّله إذا فشل التشغيل بخطأ في أداة فك التشفير بعد العودة إلى التطبيق. يُعاد تحميل المشغل عند العودة، وكذلك بعد شاشة التوقف</string>
+    <string name="player_check_slow">يصل بسرعة نحو %1$s، بينما يحتاج هذا الفيلم إلى نحو %2$s ليُعرض دون توقف. لا يستطيع Iris جعله يصل أسرع. جرّب مصدرًا آخر أو نسخة أصغر مثل 1080p.</string>
+    <string name="player_check_slow_everywhere">آخر %1$d مصادر، كلٌّ منها من خادم مختلف، وصلت كلها بسرعة %2$s أو أقل، بينما يحتاج هذا الفيلم إلى نحو %3$s. عندما تكون كل الخوادم بهذا البطء، يكون الحد عادةً في اتصال الإنترنت أو شبكة Wi-Fi، وليس في Iris. اختر نسخة أصغر مثل 1080p أو WEB.</string>
+    <string name="player_check_torrent_dead">لمدة %1$d ث لم يرسل أحد أي جزء من هذا التورنت. هذه المشكلة من التورنت، وليست من Iris. جرّب مصدرًا فيه بذور أكثر، أو مصدر Debrid.</string>
     <string name="player_dts_hd_decoding_notice">توقف إخراج DTS-HD عديم الفقد عن العمل، لذا يفكّ Nuvio Iris ترميز صوت هذا العنوان بنفسه.</string>
+    <string name="player_error_card_bandwidth">يقول خادم هذا المصدر إنه استنفد حصته من البيانات حاليًا (الخطأ %1$d). هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر، أو جرّب هذا لاحقًا.</string>
     <string name="player_error_card_blocked">رفض خادم هذا المصدر الرابط (الخطأ %1$d). هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر.</string>
-    <string name="player_error_card_box">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة أخرى من العنوان، مثل 4K أو 1080p.</string>
-    <string name="player_error_card_box_no_detail">صيغة الفيديو في هذا الملف أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة أخرى من العنوان، مثل 4K أو 1080p.</string>
+    <string name="player_error_card_box">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة أخرى من العنوان.</string>
+    <string name="player_error_card_box_hi10p">يستخدم هذا الملف 10-bit H.264، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264 بعمق 8 بت).</string>
+    <string name="player_error_card_box_large">هذا الملف (‎%1$s) أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة 1080p من العنوان.</string>
+    <string name="player_error_card_box_no_detail">صيغة الفيديو في هذا الملف أكبر مما تستطيع شريحة الفيديو في هذا الجهاز تشغيله. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة أخرى من العنوان.</string>
+    <string name="player_error_card_box_rext">يستخدم هذا الملف HEVC Range Extensions، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264).</string>
+    <string name="player_error_card_box_rext_slow">يستخدم هذا الملف HEVC Range Extensions، وهي صيغة غير شائعة لا تستطيع شرائح الفيديو في معظم أجهزة التلفزيون تشغيلها. وهذا الجهاز أبطأ من أن يشغّلها برمجيًا أيضًا. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة قياسية من العنوان (HEVC Main 10 أو H.264).</string>
+    <string name="player_error_card_box_software">لا يحتوي هذا الجهاز على شريحة فيديو لـ %1$s، لذا يجب فك ترميز الصورة برمجيًا، وهذا الجهاز أبطأ من ذلك. هذه المشكلة من الجهاز، وليست من Iris. اختر نسخة أخرى بصيغة مختلفة مثل H.264.</string>
+    <string name="player_error_card_empty_playlist">ردّ خادم هذا المصدر بقائمة تشغيل فارغة، فلا يوجد ما يُعرض. هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر، أو جرّب هذا لاحقًا.</string>
     <string name="player_error_card_fault">ردّ خادم هذا المصدر بخطأ (%1$d). هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر، أو أعد تجربة هذا المصدر لاحقًا.</string>
     <string name="player_error_card_gone">يفيد الخادم بأن هذا الملف لم يعد موجودًا (الخطأ %1$d). هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر.</string>
     <string name="player_error_card_incomplete">لدى المزوّد %1$s فقط من هذا الملف، والتشغيل يحتاج إلى جزء غير موجود. المشكلة من المزوّد وليست من Iris. اختر مصدرًا آخر.</string>
     <string name="player_error_card_limit">تطلب هذه الخدمة من Iris الإبطاء. هذه المشكلة من الخدمة، وليست من Iris. انتظر قليلًا قبل المحاولة مجددًا، أو اختر مصدرًا من خادم آخر.</string>
+    <string name="player_error_card_limit_wait">تطلب هذه الخدمة من Iris الانتظار %1$s قبل المحاولة مرة أخرى. هذه المشكلة من الخدمة، وليست من Iris. اختر مصدرًا من خادم آخر، أو جرّب هذا لاحقًا.</string>
     <string name="player_error_card_no_ranges">يرسل خادم هذا المصدر الفيلم من البداية فقط، لذلك لم يتمكن Iris من قراءة فهرس الفيلم. المشكلة من المصدر وليست من Iris. شغّله مرة أخرى للمشاهدة من البداية (لن يعمل التقديم أو الترجيع)، أو جرّب مصدرًا آخر.</string>
     <string name="player_error_card_not_video">أرسل الخادم شيئًا ليس فيديو، غالبًا صفحة ويب أو ملفًا مضغوطًا. هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر.</string>
     <string name="player_error_card_notice">بدلًا من الفيلم، أرسلت الإضافة أو خدمة Debrid مقطع فيديو قصيرًا فيه إشعار. يعني ذلك عادةً أن الملف لم يجهز بعد، أو أن حسابك بلغ حدًّا معيّنًا، أو أن تسجيل الدخول انتهت صلاحيته. هذه المشكلة من الإضافة، وليست من Iris. تحقق من الإضافة أو من حساب Debrid، أو جرّب مصدرًا آخر.</string>
     <string name="player_error_card_silent">لم يرسل خادم هذا المصدر أي فيديو خلال %1$d ث. هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر، أو أعد تجربة هذا المصدر لاحقًا.</string>
-    <string name="player_error_card_slow">استلم Iris ‏%1$s خلال %2$d ث، أي نحو %3$s. يحتاج هذا الفيلم إلى نحو %4$s ليُعرض دون توقف. هذه المشكلة من المصدر، وليست من Iris. جرّب مصدرًا آخر.</string>
+    <string name="player_error_card_slow">استلم Iris ‏%1$s خلال %2$d ث، أي نحو %3$s. يحتاج هذا الفيلم إلى نحو %4$s ليُعرض دون توقف. لا يستطيع Iris جعله يصل أسرع. جرّب مصدرًا آخر أو نسخة أصغر مثل 1080p.</string>
     <string name="player_error_card_uncached">هذا المصدر معلَّم بـ Uncached: خدمة Debrid لم تجهّز الملف بعد، لذلك لا يمكنها إرسال الفيديو. هذه المشكلة من الخدمة، وليست من Iris. اختر مصدرًا مخزّنًا مسبقًا، أو جرّب هذا المصدر لاحقًا.</string>
     <string name="player_error_card_unreachable_title">تعذّر على Iris الوصول إلى المصدر</string>
     <string name="player_error_card_unreadable_title">لا يستطيع Iris قراءة صورة هذا الملف</string>
@@ -91,6 +105,7 @@
     <string name="plex_remote_pass_needed">لا يشغّل Plex هذا خارج المنزل. في تطبيقات مثل Nuvio Iris يتطلب ذلك Plex Pass على الخادم، أو Remote Watch Pass لك. في المنزل التشغيل مجاني.</string>
     <string name="plex_sign_in_subtitle">لا حاجة لعنوان الخادم: يعثر Nuvio Iris على خوادم Plex الخاصة بك بعد تسجيل الدخول.</string>
     <string name="plex_users_subtitle">لدى حساب Plex الخاص بك مستخدمو Plex Home. يستخدم Nuvio Iris المستخدم الذي تختاره للتقدم وعلامات المشاهدة ومتابعة المشاهدة على %1$s. يمكنك تغييره لاحقاً من صفحة الخادم.</string>
+    <string name="plugin_install_notice">المكوّنات يصنعها أشخاص آخرون وليس Iris. أنت مسؤول عمّا تثبّته وتشغّله.</string>
     <string name="plugin_synced_message">تعمل ملحقاتها داخل Iris وقد يتمكن بعضها من قراءة مفاتيح حساباتك. أزِل أي مستودع لا تعرفه.</string>
     <string name="plugin_trust_message">تعمل ملحقات المستودع داخل Iris. يحصل بعضها على صلاحيات التطبيق نفسها، وقد يتمكن من قراءة مفاتيح حساباتك في debrid وTrakt وغيرها.</string>
     <string name="profile_pin_ask_not_start">ليس عند تشغيل Iris</string>
@@ -102,6 +117,7 @@
     <string name="rating_limit_party_unrated">الحفلة تشاهد %1$s، ولا يملك Iris تصنيفًا يمكنه التحقق منه. حد %2$s هو %3$s.</string>
     <string name="rating_limit_play_unrated">لا يجد Iris تصنيفًا لـ %1$s. حد %2$s هو %3$s.</string>
     <string name="report_check_blocked_hint">هذا المصدر لا يعمل الآن. لا يستطيع Iris إصلاح ذلك، فلا داعي للإبلاغ عنه. جرّب مصدرًا آخر.</string>
+    <string name="report_check_blocked_hint_here">لا يستطيع Iris إصلاح ذلك، فلا داعي للإبلاغ عنه.</string>
     <string name="report_check_blocked_hint_notice">هذا المصدر لا يعمل الآن. لا يستطيع Iris إصلاح ذلك، فلا داعي للإبلاغ عنه. تحقق من الإضافة أو من حساب Debrid، أو جرّب مصدرًا آخر.</string>
     <string name="report_check_box_runtime">يستمر Iris في الإغلاق داخل إدارة الذاكرة الخاصة بنظام Android على هذا الجهاز، وفي موضع مختلف كل مرة. يشير ذلك عادةً إلى الجهاز نفسه (ذاكرته أو برامج نظامه). جرّب فصله من مقبس الكهرباء لمدة دقيقة وابحث عن تحديث للنظام. إذا كانت تطبيقات أخرى تُغلق من تلقاء نفسها أيضًا، فقد يكون الجهاز معطّلًا.</string>
     <string name="report_check_hint">يبدو أن هذه مشكلة خارج Iris، لذا لن يحلّها البلاغ. إليك ما يمكنك تجربته أولًا.</string>
@@ -149,9 +165,12 @@
     <string name="report_status_outside">ليس بسبب Iris</string>
     <string name="report_steps_not_followed">أُرسل هذا البلاغ قبل أن يتمكن Iris من متابعة البلاغات، لذا لا تظهر حالته هنا.</string>
     <string name="report_steps_outside">السبب خارج Iris: المصدر، أو الإضافة، أو خادم debrid أو الوسائط، أو الجهاز نفسه. أفضل خطوة تالية هي مصدر آخر، أو مساعدة الإضافة أو الخدمة نفسها.</string>
+    <string name="scout_ai_openrouter_choice">يختار Iris ذكاءً اصطناعيًا مجرَّبًا لكل مهمة ويبقيه محدّثًا. تدفع لـ OpenRouter مقابل ما تستخدمه فقط.</string>
+    <string name="scout_ai_openrouter_line">مفتاح واحد لكل شيء. يختار Iris أفضل ذكاء اصطناعي لكل مهمة</string>
     <string name="scout_question_error_model">هذا النموذج لم يعد متاحًا. سيأتي تحديث لـ Iris بنموذج جديد، أو استخدم خدمة أخرى.</string>
     <string name="scout_question_mic_permission">يحتاج Iris إلى الميكروفون للاستماع. أو اكتب سؤالك.</string>
     <string name="scout_use_ratings_sub">تُنقل تقييماتك من خدمات التتبع إلى هنا: 9 أو 10 تعني أحببته كثيرًا، ومن 6 إلى 8 أعجبني، ومن 1 إلى 4 ليس لي. التقييم الذي تختاره في Iris له الأولوية دائمًا.</string>
+    <string name="scout_web_steps_openrouter">1. افتح openrouter.ai/settings/keys وسجّل الدخول.\n2. أضف رصيدًا من Credits.\n3. اختر Create API Key وانسخه والصقه هنا.\nيختار Iris ذكاءً اصطناعيًا مجرَّبًا لكل مهمة ولا يستخدم إلا مزوّدين لا يحتفظون بأي بيانات. تكلفة ترجمة ترجمات فيلم نحو %1$s.</string>
     <string name="server_home_rows_description">عرض صفوف %1$s الخاصة من هذا الخادم (المضاف حديثاً وغيرها) في الرئيسية في Nuvio Iris.</string>
     <string name="servers_certificate_advice">إذا كان هذا خادمك وكنت تتوقع ذلك، يمكنك الوثوق بهذه الشهادة. سيقبل Nuvio Iris عندها هذه الشهادة بعينها فقط لهذا الخادم وسيحذّرك إذا تغيّرت. إذا لم تكن على شبكتك المنزلية، تحقق أولاً من البصمة مع مالك الخادم.</string>
     <string name="servers_certificate_intro">لم يتمكن Nuvio Iris من تأكيد هوية %1$s.</string>

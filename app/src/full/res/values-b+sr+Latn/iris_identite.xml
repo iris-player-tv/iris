@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Ažuriranja iz Nuvio Iris izdanja na GitHubu.</string>
+    <string name="addon_install_notice">Dodatke prave drugi ljudi, ne Iris. Za ono što instalirate i puštate odgovorni ste vi.</string>
     <string name="advanced_poster_updates_every_start">Pri svakom pokretanju aplikacije Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">Kada jedina usluga pristupačnosti na ovom uređaju pripada pokretaču, npr. Projectivy, Iris prestaje da mu opisuje svoj ekran pa je skrolovanje glađe. Čitači ekrana, npr. TalkBack, uvek dobijaju ceo ekran.</string>
+    <string name="ai_subs_consent_body_openrouter">Tekst engleskih titlova, naslov i imena glumaca šalju se preko OpenRouter usluzi OpenAI ili Google, već prema tome šta Iris izabere za jezik, uz vaš ključ. Iris koristi samo provajdere koji ne čuvaju podatke. Zvuk se ne šalje, kao ni ništa o vama. Prevodi AI mogu biti pogrešni.</string>
     <string name="ai_subs_stop_failing">AI prevođenje zaustavljeno: usluga je stalno slala odgovore koje Iris nije mogao da koristi</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Promena na %1$s će ponovo pokrenuti Nuvio Iris sa novom ikonom. Početnom ekranu može trebati nekoliko sekundi da je prikaže, a TV baner može zahtevati ponovno pokretanje uređaja. Izaberite OK za nastavak.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Svaki put kad pritisnete Pusti, Nuvio Iris traži strimove od %1$d dodataka odjednom. Ovaj uređaj ima samo %2$s memorije, a to je više nego što može lako da podnese.</string>
     <string name="heavy_setup_notice_effect_catalogues">Zato Početna može sporo da se učitava i Iris ponekad može da se zamrzne. Ako uklonite dodatke koje ne koristite, sve će raditi brže.</string>
     <string name="heavy_setup_notice_effect_streams">Zato lista strimova može sporo da se popunjava i Iris ponekad može da se zamrzne. Ako isključite dodatke koje retko koristite, sve će raditi brže.</string>
+    <string name="layout_detail_button_labels_sub">Prikaži naziv na svakom dugmetu stranice sa detaljima u izgledu Iris ili samo na izabranom.</string>
     <string name="layout_episode_synopsis_under_row_sub">Prikaži opis fokusirane epizode ispod reda epizoda u izgledu Iris.</string>
     <string name="layout_selection_welcome">Welcome to Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris koristi IMDb nekomercijalne skupove podataka, uključujući title.ratings.tsv.gz, za IMDb ocene i broj glasova. Podaci ljubaznošću IMDb-a (https://www.imdb.com). Korišćeno uz dozvolu. IMDb podaci su za ličnu i nekomercijalnu upotrebu pod IMDb uslovima.</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">Koristi libmpv sa Nuvio Iris OSD kontrolama. Eksperimentalno.</string>
     <string name="playback_player_internal_desc">Koristi ugrađeni Nuvio Iris plejer</string>
     <string name="playback_release_decoder_on_background_sub">Oslobađa video dekoder kada Nuvio Iris pređe u pozadinu. Uključite ako reprodukcija prijavi grešku dekodera nakon povratka u aplikaciju. Plejer se ponovo učitava pri povratku, i nakon čuvara ekrana</string>
+    <string name="player_check_slow">Stiže brzinom od oko %1$s, a ovom filmu treba oko %2$s da se reprodukuje bez zaustavljanja. Iris ne može da ga ubrza. Probajte drugi izvor ili manju kopiju, npr. 1080p.</string>
+    <string name="player_check_slow_everywhere">Poslednji izvori (%1$d), svaki sa drugog servera, stizali su brzinom od %2$s ili manje, a ovom filmu treba oko %3$s. Kada su svi serveri ovako spori, ograničenje je obično internet veza ili Wi-Fi, a ne Iris. Izaberite manju kopiju, npr. 1080p ili WEB.</string>
+    <string name="player_check_torrent_dead">%1$d s niko nije poslao ništa od ovog torenta. Uzrok je u torentu, ne u Iris-u. Probajte izvor sa više sidova ili Debrid izvor.</string>
     <string name="player_dts_hd_decoding_notice">Izlaz DTS-HD bez gubitaka je prestao da radi, pa Nuvio Iris sam dekodira zvuk ovog naslova.</string>
+    <string name="player_error_card_bandwidth">Server ovog izvora javlja da je zasad potrošio svoj protok (greška %1$d). Uzrok je u izvoru, ne u Iris-u. Probajte drugi izvor ili ovaj kasnije.</string>
     <string name="player_error_card_blocked">Server ovog izvora je odbio link (greška %1$d). Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor.</string>
-    <string name="player_error_card_box">Ovaj fajl je %1$s, više nego što video čip ovog uređaja može da pusti. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite drugu verziju naslova, na primer 4K ili 1080p.</string>
-    <string name="player_error_card_box_no_detail">Video format ovog fajla je zahtevniji nego što video čip ovog uređaja može da pusti. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite drugu verziju naslova, na primer 4K ili 1080p.</string>
+    <string name="player_error_card_box">Ovaj fajl je %1$s, više nego što video čip ovog uređaja može da pusti. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite drugu verziju naslova.</string>
+    <string name="player_error_card_box_hi10p">Ovaj fajl koristi 10-bit H.264, redak format koji video čipovi većine TV uređaja ne mogu da puste. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite standardnu verziju naslova (HEVC Main 10 ili 8-bitni H.264).</string>
+    <string name="player_error_card_box_large">Ovaj fajl je %1$s, više nego što video čip ovog uređaja može da pusti. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite verziju naslova u 1080p.</string>
+    <string name="player_error_card_box_no_detail">Video format ovog fajla je zahtevniji nego što video čip ovog uređaja može da pusti. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite drugu verziju naslova.</string>
+    <string name="player_error_card_box_rext">Ovaj fajl koristi HEVC Range Extensions, redak format koji video čipovi većine TV uređaja ne mogu da puste. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite standardnu verziju naslova (HEVC Main 10 ili H.264).</string>
+    <string name="player_error_card_box_rext_slow">Ovaj fajl koristi HEVC Range Extensions, redak format koji video čipovi većine TV uređaja ne mogu da puste. Ovaj uređaj je i prespor da ga pusti softverski. Uzrok je na strani uređaja, a ne aplikacije Iris. Izaberite standardnu verziju naslova (HEVC Main 10 ili H.264).</string>
+    <string name="player_error_card_box_software">Ovaj uređaj nema video čip za %1$s, pa slika mora da se dekodira softverski, a za to je ovaj uređaj prespor. Uzrok je u uređaju, ne u Iris-u. Izaberite drugu kopiju u drugom formatu, npr. H.264.</string>
+    <string name="player_error_card_empty_playlist">Server ovog izvora odgovorio je praznom listom za reprodukciju, pa nema šta da se pusti. Uzrok je u izvoru, ne u Iris-u. Probajte drugi izvor ili ovaj kasnije.</string>
     <string name="player_error_card_fault">Server ovog izvora je odgovorio greškom (%1$d). Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor ili ovaj ponovo kasnije.</string>
     <string name="player_error_card_gone">Server kaže da ovog fajla više nema (greška %1$d). Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor.</string>
     <string name="player_error_card_incomplete">Dobavljač ima samo %1$s ove datoteke, a za reprodukciju je potreban deo koji nedostaje. Uzrok je na strani dobavljača, a ne aplikacije Iris. Izaberite drugi izvor.</string>
     <string name="player_error_card_limit">Ova usluga traži od aplikacije Iris da uspori. Uzrok je na strani usluge, a ne aplikacije Iris. Sačekajte malo pre novog pokušaja ili izaberite izvor sa drugog servera.</string>
+    <string name="player_error_card_limit_wait">Ova usluga traži od Iris-a da sačeka %1$s pre ponovnog pokušaja. Uzrok je u usluzi, ne u Iris-u. Izaberite izvor sa drugog servera ili ovaj probajte kasnije.</string>
     <string name="player_error_card_no_ranges">Server ovog izvora šalje film samo od početka, pa Iris nije mogao da pročita indeks filma. Uzrok je na strani izvora, a ne aplikacije Iris. Pustite ga ponovo da gledate od početka (premotavanje neće raditi) ili probajte drugi izvor.</string>
     <string name="player_error_card_not_video">Server je poslao nešto što nije video, često veb stranicu ili arhivu. Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor.</string>
     <string name="player_error_card_notice">Umesto filma, dodatak ili Debrid usluga poslali su kratak video sa obaveštenjem. To obično znači da fajl još nije spreman, da je vaš nalog dostigao ograničenje ili da je prijava istekla. Uzrok je na strani dodatka, a ne aplikacije Iris. Proverite dodatak ili svoj Debrid nalog ili probajte drugi izvor.</string>
     <string name="player_error_card_silent">Server ovog izvora nije poslao video tokom %1$d s. Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor ili ovaj ponovo kasnije.</string>
-    <string name="player_error_card_slow">Iris je primio %1$s za %2$d s, oko %3$s. Ovom filmu treba oko %4$s da bi se puštao bez zastoja. Uzrok je na strani izvora, a ne aplikacije Iris. Probajte drugi izvor.</string>
+    <string name="player_error_card_slow">Iris je primio %1$s za %2$d s, oko %3$s. Ovom filmu treba oko %4$s da bi se puštao bez zastoja. Iris ne može da ga ubrza. Probajte drugi izvor ili manju kopiju, npr. 1080p.</string>
     <string name="player_error_card_uncached">Ovaj izvor je označen kao Uncached: Debrid usluga još nema spreman fajl, pa ne može da pošalje video. Uzrok je na strani usluge, a ne aplikacije Iris. Izaberite keširani izvor ili pokušajte ovaj ponovo kasnije.</string>
     <string name="player_error_card_unreachable_title">Iris ne može da dođe do izvora</string>
     <string name="player_error_card_unreadable_title">Iris ne može da pročita sliku ovog fajla</string>
@@ -92,6 +106,7 @@
     <string name="plex_remote_pass_needed">Plex ovo ne pušta van kuće. U aplikacijama kao što je Nuvio Iris za to je potreban Plex Pass na serveru ili Remote Watch Pass za vas. Kod kuće se pušta besplatno.</string>
     <string name="plex_sign_in_subtitle">Adresa servera nije potrebna: Nuvio Iris pronalazi vaše Plex servere nakon prijave.</string>
     <string name="plex_users_subtitle">Vaš Plex nalog ima Plex Home korisnike. Nuvio Iris koristi onoga koga izaberete za napredak, oznake odgledanog i Nastavak gledanja na %1$s. Možete ga kasnije promeniti na stranici servera.</string>
+    <string name="plugin_install_notice">Pluginove prave drugi ljudi, ne Iris. Za ono što instalirate i puštate odgovorni ste vi.</string>
     <string name="plugin_synced_message">Njihovi priključci rade unutar aplikacije Iris i neki bi mogli da čitaju ključeve vaših naloga. Uklonite svaki repozitorijum koji ne prepoznajete.</string>
     <string name="plugin_trust_message">Priključci iz repozitorijuma rade unutar aplikacije Iris. Neki imaju isti pristup kao i sama aplikacija i mogli bi da čitaju vaše ključeve za debrid, Trakt i druge naloge.</string>
     <string name="profile_pin_ask_not_start_sub">Kada je uključeno Zapamti poslednji profil, Iris odmah otvara %1$s. Biranje profila %1$s sa liste i dalje traži PIN.</string>
@@ -102,6 +117,7 @@
     <string name="rating_limit_party_unrated">Grupa gleda %1$s, bez rejtinga koji Iris može da proveri. Ograničenje profila %2$s je %3$s.</string>
     <string name="rating_limit_play_unrated">Iris ne može da pronađe rejting za %1$s. Ograničenje profila %2$s je %3$s.</string>
     <string name="report_check_blocked_hint">Ovaj izvor trenutno ne radi. Iris to ne može da popravi, pa nema potrebe da ga prijavljujete. Probajte drugi izvor.</string>
+    <string name="report_check_blocked_hint_here">Iris to ne može da popravi, pa nema potrebe da ga prijavljujete.</string>
     <string name="report_check_blocked_hint_notice">Ovaj izvor trenutno ne radi. Iris to ne može da popravi, pa nema potrebe da ga prijavljujete. Proverite dodatak ili Debrid nalog, ili probajte drugi izvor.</string>
     <string name="report_check_box_runtime">Iris se stalno zatvara unutar Androidovog upravljanja memorijom na ovom uređaju, svaki put na drugom mestu. To obično ukazuje na sam uređaj (njegovu memoriju ili sistemski softver). Isključite ga iz struje na minut i proverite da li postoji ažuriranje sistema. Ako se i druge aplikacije same zatvaraju, uređaj je možda neispravan.</string>
     <string name="report_check_hint">Ovo izgleda kao problem van aplikacije Iris, pa ga prijava ne može rešiti. Evo šta prvo da probate.</string>
@@ -146,6 +162,8 @@
     <string name="report_status_outside">Nije uzrokovao Iris</string>
     <string name="report_steps_not_followed">Ova prijava je poslata pre nego što je Iris mogao da prati prijave, pa se njen status ovde ne prikazuje.</string>
     <string name="report_steps_outside">Uzrok je van aplikacije Iris: izvor, dodatak, debrid ili medijski server ili sam uređaj. Najbolji sledeći korak je drugi izvor ili pomoć samog dodatka ili usluge.</string>
+    <string name="scout_ai_openrouter_choice">Iris za svaki zadatak bira proveren AI i održava ga ažurnim. OpenRouter plaćate samo ono što koristite.</string>
+    <string name="scout_ai_openrouter_line">Jedan ključ za sve. Iris bira najbolji AI za svaki zadatak</string>
     <string name="scout_question_error_model">Ovaj model više nije dostupan. Iris ažuriranje donosi novi, ili koristite drugu uslugu.</string>
     <string name="scout_question_mic_permission">Iris treba mikrofon da bi slušao. Ili unesite pitanje.</string>
     <string name="scout_use_ratings_sub">Ocene sa vaših usluga praćenja ovde postaju palčevi: 9 ili 10 je Obožavam, 6 do 8 Sviđa mi se, 1 do 4 Nije za mene. Palac koji pritisnete u aplikaciji Iris uvek ima prednost.</string>

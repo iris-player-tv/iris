@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Pembaruan dari rilis Nuvio Iris di GitHub.</string>
+    <string name="addon_install_notice">Addon dibuat oleh orang lain, bukan oleh Iris. Apa yang Anda pasang dan putar adalah tanggung jawab Anda.</string>
     <string name="advanced_poster_updates_every_start">Setiap kali Iris dimulai</string>
     <string name="advanced_quiet_for_launchers_subtitle">Saat satu-satunya layanan aksesibilitas di perangkat ini milik launcher seperti Projectivy, Iris berhenti menjelaskan layarnya kepada layanan itu sehingga menggulir terasa lebih mulus. Pembaca layar seperti TalkBack selalu mendapatkan layar lengkap.</string>
+    <string name="ai_subs_consent_body_openrouter">Teks subtitle bahasa Inggris, judul, dan nama para pemerannya dikirim lewat OpenRouter ke OpenAI atau Google, mana pun yang dipilih Iris untuk bahasa tersebut, memakai kunci Anda. Iris hanya memakai penyedia yang tidak menyimpan data. Tidak ada suara yang dikirim, dan tidak ada data tentang Anda. Terjemahan AI bisa saja salah.</string>
     <string name="ai_subs_stop_failing">Terjemahan AI berhenti: layanan terus memberi jawaban yang tidak dapat dipakai Iris</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Mengubah ke %1$s akan memulai ulang Nuvio Iris dengan ikon baru. Layar utama mungkin perlu beberapa detik untuk menampilkannya, dan banner TV mungkin memerlukan mulai ulang perangkat. Pilih OK untuk melanjutkan.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Setiap kali Anda menekan Putar, Nuvio Iris meminta stream dari %1$d addon sekaligus. Perangkat ini hanya memiliki memori %2$s, dan itu lebih dari yang dapat ditanganinya dengan nyaman.</string>
     <string name="heavy_setup_notice_effect_catalogues">Itulah sebabnya Beranda bisa lama dimuat, dan Iris kadang bisa macet. Menghapus addon yang tidak Anda gunakan akan membuat semuanya lebih cepat.</string>
     <string name="heavy_setup_notice_effect_streams">Itulah sebabnya daftar stream bisa lambat terisi, dan Iris kadang bisa macet. Mematikan addon yang jarang Anda gunakan akan membuat semuanya lebih cepat.</string>
+    <string name="layout_detail_button_labels_sub">Tampilkan nama di setiap tombol halaman detail dalam tampilan Iris, atau hanya di tombol yang dipilih.</string>
     <string name="layout_episode_synopsis_under_row_sub">Tampilkan sinopsis episode yang terfokus di bawah baris episode dalam tampilan Iris.</string>
     <string name="layout_selection_welcome">Selamat datang di Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris menggunakan Dataset Non-Komersial IMDb, termasuk title.ratings.tsv.gz, untuk rating dan jumlah suara IMDb. Informasi atas izin IMDb (https://www.imdb.com). Digunakan dengan izin. Data IMDb untuk penggunaan pribadi dan non-komersial sesuai ketentuan IMDb.</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">Menggunakan libmpv dengan kontrol OSD Nuvio Iris. Eksperimental.</string>
     <string name="playback_player_internal_desc">Gunakan pemutar bawaan Nuvio Iris</string>
     <string name="playback_release_decoder_on_background_sub">Melepaskan dekoder video saat Nuvio Iris masuk ke latar belakang. Aktifkan jika pemutaran gagal dengan kesalahan dekoder setelah kembali ke aplikasi. Pemutar dimuat ulang saat kembali, juga setelah screensaver</string>
+    <string name="player_check_slow">Film datang sekitar %1$s, sedangkan film ini butuh sekitar %2$s agar bisa diputar tanpa berhenti. Iris tidak bisa membuatnya datang lebih cepat. Coba sumber lain atau salinan yang lebih kecil, seperti 1080p.</string>
+    <string name="player_check_slow_everywhere">%1$d sumber terakhir, masing-masing dari server yang berbeda, semuanya datang dengan %2$s atau kurang, sedangkan film ini butuh sekitar %3$s. Jika semua server selambat ini, batasnya biasanya ada di koneksi internet atau Wi-Fi, bukan di Iris. Pilih salinan yang lebih kecil, seperti 1080p atau WEB.</string>
+    <string name="player_check_torrent_dead">Selama %1$d detik tidak ada yang mengirim bagian apa pun dari torrent ini. Ini berasal dari torrent, bukan dari Iris. Coba sumber dengan lebih banyak seed, atau sumber Debrid.</string>
     <string name="player_dts_hd_decoding_notice">Output DTS-HD lossless berhenti berfungsi, jadi Nuvio Iris mendekode sendiri suara judul ini.</string>
+    <string name="player_error_card_bandwidth">Server sumber ini mengatakan bahwa bandwidth-nya habis untuk sementara (error %1$d). Ini berasal dari sumber, bukan dari Iris. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
     <string name="player_error_card_blocked">Server sumber ini menolak tautan (error %1$d). Ini berasal dari sumber, bukan dari Iris. Coba sumber lain.</string>
-    <string name="player_error_card_box">File ini %1$s, melebihi kemampuan chip video perangkat ini. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan lain dari judul ini, seperti 4K atau 1080p.</string>
-    <string name="player_error_card_box_no_detail">Format video file ini melebihi kemampuan chip video perangkat ini. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan lain dari judul ini, seperti 4K atau 1080p.</string>
+    <string name="player_error_card_box">File ini %1$s, melebihi kemampuan chip video perangkat ini. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan lain dari judul ini.</string>
+    <string name="player_error_card_box_hi10p">File ini memakai 10-bit H.264, format tidak umum yang tidak bisa diputar chip video kebanyakan perangkat TV. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan standar dari judul ini (HEVC Main 10 atau H.264 8-bit).</string>
+    <string name="player_error_card_box_large">File ini %1$s, melebihi kemampuan chip video perangkat ini. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan judul ini dalam 1080p.</string>
+    <string name="player_error_card_box_no_detail">Format video file ini melebihi kemampuan chip video perangkat ini. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan lain dari judul ini.</string>
+    <string name="player_error_card_box_rext">File ini memakai HEVC Range Extensions, format tidak umum yang tidak bisa diputar chip video kebanyakan perangkat TV. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan standar dari judul ini (HEVC Main 10 atau H.264).</string>
+    <string name="player_error_card_box_rext_slow">File ini memakai HEVC Range Extensions, format tidak umum yang tidak bisa diputar chip video kebanyakan perangkat TV. Perangkat ini juga terlalu lambat untuk memutarnya secara software. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan standar dari judul ini (HEVC Main 10 atau H.264).</string>
+    <string name="player_error_card_box_software">Perangkat ini tidak punya chip video untuk %1$s, jadi gambar harus didekode lewat software, dan perangkat ini terlalu lambat untuk itu. Ini berasal dari perangkat, bukan dari Iris. Pilih salinan lain dalam format berbeda, seperti H.264.</string>
+    <string name="player_error_card_empty_playlist">Server sumber ini menjawab dengan daftar putar kosong, jadi tidak ada yang bisa diputar. Ini berasal dari sumber, bukan dari Iris. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
     <string name="player_error_card_fault">Server sumber ini membalas dengan error (%1$d). Ini berasal dari sumber, bukan dari Iris. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
     <string name="player_error_card_gone">Server menyatakan file ini sudah tidak ada (error %1$d). Ini berasal dari sumber, bukan dari Iris. Coba sumber lain.</string>
     <string name="player_error_card_incomplete">Penyedia hanya memiliki %1$s dari file ini, dan pemutaran memerlukan bagian yang tidak ada. Ini berasal dari penyedia, bukan dari Iris. Pilih sumber lain.</string>
     <string name="player_error_card_limit">Layanan ini meminta Iris untuk memperlambat. Ini berasal dari layanan, bukan dari Iris. Tunggu sebentar sebelum mencoba lagi, atau pilih sumber dari server lain.</string>
+    <string name="player_error_card_limit_wait">Layanan ini meminta Iris menunggu %1$s sebelum mencoba lagi. Ini berasal dari layanan, bukan dari Iris. Pilih sumber dari server lain, atau coba sumber ini nanti.</string>
     <string name="player_error_card_no_ranges">Server sumber ini hanya mengirim film dari awal, jadi Iris tidak dapat membaca indeks film. Ini berasal dari sumber, bukan dari Iris. Putar lagi untuk menonton dari awal (maju dan mundur tidak akan berfungsi), atau coba sumber lain.</string>
     <string name="player_error_card_not_video">Server mengirim sesuatu yang bukan video, sering kali halaman web atau arsip. Ini berasal dari sumber, bukan dari Iris. Coba sumber lain.</string>
     <string name="player_error_card_notice">Alih-alih film, addon atau layanan Debrid mengirim video pemberitahuan singkat. Biasanya ini berarti file belum siap, akun Anda sudah mencapai batas, atau sesi masuk sudah kedaluwarsa. Ini berasal dari addon, bukan dari Iris. Periksa addon atau akun Debrid Anda, atau coba sumber lain.</string>
     <string name="player_error_card_silent">Server sumber ini tidak mengirim video selama %1$d detik. Ini berasal dari sumber, bukan dari Iris. Coba sumber lain, atau coba sumber ini lagi nanti.</string>
-    <string name="player_error_card_slow">Iris menerima %1$s dalam %2$d detik, sekitar %3$s. Film ini butuh sekitar %4$s agar bisa diputar tanpa berhenti. Ini berasal dari sumber, bukan dari Iris. Coba sumber lain.</string>
+    <string name="player_error_card_slow">Iris menerima %1$s dalam %2$d detik, sekitar %3$s. Film ini butuh sekitar %4$s agar bisa diputar tanpa berhenti. Iris tidak bisa membuatnya datang lebih cepat. Coba sumber lain atau salinan yang lebih kecil, seperti 1080p.</string>
     <string name="player_error_card_uncached">Sumber ini ditandai Uncached: layanan Debrid belum menyiapkan filenya, jadi belum bisa mengirim video. Ini berasal dari layanan, bukan dari Iris. Pilih sumber yang sudah di-cache, atau coba sumber ini lagi nanti.</string>
     <string name="player_error_card_unreachable_title">Iris tidak dapat menjangkau sumber</string>
     <string name="player_error_card_unreadable_title">Iris tidak dapat membaca gambar file ini</string>
@@ -92,6 +106,7 @@
     <string name="plex_remote_pass_needed">Plex tidak memutar ini di luar rumah. Di aplikasi seperti Nuvio Iris, perlu Plex Pass di server atau Remote Watch Pass untuk Anda. Di rumah, pemutaran gratis.</string>
     <string name="plex_sign_in_subtitle">Tidak perlu alamat server: Nuvio Iris menemukan server Plex Anda setelah Anda masuk.</string>
     <string name="plex_users_subtitle">Akun Plex Anda memiliki pengguna Plex Home. Nuvio Iris memakai pengguna yang Anda pilih untuk progres, tanda sudah ditonton, dan Lanjutkan Menonton di %1$s. Anda dapat mengubahnya nanti di halaman server.</string>
+    <string name="plugin_install_notice">Plugin dibuat oleh orang lain, bukan oleh Iris. Apa yang Anda pasang dan putar adalah tanggung jawab Anda.</string>
     <string name="plugin_synced_message">Plugin-nya berjalan di dalam Iris dan beberapa dapat membaca kunci akun Anda. Hapus repositori yang tidak Anda kenali.</string>
     <string name="plugin_trust_message">Plugin dari repositori berjalan di dalam Iris. Beberapa mendapat akses yang sama dengan aplikasi itu sendiri dan dapat membaca kunci debrid, Trakt, dan akun lain milik Anda.</string>
     <string name="profile_pin_ask_not_start">Tidak saat Iris dimulai</string>
@@ -103,6 +118,7 @@
     <string name="rating_limit_party_unrated">Nonton bareng ini sedang memutar %1$s, yang tidak punya rating yang bisa diperiksa Iris. Batas %2$s adalah %3$s.</string>
     <string name="rating_limit_play_unrated">Iris tidak menemukan rating untuk %1$s. Batas %2$s adalah %3$s.</string>
     <string name="report_check_blocked_hint">Sumber ini sedang tidak berfungsi. Iris tidak bisa memperbaikinya, jadi tidak perlu melaporkannya. Coba sumber lain.</string>
+    <string name="report_check_blocked_hint_here">Iris tidak bisa memperbaikinya, jadi tidak perlu melaporkannya.</string>
     <string name="report_check_blocked_hint_notice">Sumber ini sedang tidak berfungsi. Iris tidak bisa memperbaikinya, jadi tidak perlu melaporkannya. Periksa addon atau akun Debrid Anda, atau coba sumber lain.</string>
     <string name="report_check_box_runtime">Iris terus tertutup di dalam pengelolaan memori milik Android sendiri di perangkat ini, setiap kali di tempat yang berbeda. Biasanya ini berasal dari perangkatnya sendiri (memori atau perangkat lunak sistemnya). Coba cabut dayanya selama satu menit dan periksa pembaruan sistem. Jika aplikasi lain juga tertutup sendiri, perangkat mungkin rusak.</string>
     <string name="report_check_hint">Ini tampaknya masalah di luar Iris, jadi laporan tidak dapat memperbaikinya. Ini yang bisa dicoba lebih dulu.</string>
@@ -145,6 +161,8 @@
     <string name="report_status_outside">Bukan karena Iris</string>
     <string name="report_steps_not_followed">Laporan ini dikirim sebelum Iris bisa memantau laporan, jadi statusnya tidak ditampilkan di sini.</string>
     <string name="report_steps_outside">Penyebabnya di luar Iris: sumber, addon, server debrid atau media, atau perangkat itu sendiri. Langkah terbaik berikutnya adalah sumber lain, atau bantuan dari addon atau layanan itu sendiri.</string>
+    <string name="scout_ai_openrouter_choice">Iris memilih AI yang sudah teruji untuk tiap tugas dan menjaganya tetap mutakhir. Anda hanya membayar OpenRouter untuk yang Anda pakai.</string>
+    <string name="scout_ai_openrouter_line">Satu kunci untuk semuanya. Iris memilih AI terbaik untuk tiap tugas</string>
     <string name="scout_question_error_model">Model ini tidak tersedia lagi. Pembaruan Iris akan membawa model baru, atau pakai layanan lain.</string>
     <string name="scout_question_mic_permission">Iris butuh mikrofon untuk mendengarkan. Atau ketik pertanyaan Anda.</string>
     <string name="scout_use_ratings_sub">Nilai yang Anda berikan di pelacak menjadi jempol di sini: 9 atau 10 berarti Sangat suka, 6 sampai 8 Saya suka, 1 sampai 4 Bukan untuk saya. Jempol yang Anda tekan di Iris selalu diutamakan.</string>

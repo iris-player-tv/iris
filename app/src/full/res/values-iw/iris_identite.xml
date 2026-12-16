@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">עדכונים מהגרסאות של Nuvio Iris ב-GitHub.</string>
+    <string name="addon_install_notice">תוספים נוצרים על ידי אנשים אחרים, לא על ידי Iris. האחריות על מה שאתם מתקינים ומפעילים היא שלכם.</string>
     <string name="advanced_poster_updates_every_start">בכל הפעלה של Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">כששירות הנגישות היחיד במכשיר הזה שייך למסך בית כמו Projectivy, Iris מפסיק לתאר לו את המסך שלו, כך שהגלילה חלקה יותר. קוראי מסך כמו TalkBack תמיד מקבלים את המסך המלא.</string>
+    <string name="ai_subs_consent_body_openrouter">טקסט הכתוביות באנגלית, שם הכותר ושמות השחקנים נשלחים דרך OpenRouter אל OpenAI או Google, לפי מה ש-Iris בוחר לשפה, באמצעות המפתח שלכם. Iris משתמש רק בספקים שאינם שומרים נתונים. לא נשלח קול, ושום דבר עליכם. תרגומי AI עלולים להיות שגויים.</string>
     <string name="ai_subs_stop_failing">תרגום AI נעצר: השירות המשיך להחזיר תשובות ש-Iris לא הצליח להשתמש בהן</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">מעבר ל-%1$s יפעיל מחדש את Nuvio Iris עם הסמל החדש. ייתכן שיחלפו כמה שניות עד שמסך הבית יציג אותו, ובאנר הטלוויזיה עשוי לדרוש אתחול של המכשיר. יש לבחור באישור כדי להמשיך.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">בכל פעם שאתם לוחצים על הפעלה, Nuvio Iris מבקש מקורות מ-%1$d תוספים בבת אחת. במכשיר הזה יש רק %2$s זיכרון, וזה יותר ממה שהוא יכול להתמודד איתו בנוחות.</string>
     <string name="heavy_setup_notice_effect_catalogues">זו הסיבה שמסך הבית עשוי להיטען לאט, ו-Iris עלול לפעמים לקפוא. הסרת התוספים שאתם לא משתמשים בהם תאיץ הכול.</string>
     <string name="heavy_setup_notice_effect_streams">זו הסיבה שרשימת המקורות עשויה להתמלא לאט, ו-Iris עלול לפעמים לקפוא. כיבוי התוספים שאתם משתמשים בהם לעתים רחוקות יאיץ הכול.</string>
+    <string name="layout_detail_button_labels_sub">הצגת השם בכל כפתור בדף הפרטים במראה Iris, או רק בכפתור הנבחר.</string>
     <string name="layout_episode_synopsis_under_row_sub">הצגת תקציר הפרק הממוקד מתחת לשורת הפרקים במראה Iris.</string>
     <string name="layout_selection_welcome">ברוכים הבאים ל-Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris משתמשת ב-IMDb Non-Commercial Datasets של IMDb, כולל title.ratings.tsv.gz, עבור דירוגי וקולות IMDb. מידע באדיבות IMDb (https://www.imdb.com). בשימוש באישור. נתוני IMDb מיועדים לשימוש אישי ולא-מסחרי בכפוף לתנאי IMDb.</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">משתמש ב-Libmpv עם פקדי המסך של Nuvio Iris. ניסיוני.</string>
     <string name="playback_player_internal_desc">שימוש בנגן המובנה של Nuvio Iris</string>
     <string name="playback_release_decoder_on_background_sub">משחרר את מפענח הווידאו כש-Nuvio Iris עובר לרקע. הפעילו אם הניגון נכשל עם שגיאת מפענח אחרי החזרה לאפליקציה. הנגן נטען מחדש בחזרה, גם אחרי שומר המסך</string>
+    <string name="player_check_slow">הוא מגיע בקצב של כ-%1$s, והסרט הזה צריך כ-%2$s כדי להתנגן בלי עצירות. Iris לא יכול לגרום לו להגיע מהר יותר. כדאי לנסות מקור אחר או עותק קטן יותר, כמו 1080p.</string>
+    <string name="player_check_slow_everywhere">%1$d המקורות האחרונים, כל אחד משרת אחר, הגיעו כולם בקצב של %2$s או פחות, והסרט הזה צריך כ-%3$s. כשכל השרתים איטיים כל כך, המגבלה היא בדרך כלל חיבור האינטרנט או ה-Wi-Fi, לא Iris. כדאי לבחור עותק קטן יותר, כמו 1080p או WEB.</string>
+    <string name="player_check_torrent_dead">במשך %1$d שניות אף אחד לא שלח שום חלק מהטורנט הזה. זה מגיע מהטורנט, לא מ-Iris. כדאי לנסות מקור עם יותר סידים, או מקור Debrid.</string>
     <string name="player_dts_hd_decoding_notice">פלט DTS-HD ללא אובדן הפסיק לעבוד, ולכן Nuvio Iris מפענח בעצמו את השמע של הכותר הזה.</string>
+    <string name="player_error_card_bandwidth">השרת של המקור הזה מדווח שרוחב הפס שלו נגמר בינתיים (שגיאה %1$d). זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר, או לנסות את זה שוב מאוחר יותר.</string>
     <string name="player_error_card_blocked">השרת של המקור הזה דחה את הקישור (שגיאה %1$d). זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר.</string>
-    <string name="player_error_card_box">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק אחר של הכותרת, כמו 4K או 1080p.</string>
-    <string name="player_error_card_box_no_detail">פורמט הווידאו של הקובץ הזה דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק אחר של הכותרת, כמו 4K או 1080p.</string>
+    <string name="player_error_card_box">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק אחר של הכותרת.</string>
+    <string name="player_error_card_box_hi10p">הקובץ הזה משתמש ב-10-bit H.264, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264 של 8 סיביות).</string>
+    <string name="player_error_card_box_large">הקובץ הזה (‎%1$s) דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק של הכותרת ב-1080p.</string>
+    <string name="player_error_card_box_no_detail">פורמט הווידאו של הקובץ הזה דורש יותר ממה ששבב הווידאו של המכשיר יכול להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק אחר של הכותרת.</string>
+    <string name="player_error_card_box_rext">הקובץ הזה משתמש ב-HEVC Range Extensions, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264).</string>
+    <string name="player_error_card_box_rext_slow">הקובץ הזה משתמש ב-HEVC Range Extensions, פורמט חריג ששבבי הווידאו ברוב המכשירים לטלוויזיה לא יכולים להפעיל. המכשיר הזה גם איטי מדי כדי להפעיל אותו בתוכנה. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק רגיל של הכותרת (HEVC Main 10 או H.264).</string>
+    <string name="player_error_card_box_software">למכשיר הזה אין שבב וידאו ל-%1$s, ולכן צריך לפענח את התמונה בתוכנה, והמכשיר הזה איטי מדי בשביל זה. זה מגיע מהמכשיר, לא מ-Iris. כדאי לבחור עותק אחר בפורמט אחר, כמו H.264.</string>
+    <string name="player_error_card_empty_playlist">השרת של המקור הזה ענה ברשימת השמעה ריקה, כך שאין מה לנגן. זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר, או לנסות את זה שוב מאוחר יותר.</string>
     <string name="player_error_card_fault">השרת של המקור הזה החזיר שגיאה (%1$d). זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר, או לנסות את המקור הזה שוב מאוחר יותר.</string>
     <string name="player_error_card_gone">השרת מדווח שהקובץ הזה כבר לא קיים (שגיאה %1$d). זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר.</string>
     <string name="player_error_card_incomplete">אצל הספק יש רק %1$s מהקובץ הזה, וההפעלה צריכה חלק שחסר. זה מגיע מהספק, לא מ-Iris. כדאי לבחור מקור אחר.</string>
     <string name="player_error_card_limit">השירות הזה מבקש מ-Iris להאט. זה מגיע מהשירות, לא מ-Iris. כדאי להמתין מעט לפני שמנסים שוב, או לבחור מקור משרת אחר.</string>
+    <string name="player_error_card_limit_wait">השירות הזה מבקש מ-Iris לחכות %1$s לפני שינסה שוב. זה מגיע מהשירות, לא מ-Iris. כדאי לבחור מקור משרת אחר, או לנסות את זה מאוחר יותר.</string>
     <string name="player_error_card_no_ranges">השרת של המקור הזה שולח את הסרט רק מההתחלה, ולכן Iris לא הצליח לקרוא את האינדקס של הסרט. זה מגיע מהמקור, לא מ-Iris. אפשר להפעיל אותו שוב כדי לצפות מההתחלה (דילוג לא יעבוד), או לנסות מקור אחר.</string>
     <string name="player_error_card_not_video">השרת שלח משהו שאינו וידאו, לרוב דף אינטרנט או קובץ ארכיון. זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר.</string>
     <string name="player_error_card_notice">במקום הסרט, התוסף או שירות ה-Debrid שלחו סרטון קצר עם הודעה. בדרך כלל זה אומר שהקובץ עוד לא מוכן, שהחשבון הגיע למגבלה, או שפג תוקף ההתחברות. זה מגיע מהתוסף, לא מ-Iris. כדאי לבדוק את התוסף או את חשבון ה-Debrid, או לנסות מקור אחר.</string>
     <string name="player_error_card_silent">השרת של המקור הזה לא שלח וידאו במשך %1$d שנ׳. זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר, או לנסות את המקור הזה שוב מאוחר יותר.</string>
-    <string name="player_error_card_slow">Iris קיבל %1$s ב-%2$d שנ׳, בערך %3$s. הסרט הזה צריך בערך %4$s כדי להתנגן בלי עצירות. זה מגיע מהמקור, לא מ-Iris. כדאי לנסות מקור אחר.</string>
+    <string name="player_error_card_slow">Iris קיבל %1$s ב-%2$d שנ׳, בערך %3$s. הסרט הזה צריך בערך %4$s כדי להתנגן בלי עצירות. Iris לא יכול לגרום לו להגיע מהר יותר. כדאי לנסות מקור אחר או עותק קטן יותר, כמו 1080p.</string>
     <string name="player_error_card_uncached">המקור הזה מסומן Uncached: שירות ה-Debrid עדיין לא הכין את הקובץ, ולכן אינו יכול לשלוח את הווידאו. זה מגיע מהשירות, לא מ-Iris. כדאי לבחור מקור שכבר שמור במטמון, או לנסות את המקור הזה שוב מאוחר יותר.</string>
     <string name="player_error_startup_video_track_unreadable">הקובץ נקרא, אבל Iris לא מצא בו תמונה שאפשר להפעיל. כך זה בקבצים שנוצרו לעריכת וידאו, כמו Apple ProRes. כדאי לבחור עותק אחר של הכותרת.</string>
     <string name="player_sound_return_notice">הצליל הפסיק לעבוד, ולכן Nuvio Iris מחזיר אותו ומפענח אותו בעצמו עבור הכותר הזה.</string>
@@ -90,6 +104,7 @@
     <string name="plex_remote_pass_needed">Plex לא מנגן את זה מחוץ לבית. באפליקציות כמו Nuvio Iris נדרש Plex Pass בשרת, או Remote Watch Pass עבורך. בבית זה מתנגן בחינם.</string>
     <string name="plex_sign_in_subtitle">אין צורך בכתובת שרת: Nuvio Iris מוצא את שרתי ה-Plex אחרי ההתחברות.</string>
     <string name="plex_users_subtitle">בחשבון ה-Plex יש משתמשי Plex Home. Nuvio Iris משתמש במשתמש שנבחר להתקדמות הצפייה, לסימוני הצפייה ולשורת המשך צפייה ב-%1$s. אפשר לשנות אותו מאוחר יותר בדף השרת.</string>
+    <string name="plugin_install_notice">פלאגינים נוצרים על ידי אנשים אחרים, לא על ידי Iris. האחריות על מה שאתם מתקינים ומפעילים היא שלכם.</string>
     <string name="plugin_synced_message">הפלאגינים שלהם רצים בתוך Iris וחלקם עלולים לקרוא את מפתחות החשבונות שלכם. הסירו כל מאגר שאינכם מזהים.</string>
     <string name="plugin_trust_message">פלאגינים ממאגר רצים בתוך Iris. חלקם מקבלים את אותה גישה כמו האפליקציה עצמה ועלולים לקרוא את המפתחות שלכם ל-debrid, ל-Trakt ולחשבונות אחרים.</string>
     <string name="profile_pin_ask_not_start">לא כש-Iris מופעל</string>
@@ -101,6 +116,7 @@
     <string name="rating_limit_party_unrated">במסיבה צופים ב-%1$s, ול-Iris אין דירוג שאפשר לבדוק. ההגבלה של %2$s היא %3$s.</string>
     <string name="rating_limit_play_unrated">Iris לא מוצא דירוג עבור %1$s. ההגבלה של %2$s היא %3$s.</string>
     <string name="report_check_blocked_hint">המקור הזה לא עובד כרגע. Iris לא יכול לתקן את זה, אז אין צורך לדווח על כך. כדאי לנסות מקור אחר.</string>
+    <string name="report_check_blocked_hint_here">Iris לא יכול לתקן את זה, אז אין צורך לדווח על כך.</string>
     <string name="report_check_blocked_hint_notice">המקור הזה לא עובד כרגע. Iris לא יכול לתקן את זה, אז אין צורך לדווח על כך. כדאי לבדוק את התוסף או את חשבון ה-Debrid, או לנסות מקור אחר.</string>
     <string name="report_check_box_runtime">Iris ממשיך להיסגר בתוך ניהול הזיכרון של Android עצמו במכשיר הזה, בכל פעם במקום אחר. בדרך כלל זה מצביע על המכשיר עצמו (הזיכרון או תוכנת המערכת שלו). כדאי לנתק אותו מהחשמל לדקה ולבדוק אם יש עדכון מערכת. אם גם אפליקציות אחרות נסגרות מעצמן, ייתכן שהמכשיר תקול.</string>
     <string name="report_check_hint">נראה שזו בעיה מחוץ ל-Iris, ולכן דיווח לא יפתור אותה. הנה מה כדאי לנסות קודם.</string>
@@ -146,6 +162,8 @@
     <string name="report_status_outside">לא נגרם על ידי Iris</string>
     <string name="report_steps_not_followed">הדיווח הזה נשלח לפני ש-Iris יכול היה לעקוב אחרי דיווחים, ולכן הסטטוס שלו לא מוצג כאן.</string>
     <string name="report_steps_outside">הסיבה מחוץ ל-Iris: המקור, התוסף, שרת ה-debrid או שרת המדיה, או המכשיר עצמו. הצעד הבא הטוב ביותר: מקור אחר, או העזרה של התוסף או השירות עצמו.</string>
+    <string name="scout_ai_openrouter_choice">Iris בוחר AI שנבדק לכל משימה ומעדכן אותו. אתם משלמים ל-OpenRouter רק על מה שאתם משתמשים בו.</string>
+    <string name="scout_ai_openrouter_line">מפתח אחד לכול. Iris בוחר את ה-AI הטוב ביותר לכל משימה</string>
     <string name="scout_question_error_model">המודל הזה כבר לא זמין. עדכון של Iris יביא חדש, או השתמשו בשירות אחר.</string>
     <string name="scout_question_mic_permission">Iris צריך את המיקרופון כדי להאזין. או הקלידו את השאלה.</string>
     <string name="scout_use_ratings_sub">דירוגים משירותי המעקב הופכים כאן לאגודלים: 9 או 10 הם אהבתי מאוד, 6 עד 8 אהבתי, 1 עד 4 לא בשבילי. אגודל שנבחר ב-Iris תמיד גובר.</string>

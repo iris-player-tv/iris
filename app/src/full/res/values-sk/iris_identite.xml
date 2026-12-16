@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Aktualizácie z vydaní Nuvio Iris na GitHube.</string>
+    <string name="addon_install_notice">Doplnky vytvárajú iní ľudia, nie Iris. Za to, čo inštalujete a prehrávate, zodpovedáte vy.</string>
     <string name="advanced_poster_updates_every_start">Pri každom spustení Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">Keď jediná služba dostupnosti v tomto zariadení patrí spúšťaču, napr. Projectivy, Iris jej prestane opisovať svoju obrazovku a posúvanie je plynulejšie. Čítačky obrazovky, napr. TalkBack, vždy dostanú celú obrazovku.</string>
+    <string name="ai_subs_consent_body_openrouter">Text anglických titulkov, názov a mená hercov sa pomocou vášho kľúča odošlú cez OpenRouter službe OpenAI alebo Google, podľa toho, čo Iris pre daný jazyk vyberie. Iris používa len poskytovateľov, ktorí dáta neukladajú. Zvuk sa neodosiela, ani nič o vás. Preklady AI môžu obsahovať chyby.</string>
     <string name="ai_subs_stop_failing">Preklad AI zastavený: služba stále vracala odpovede, ktoré Iris nemohol použiť</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Zmena na %1$s reštartuje aplikáciu Nuvio Iris s novou ikonou. Domovskej obrazovke môže trvať niekoľko sekúnd, kým ju zobrazí, a TV banner sa môže aktualizovať až po reštarte zariadenia. Pokračujte výberom možnosti OK.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Pri každom spustení prehrávania Nuvio Iris žiada streamy naraz od všetkých doplnkov (%1$d). Toto zariadenie má len %2$s pamäte a to je viac, než pohodlne zvládne.</string>
     <string name="heavy_setup_notice_effect_catalogues">Preto sa Domov môže načítavať dlhšie a Iris môže občas zamrznúť. Ak odstránite doplnky, ktoré nepoužívate, všetko bude rýchlejšie.</string>
     <string name="heavy_setup_notice_effect_streams">Preto sa zoznam streamov môže plniť pomaly a Iris môže občas zamrznúť. Ak vypnete doplnky, ktoré používate zriedka, všetko bude rýchlejšie.</string>
+    <string name="layout_detail_button_labels_sub">Zobraziť názov na každom tlačidle stránky s podrobnosťami vo vzhľade Iris, alebo len na vybranom.</string>
     <string name="layout_episode_synopsis_under_row_sub">Zobraziť popis zameranej epizódy pod riadkom epizód vo vzhľade Iris.</string>
     <string name="layout_selection_welcome">Vitajte v Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">Nuvio Iris používa IMDb nekomerčné datasety, vrátane title.ratings.tsv.gz, pre hodnotenia IMDb a počty hlasov. Informácie s láskavým dovolením IMDb (https://www.imdb.com). Použité s povolením. Dáta IMDb sú určené pre osobné a nekomerčné použitie podľa podmienok IMDb.</string>
@@ -70,18 +73,29 @@
     <string name="playback_engine_mvplayer_desc">Používa libmpv s ovládaním Nuvio Iris OSD. Experimentálne.</string>
     <string name="playback_player_internal_desc">Použiť vstavaný prehrávač Nuvio Iris</string>
     <string name="playback_release_decoder_on_background_sub">Uvoľní video dekodér, keď Nuvio Iris prejde na pozadie. Zapnite, ak po návrate do aplikácie prehrávanie skončí chybou dekodéra. Prehrávač sa pri návrate znova načíta, aj po šetriči obrazovky</string>
+    <string name="player_check_slow">Prichádza rýchlosťou asi %1$s a tento film potrebuje asi %2$s, aby hral bez zastavovania. Iris nedokáže, aby prichádzal rýchlejšie. Skúste iný zdroj alebo menšiu kópiu, napríklad 1080p.</string>
+    <string name="player_check_slow_everywhere">Posledné zdroje (%1$d), každý z iného servera, prichádzali rýchlosťou %2$s alebo menej a tento film potrebuje asi %3$s. Keď sú takto pomalé všetky servery, obmedzenie býva v internetovom pripojení alebo Wi-Fi, nie v Iris. Vyberte menšiu kópiu, napríklad 1080p alebo WEB.</string>
+    <string name="player_check_torrent_dead">Počas %1$d s nikto neposlal nič z tohto torrentu. Príčina je v torrente, nie v Iris. Skúste zdroj s viacerými seedmi alebo zdroj Debrid.</string>
     <string name="player_dts_hd_decoding_notice">Bezstratový výstup DTS-HD prestal fungovať, preto zvuk tohto titulu dekóduje priamo Nuvio Iris.</string>
+    <string name="player_error_card_bandwidth">Server tohto zdroja hlási, že zatiaľ vyčerpal svoj dátový limit (chyba %1$d). Príčina je v zdroji, nie v Iris. Skúste iný zdroj alebo tento neskôr.</string>
     <string name="player_error_card_blocked">Server tohto zdroja odmietol odkaz (chyba %1$d). Problém je na strane zdroja, nie Iris. Skúste iný zdroj.</string>
-    <string name="player_error_card_box">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Iris. Vyberte inú kópiu titulu, napríklad 4K alebo 1080p.</string>
-    <string name="player_error_card_box_no_detail">Formát videa tohto súboru je nad možnosti video čipu tohto zariadenia. Problém je na strane zariadenia, nie Iris. Vyberte inú kópiu titulu, napríklad 4K alebo 1080p.</string>
+    <string name="player_error_card_box">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Iris. Vyberte inú kópiu titulu.</string>
+    <string name="player_error_card_box_hi10p">Tento súbor používa 10-bit H.264, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Problém je na strane zariadenia, nie Iris. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo 8-bitové H.264).</string>
+    <string name="player_error_card_box_large">Tento súbor je %1$s, čo je viac, než zvládne video čip tohto zariadenia. Problém je na strane zariadenia, nie Iris. Vyberte kópiu titulu v 1080p.</string>
+    <string name="player_error_card_box_no_detail">Formát videa tohto súboru je nad možnosti video čipu tohto zariadenia. Problém je na strane zariadenia, nie Iris. Vyberte inú kópiu titulu.</string>
+    <string name="player_error_card_box_rext">Tento súbor používa HEVC Range Extensions, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Problém je na strane zariadenia, nie Iris. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo H.264).</string>
+    <string name="player_error_card_box_rext_slow">Tento súbor používa HEVC Range Extensions, nezvyčajný formát, ktorý video čipy väčšiny televíznych zariadení nezvládnu. Toto zariadenie je navyše príliš pomalé na softvérové prehrávanie. Problém je na strane zariadenia, nie Iris. Vyberte štandardnú kópiu titulu (HEVC Main 10 alebo H.264).</string>
+    <string name="player_error_card_box_software">Toto zariadenie nemá videočip pre %1$s, takže obraz sa musí dekódovať softvérovo, a na to je toto zariadenie príliš pomalé. Príčina je v zariadení, nie v Iris. Vyberte inú kópiu v inom formáte, napríklad H.264.</string>
+    <string name="player_error_card_empty_playlist">Server tohto zdroja odpovedal prázdnym playlistom, takže nie je čo prehrať. Príčina je v zdroji, nie v Iris. Skúste iný zdroj alebo tento neskôr.</string>
     <string name="player_error_card_fault">Server tohto zdroja odpovedal chybou (%1$d). Problém je na strane zdroja, nie Iris. Skúste iný zdroj alebo tento skúste znova neskôr.</string>
     <string name="player_error_card_gone">Server hlási, že tento súbor už neexistuje (chyba %1$d). Problém je na strane zdroja, nie Iris. Skúste iný zdroj.</string>
     <string name="player_error_card_limit">Táto služba žiada Iris, aby spomalil. Problém je na strane služby, nie Iris. Chvíľu počkajte a skúste to znova alebo vyberte zdroj z iného servera.</string>
+    <string name="player_error_card_limit_wait">Táto služba žiada Iris, aby počkal %1$s, kým to skúsi znova. Príčina je v službe, nie v Iris. Vyberte zdroj z iného servera alebo tento skúste neskôr.</string>
     <string name="player_error_card_no_ranges">Server tohto zdroja posiela film len od začiatku, takže Iris nemohol načítať index filmu. Príčina je v zdroji, nie v Arcu. Spustite ho znova a pozerajte od začiatku (pretáčanie nebude fungovať), alebo skúste iný zdroj.</string>
     <string name="player_error_card_not_video">Server poslal niečo, čo nie je video, často webovú stránku alebo archív. Problém je na strane zdroja, nie Iris. Skúste iný zdroj.</string>
     <string name="player_error_card_notice">Namiesto filmu poslal doplnok alebo služba Debrid krátke video s oznámením. Zvyčajne to znamená, že súbor ešte nie je pripravený, váš účet dosiahol limit alebo vypršalo prihlásenie. Problém je na strane doplnku, nie Iris. Skontrolujte doplnok alebo svoj účet Debrid, prípadne skúste iný zdroj.</string>
     <string name="player_error_card_silent">Server tohto zdroja neposlal žiadne video počas %1$d s. Problém je na strane zdroja, nie Iris. Skúste iný zdroj alebo tento skúste znova neskôr.</string>
-    <string name="player_error_card_slow">Iris prijal %1$s za %2$d s, asi %3$s. Tento film potrebuje asi %4$s, aby sa prehrával bez zastavenia. Problém je na strane zdroja, nie Iris. Skúste iný zdroj.</string>
+    <string name="player_error_card_slow">Iris prijal %1$s za %2$d s, asi %3$s. Tento film potrebuje asi %4$s, aby sa prehrával bez zastavenia. Iris nedokáže, aby prichádzal rýchlejšie. Skúste iný zdroj alebo menšiu kópiu, napríklad 1080p.</string>
     <string name="player_error_card_uncached">Tento zdroj je označený ako Uncached: služba Debrid ešte nemá súbor pripravený, takže nemôže poslať video. Problém je na strane služby, nie Iris. Vyberte zdroj, ktorý je vo vyrovnávacej pamäti, alebo to s týmto skúste neskôr.</string>
     <string name="player_error_card_unreachable_title">Iris sa nemohol spojiť so zdrojom</string>
     <string name="player_error_card_unreadable_title">Iris nedokáže prečítať obraz tohto súboru</string>
@@ -91,6 +105,7 @@
     <string name="plex_remote_pass_needed">Plex toto mimo domova neprehrá. V aplikáciách ako Nuvio Iris je potrebný Plex Pass na serveri alebo Remote Watch Pass pre vás. Doma sa prehráva zadarmo.</string>
     <string name="plex_sign_in_subtitle">Adresa servera nie je potrebná: Nuvio Iris po prihlásení nájde vaše servery Plex.</string>
     <string name="plex_users_subtitle">Váš účet Plex má používateľov Plex Home. Nuvio Iris použije vybraného používateľa pre priebeh, označenia videného a Pokračovať v sledovaní na %1$s. Neskôr ho môžete zmeniť na stránke servera.</string>
+    <string name="plugin_install_notice">Pluginy vytvárajú iní ľudia, nie Iris. Za to, čo inštalujete a prehrávate, zodpovedáte vy.</string>
     <string name="plugin_synced_message">Ich pluginy bežia v Iris a niektoré by mohli čítať kľúče k vašim účtom. Odstráňte každý repozitár, ktorý nepoznáte.</string>
     <string name="plugin_trust_message">Pluginy z repozitára bežia v Iris. Niektoré majú rovnaký prístup ako samotná aplikácia a mohli by čítať vaše kľúče k debrid, Trakt a ďalším účtom.</string>
     <string name="profile_pin_ask_not_start_sub">So zapnutým Zapamätať posledný profil otvorí Iris rovno %1$s. Výber profilu %1$s zo zoznamu stále žiada PIN.</string>
@@ -101,6 +116,7 @@
     <string name="rating_limit_party_unrated">Skupina sleduje %1$s a Iris nevie overiť jeho hodnotenie. Obmedzenie profilu %2$s je %3$s.</string>
     <string name="rating_limit_play_unrated">Iris nenašiel hodnotenie pre %1$s. Obmedzenie profilu %2$s je %3$s.</string>
     <string name="report_check_blocked_hint">Tento zdroj teraz nefunguje. Iris to opraviť nevie, takže to netreba nahlasovať. Skúste iný zdroj.</string>
+    <string name="report_check_blocked_hint_here">Iris to opraviť nevie, takže to netreba nahlasovať.</string>
     <string name="report_check_blocked_hint_notice">Tento zdroj teraz nefunguje. Iris to opraviť nevie, takže to netreba nahlasovať. Skontrolujte doplnok či účet Debrid, alebo skúste iný zdroj.</string>
     <string name="report_check_box_runtime">Iris sa na tomto zariadení opakovane zatvára vo vnútri správy pamäte samotného Androidu, zakaždým na inom mieste. To zvyčajne ukazuje na samotné zariadenie (jeho pamäť alebo systémový softvér). Skúste ho na minútu odpojiť zo zásuvky a skontrolujte aktualizáciu systému. Ak sa samy zatvárajú aj iné aplikácie, zariadenie môže byť chybné.</string>
     <string name="report_check_hint">Vyzerá to na problém mimo Iris, takže hlásenie ho nevyrieši. Najprv skúste toto.</string>
@@ -145,6 +161,8 @@
     <string name="report_status_outside">Nespôsobil Iris</string>
     <string name="report_steps_not_followed">Toto hlásenie bolo odoslané skôr, než Iris vedel sledovať hlásenia, preto sa jeho stav tu nezobrazuje.</string>
     <string name="report_steps_outside">Príčina je mimo Iris: zdroj, doplnok, debrid alebo mediálny server, alebo samotné zariadenie. Najlepší ďalší krok je iný zdroj alebo pomoc samotného doplnku či služby.</string>
+    <string name="scout_ai_openrouter_choice">Iris pre každú úlohu vyberie overenú AI a udržiava ju aktuálnu. OpenRouter platíte len za to, čo využijete.</string>
+    <string name="scout_ai_openrouter_line">Jeden kľúč na všetko. Iris vyberie najlepšiu AI pre každú úlohu</string>
     <string name="scout_question_error_model">Tento model už nie je dostupný. Aktualizácia Iris prinesie nový, alebo použite inú službu.</string>
     <string name="scout_question_mic_permission">Iris potrebuje mikrofón na počúvanie. Alebo napíšte otázku.</string>
     <string name="scout_use_ratings_sub">Hodnotenia z vašich trackerov sa tu zmenia na palce: 9 alebo 10 je Milujem, 6 až 8 Páči sa mi, 1 až 4 Nič pre mňa. Palec stlačený v Iris má vždy prednosť.</string>

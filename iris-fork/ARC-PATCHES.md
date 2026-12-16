@@ -14,6 +14,19 @@ Légende du **type** de modification :
 **Conflit au 15/12** = le fichier est en conflit dans une fusion d'essai avec `arc/main` du 14/12
 (`git merge-tree`, rien d'écrit). Mesure à refaire à chaque intégration.
 
+## Intégration du 16/12 (`arc/main` 0a1a57708, 1.2.0-arc.6.1) — branche `integration/arc-2026-12-16`
+13 fichiers en conflit, tous résolus en partant de la version d'Arc et en y reposant notre intention.
+`verifie_fusion.py` signale 15 lignes, toutes **réécrites volontairement** sous une autre forme :
+les défauts d'apparence (repassés dans la nouvelle structure d'Arc), la typographie du synopsis
+(`bodyStyle`), les couleurs ambre du QR (nouveau format `LinearGradientShader`), le rail de saisons
+(qui reçoit le `dismissReturnEpisodeFocus()` qu'Arc a ajouté au sien). Traductions : 12 627 écarts
+de rendu, **tous** sur des textes qu'Arc a lui-même changés, aucun texte manuel à relire.
+**Piège évité** : les migrations « premier lancement après mise à jour » d'Arc (`UiDefaultsUpgrade`,
+`AppearanceTidyUpgrade`) auraient écrit thème GLASS → Silver et style Cinematic Glass sur une box
+Iris. Neutralisées (voir `ThemeDataStore.kt` et `V2AppearancePreferenceStore.kt`).
+Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection lancée par la CI :
+`V2AppearancePreferenceStoreTest`, `UiDefaultsUpgradeTest`, `BackupAppearanceDefaultsTest`.
+
 ## Code Kotlin
 
 | fichier (sous `app/src/main/java/com/nuvio/tv/`) | lignes | type | pourquoi | conflit au 15/12 |
@@ -32,12 +45,12 @@ Légende du **type** de modification :
 | `ui/screens/player/PlayerRuntimeControllerStreams.kt` | 9 | branchement | Épisode suivant : contrôle d'identité (saison / épisode) | `À VÉRIFIER` |
 | `ui/screens/settings/UiDiagnosticsSettingsRow.kt` | 3 | branchement | Ligne « Iris intro » : fichier choisi (4K60 / 1080p) et chemin de rendu | non |
 | `ui/v2/components/V2Wordmark.kt` | 34 | réécriture | Logo Iris (pack v2) | non |
-| `data/local/V2AppearancePreferenceStore.kt` | 24 | défaut + branchement | Défauts d'apparence Iris (dont la taille de l'interface), sans écraser un réglage existant | **oui** |
+| `data/local/V2AppearancePreferenceStore.kt` | 30 | défaut + branchement | Défauts d'apparence Iris (Pure Black, navigation en haut, Frost Clear, taille de l'interface), sans écraser un réglage existant. **16/12** : les migrations d'Arc (`keepPreviousDefaults`, `keepOlderBackupLook`, `backupDefaults`) écrivent Pure Black au lieu de Cinematic/Liquid Glass ; `startOnClear` neutralisé ; focus Glow et verre accent gardés (anciens défauts d'Arc = rendu validé sur la télé) | **oui** |
 | `ui/screens/library/LibraryScreen.kt` | 19 | branchement | Calendrier depuis la bibliothèque | non |
 | `ui/screens/home/HomeScreen.kt` | 16 | aiguillage | L'accueil devient `IrisHomeRoute` | non |
 | `ui/screens/account/AuthQrSignInScreen.kt` | 14 | réécriture | Restes de la marque Arc | **oui** |
 | `ui/screens/settings/V2PreferenceControls.kt` | 13 | branchement | Réglages Iris (langue, apparence) | non |
-| `ui/components/Synopsis.kt` | 12 | réécriture | Proportions de la maquette 02 | **oui** |
+| `ui/components/Synopsis.kt` | 12 | réécriture | Proportions de la maquette 02 (16/12 : reposées sur la mesure de texte d'Arc, variable locale `bodyStyle`) | **oui** |
 | `core/stream/SourcePrefetchSignal.kt` | 14 | branchement | Signal de version recommandée ; « aucun lien » pour « Me prévenir » | non |
 | `domain/model/CustomThemeColors.kt` | 11 | défaut | Couleurs Iris | non |
 | `domain/model/LandscapePosterScope.kt` | 10 | défaut | Cartes paysage par défaut | non |
@@ -49,11 +62,12 @@ Légende du **type** de modification :
 | `ui/navigation/Screen.kt` | 14 | branchement | Déclaration des routes Iris (dont `iris_saga/{sagaKey}`, `iris_tonight/{envie}`) | non |
 | `core/scout/ScoutPicksFinder.kt` | 4 | branchement | `discoverMovies` : le moteur de Scout pour les films de « Ce soir » (maquettes 15/16) | non |
 | `domain/model/ThemeAccess.kt` | 4 | défaut | Thème Iris accessible | **oui** |
+| `data/local/ThemeDataStore.kt` | 2 | défaut | **16/12** : la migration d'Arc n'écrit plus le thème GLASS (qui serait ensuite passé en Silver) : sans thème, Iris garde son doré | — |
 | `core/player/AutoPlaySelection.kt` | 9 | branchement | Version recommandée sans lecture automatique ; contrôle d'identité (un lien d'un autre titre n'est pas lancé) | non |
 | `ui/screens/detail/MetaDetailsUiState.kt` | 2 | branchement | Champ exposé à la fiche Iris | non |
 | `data/local/LayoutPreferenceDataStore.kt` | 2 | défaut | Cartes paysage par défaut | non |
 | `data/local/ScoutStore.kt` | 9 | défaut | Scout : onglet du menu, rangées d'accueil et « Comment c'était ? » éteints par défaut (`IRIS_SCOUT_EXTRAS_DEFAULT`, 15/12), sauf « Parce que vous avez regardé » qui reste allumée | à voir |
-| `ui/screens/settings/ThemeSettingsScreen.kt` | 1 | branchement | Entrée apparence Iris | **oui** |
+| `ui/screens/settings/ThemeSettingsScreen.kt` | 2 | branchement | Entrée apparence Iris, et sa place dans `AppearanceV2ItemOrder` (16/12 : manquait, `AppearanceItemOrderTest` d'Arc l'aurait vu) | **oui** |
 | `ui/screens/home/ModernHomeModels.kt` | 1 | défaut | Suffixe de type retiré | non |
 | `NuvioApplication.kt` | 1 | branchement | Chargement des préférences de langue Iris | non |
 | `app/src/full/…/updater/UpdateViewModel.kt` | 7 | réécriture | Mise à jour proposée au lancement | non |

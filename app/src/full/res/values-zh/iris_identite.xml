@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">来自 GitHub 上 Nuvio Iris 发布版本的更新。</string>
+    <string name="addon_install_notice">插件由其他人制作，并非 Iris。你安装和播放的内容由你自己负责。</string>
     <string name="advanced_poster_updates_every_start">每次启动 Iris 时</string>
     <string name="advanced_quiet_for_launchers_subtitle">当此设备上唯一的无障碍服务属于 Projectivy 等启动器时，Iris 不再向其描述自身屏幕内容，滚动更流畅。TalkBack 等屏幕阅读器始终获得完整屏幕内容。</string>
+    <string name="ai_subs_consent_body_openrouter">英语字幕文本、片名和演职员姓名会通过您的密钥，经由 OpenRouter 发送给 OpenAI 或 Google（由 Iris 按语言选择）。Iris 只使用不保留数据的服务商。不会发送声音，也不会发送任何关于您的信息。AI 翻译可能有误。</string>
     <string name="ai_subs_stop_failing">AI 翻译已停止：服务一直返回 Iris 无法使用的回答</string>
     <string name="appearance_app_icon_confirmation_message">切换到%1$s后，Nuvio Iris 将以新图标重新启动。主屏幕可能需要几秒钟才会显示，电视横幅可能需要重启设备后才会更新。选择“确定”继续。</string>
     <string name="appearance_launcher_artwork_subtitle">选择 Nuvio Iris 在电视主屏幕上的外观</string>
@@ -37,6 +39,7 @@
     <string name="heavy_setup_notice_body_streams">每次开始播放时，Nuvio Iris 都会同时向 %1$d 个扩展请求来源。这台设备只有 %2$s 内存，超出了它能轻松应付的范围。</string>
     <string name="heavy_setup_notice_effect_catalogues">因此首页可能加载较慢，Iris 有时也可能卡住。移除不用的扩展会让一切更快。</string>
     <string name="heavy_setup_notice_effect_streams">因此来源列表可能填充较慢，Iris 有时也可能卡住。关闭很少使用的扩展会让一切更快。</string>
+    <string name="layout_detail_button_labels_sub">在 Iris 外观下，在详情页的每个按钮上显示名称，或仅在选中的按钮上显示。</string>
     <string name="layout_episode_synopsis_under_row_sub">在 Iris 外观下，在剧集行下方显示焦点所在剧集的简介。</string>
     <string name="licenses_attributions_media_servers_body">Nuvio Iris 连接至您自己的 Jellyfin、Emby、Silo 或 Plex 服务器。其名称和标志归各自所有者所有。Nuvio Iris 与 Jellyfin、Emby 或 Silo 无关联或未经其认可。</string>
     <string name="licenses_attributions_sources_body">Nuvio Iris 是一款媒体播放器。它不含任何电影、剧集、频道或视频流，也不托管、提供或链接到任何此类内容。您播放的所有内容都来自您自行选择连接的来源：您自己的媒体服务器、您在其他服务中的账户，或您安装的扩展或插件。这些来源由他人制作和运营，Nuvio Iris 不控制、不审查也不认可它们。您有责任确保自己有权播放所播放的内容，并确保您的使用符合您所在地的法律。</string>
@@ -52,19 +55,30 @@
     <string name="playback_afr_other_sizes_sub">如果电视在此分辨率下没有匹配的刷新率，Iris 可切换到有匹配刷新率的分辨率，例如 4K 24 Hz。绝不低于视频分辨率。停止播放后恢复常用分辨率。</string>
     <string name="playback_afr_seamless_switch_sub">您的电视可以在不完整切换模式的情况下更改刷新率。影片开始时不会黑屏，但在某些设备上画面会不够流畅均匀。关闭：Iris 会完整切换模式。</string>
     <string name="playback_release_decoder_on_background_sub">Nuvio Iris 转入后台时释放视频解码器。如果返回应用后播放因解码器错误而失败，请开启。返回时播放器会重新加载，屏保之后也一样</string>
+    <string name="player_check_slow">当前传输速度约为 %1$s，而这部影片需要约 %2$s 才能不中断地播放。Iris 无法让它传输得更快。请尝试其他来源，或选择更小的版本，例如 1080p。</string>
+    <string name="player_check_slow_everywhere">最近 %1$d 个来源分别来自不同的服务器，速度都在 %2$s 或以下，而这部影片需要约 %3$s。当每个服务器都这么慢时，瓶颈通常在网络连接或 Wi-Fi，而不是 Iris。请选择更小的版本，例如 1080p 或 WEB。</string>
+    <string name="player_check_torrent_dead">在 %1$d 秒内，没有人发送这个种子的任何数据。问题出在种子，而不是 Iris。请尝试做种更多的来源，或 Debrid 来源。</string>
     <string name="player_dts_hd_decoding_notice">无损 DTS-HD 输出已停止工作，因此 Nuvio Iris 正在自行解码此内容的音频。</string>
+    <string name="player_error_card_bandwidth">此来源的服务器表示其带宽暂时已用完（错误 %1$d）。问题出在来源端，而不是 Iris。请尝试其他来源，或稍后再试此来源。</string>
     <string name="player_error_card_blocked">此来源的服务器拒绝了该链接（错误 %1$d）。问题出在来源一方，而不是 Iris。请尝试其他来源。</string>
-    <string name="player_error_card_box">此文件为 %1$s，超出了此设备视频芯片的播放能力。问题出在设备一方，而不是 Iris。请选择该标题的其他版本，例如 4K 或 1080p。</string>
-    <string name="player_error_card_box_no_detail">此文件的视频格式超出了此设备视频芯片的播放能力。问题出在设备一方，而不是 Iris。请选择该标题的其他版本，例如 4K 或 1080p。</string>
+    <string name="player_error_card_box">此文件为 %1$s，超出了此设备视频芯片的播放能力。问题出在设备一方，而不是 Iris。请选择该标题的其他版本。</string>
+    <string name="player_error_card_box_hi10p">此文件使用 10-bit H.264，这是一种少见的格式，大多数电视设备的视频芯片无法播放。问题出在设备一方，而不是 Iris。请选择该标题的标准版本（HEVC Main 10 或 8 位 H.264）。</string>
+    <string name="player_error_card_box_large">此文件为 %1$s，超出了此设备视频芯片的播放能力。问题出在设备一方，而不是 Iris。请选择该标题的 1080p 版本。</string>
+    <string name="player_error_card_box_no_detail">此文件的视频格式超出了此设备视频芯片的播放能力。问题出在设备一方，而不是 Iris。请选择该标题的其他版本。</string>
+    <string name="player_error_card_box_rext">此文件使用 HEVC Range Extensions，这是一种少见的格式，大多数电视设备的视频芯片无法播放。问题出在设备一方，而不是 Iris。请选择该标题的标准版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_rext_slow">此文件使用 HEVC Range Extensions，这是一种少见的格式，大多数电视设备的视频芯片无法播放。而且这台设备太慢，无法用软件解码播放。问题出在设备一方，而不是 Iris。请选择该标题的标准版本（HEVC Main 10 或 H.264）。</string>
+    <string name="player_error_card_box_software">这台设备没有用于 %1$s 的视频芯片，因此画面必须用软件解码，而这台设备的速度不够。问题出在设备，而不是 Iris。请选择其他格式的版本，例如 H.264。</string>
+    <string name="player_error_card_empty_playlist">此来源的服务器返回了空的播放列表，因此没有可播放的内容。问题出在来源端，而不是 Iris。请尝试其他来源，或稍后再试此来源。</string>
     <string name="player_error_card_fault">此来源的服务器返回了错误（%1$d）。问题出在来源一方，而不是 Iris。请尝试其他来源，或稍后再试此来源。</string>
     <string name="player_error_card_gone">服务器表示此文件已不存在（错误 %1$d）。问题出在来源一方，而不是 Iris。请尝试其他来源。</string>
     <string name="player_error_card_incomplete">提供方只有此文件的 %1$s，而播放需要的部分并不存在。问题出在提供方，而不是 Iris。请选择其他来源。</string>
     <string name="player_error_card_limit">此服务要求 Iris 放慢请求速度。问题出在服务一方，而不是 Iris。请稍等片刻再试，或选择其他服务器的来源。</string>
+    <string name="player_error_card_limit_wait">此服务要求 Iris 等待 %1$s 后再重试。问题出在服务端，而不是 Iris。请选择其他服务器的来源，或稍后再试此来源。</string>
     <string name="player_error_card_no_ranges">此来源的服务器只能从头发送影片，因此 Iris 无法读取影片的索引。问题出在来源一方，而不是 Iris。重新播放即可从头观看（无法快进或快退），或尝试其他来源。</string>
     <string name="player_error_card_not_video">服务器发送的内容不是视频，通常是网页或压缩包。问题出在来源一方，而不是 Iris。请尝试其他来源。</string>
     <string name="player_error_card_notice">扩展或 Debrid 服务发来了一段简短的通知视频，而不是正片。这通常表示文件尚未准备好、您的账户已达到上限，或登录已过期。问题出在扩展一方，而不是 Iris。请检查扩展或您的 Debrid 账户，或尝试其他来源。</string>
     <string name="player_error_card_silent">此来源的服务器在 %1$d 秒内没有发送任何视频。问题出在来源一方，而不是 Iris。请尝试其他来源，或稍后再试此来源。</string>
-    <string name="player_error_card_slow">Iris 在 %2$d 秒内收到 %1$s，约 %3$s。这部影片需要约 %4$s 才能不中断地播放。问题出在来源一方，而不是 Iris。请尝试其他来源。</string>
+    <string name="player_error_card_slow">Iris 在 %2$d 秒内收到 %1$s，约 %3$s。这部影片需要约 %4$s 才能不中断地播放。Iris 无法让它传输得更快。请尝试其他来源，或选择更小的版本，例如 1080p。</string>
     <string name="player_error_card_uncached">此来源标记为 Uncached：Debrid 服务尚未准备好该文件，因此无法发送视频。问题出在服务一方，而不是 Iris。请选择已缓存的来源，或稍后再试此来源。</string>
     <string name="player_error_card_unreachable_title">Iris 无法连接到来源</string>
     <string name="player_error_card_unreadable_title">Iris 无法读取此文件的画面</string>
@@ -74,6 +88,7 @@
     <string name="plex_remote_pass_needed">Plex 不允许在家以外播放此内容。在 Nuvio Iris 这类应用中，需要服务器有 Plex Pass，或您有 Remote Watch Pass。在家播放免费。</string>
     <string name="plex_sign_in_subtitle">无需服务器地址：登录后 Nuvio Iris 会找到您的 Plex 服务器。</string>
     <string name="plex_users_subtitle">您的 Plex 账户有 Plex Home 用户。Nuvio Iris 会将您选择的用户用于 %1$s 上的观看进度、已观看标记和继续观看。之后可在服务器页面中更改。</string>
+    <string name="plugin_install_notice">扩展由其他人制作，并非 Iris。你安装和播放的内容由你自己负责。</string>
     <string name="profile_pin_ask_not_start">Iris 启动时不询问</string>
     <string name="profile_pin_ask_not_start_sub">开启“记住上次使用的个人资料”后，Iris 会直接打开 %1$s。从个人资料列表中选择 %1$s 时仍会询问。</string>
     <string name="qms_hint_body_qms_v2">Iris 请求了 %1$s Hz。您的电视在没有完整切换的情况下改变了刷新率 (QMS)，现在以 %2$s Hz 运行。%3$s</string>
@@ -83,6 +98,7 @@
     <string name="rating_limit_party_unrated">派对正在观看 %1$s，Iris 无法核实其分级。%2$s 的限制为 %3$s。</string>
     <string name="rating_limit_play_unrated">Iris 找不到 %1$s 的分级。%2$s 的限制为 %3$s。</string>
     <string name="report_check_blocked_hint">此来源目前无法使用。Iris 无法修复这个问题，所以无需报告。请尝试其他来源。</string>
+    <string name="report_check_blocked_hint_here">Iris 无法修复这个问题，所以无需报告。</string>
     <string name="report_check_blocked_hint_notice">此来源目前无法使用。Iris 无法修复这个问题，所以无需报告。请检查您的扩展或 Debrid 账户，或尝试其他来源。</string>
     <string name="report_check_box_runtime">在这台设备上，Iris 反复在 Android 自身的内存管理中关闭，每次位置都不同。这通常说明问题在设备本身（内存或系统软件）。请拔掉电源一分钟，并检查系统更新。如果其他应用也会自行关闭，设备可能有故障。</string>
     <string name="report_check_hint">这看起来是 Iris 之外的问题，提交报告无法解决。请先试试以下方法。</string>
@@ -125,6 +141,8 @@
     <string name="report_status_outside">非 Iris 导致</string>
     <string name="report_steps_not_followed">此报告是在 Iris 能够跟进报告之前发送的，因此这里不显示其状态。</string>
     <string name="report_steps_outside">原因不在 Iris：可能是来源、扩展、Debrid 或媒体服务器，或设备本身。最好的下一步是换一个来源，或查看扩展或服务自己的帮助。</string>
+    <string name="scout_ai_openrouter_choice">Iris 会为每项任务选用经过测试的 AI，并保持更新。你只需为实际用量向 OpenRouter 付费。</string>
+    <string name="scout_ai_openrouter_line">一个密钥搞定所有功能。Iris 为每项任务挑选最合适的 AI</string>
     <string name="scout_question_error_model">这个模型已不可用。Iris 更新后会换成新的，或者使用其他服务。</string>
     <string name="scout_question_mic_permission">Iris 需要麦克风才能聆听。或者输入你的问题。</string>
     <string name="scout_use_ratings_sub">你在追踪服务上的评分会在这里变成拇指：9 或 10 分为超爱，6 到 8 分为喜欢，1 到 4 分为不适合我。你在 Iris 中按下的拇指始终优先。</string>

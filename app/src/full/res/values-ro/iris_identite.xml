@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Actualizări din versiunile Nuvio Iris de pe GitHub.</string>
+    <string name="addon_install_notice">Suplimentele sunt create de alte persoane, nu de Iris. Ce instalați și redați este responsabilitatea dvs.</string>
     <string name="advanced_poster_updates_every_start">La fiecare pornire a Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">Când singurul serviciu de accesibilitate de pe acest dispozitiv aparține unui launcher precum Projectivy, Iris nu îi mai descrie ecranul său, așa că derularea este mai fluidă. Cititoarele de ecran precum TalkBack primesc mereu ecranul complet.</string>
+    <string name="ai_subs_consent_body_openrouter">Textul subtitrării în engleză, titlul și numele distribuției sunt trimise prin OpenRouter către OpenAI sau Google, în funcție de ce alege Iris pentru limbă, cu cheia ta. Iris folosește doar furnizori care nu păstrează date. Nu se trimite sunet și nimic despre tine. Traducerile cu IA pot fi greșite.</string>
     <string name="ai_subs_stop_failing">Traducere cu IA oprită: serviciul a continuat să dea răspunsuri pe care Iris nu le-a putut folosi</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Trecerea la %1$s repornește Nuvio Iris cu noua pictogramă. Ecranul de pornire o poate afișa după câteva secunde, iar bannerul TV poate necesita repornirea dispozitivului. Selectează OK pentru a continua.</string>
@@ -38,6 +40,7 @@
     <string name="heavy_setup_notice_body_streams">De fiecare dată când pornești redarea, Nuvio Iris cere surse de la %1$d add-onuri deodată. Acest dispozitiv are doar %2$s de memorie, iar asta e mai mult decât poate duce comod.</string>
     <string name="heavy_setup_notice_effect_catalogues">De aceea Acasă se poate încărca greu și Iris se poate bloca uneori. Dacă elimini add-onurile pe care nu le folosești, totul va merge mai repede.</string>
     <string name="heavy_setup_notice_effect_streams">De aceea lista de surse se poate umple greu și Iris se poate bloca uneori. Dacă dezactivezi add-onurile pe care le folosești rar, totul va merge mai repede.</string>
+    <string name="layout_detail_button_labels_sub">Afișează numele pe fiecare buton al paginii de detalii în aspectul Iris sau doar pe cel selectat.</string>
     <string name="layout_episode_synopsis_under_row_sub">Afișează sinopsisul episodului selectat sub rândul de episoade în aspectul Iris.</string>
     <string name="layout_selection_welcome">Bine ai venit la Nuvio Iris</string>
     <string name="licenses_attributions_media_servers_body">Nuvio Iris se conectează la propriul tău server Jellyfin, Emby, Silo sau Plex. Numele și siglele aparțin proprietarilor lor. Nuvio Iris nu este afiliat cu Jellyfin, Emby sau Silo și nu este susținut de acestea.</string>
@@ -54,19 +57,30 @@
     <string name="playback_afr_other_sizes_sub">Dacă televizorul nu are o frecvență potrivită la această rezoluție, Iris poate trece la una care are, de exemplu 4K la 24 Hz. Niciodată sub video. Rezoluția obișnuită revine când opriți.</string>
     <string name="playback_afr_seamless_switch_sub">Televizorul tău poate schimba frecvența fără o schimbare completă de mod. Filmele pornesc fără ecran negru, dar pe unele dispozitive imaginea curge mai puțin uniform. Oprit: Iris face o schimbare completă de mod.</string>
     <string name="playback_release_decoder_on_background_sub">Eliberează decodorul video când Nuvio Iris trece în fundal. Activează dacă redarea eșuează cu o eroare de decodor după revenirea în aplicație. Playerul se reîncarcă la revenire, inclusiv după screensaver</string>
+    <string name="player_check_slow">Sosește cu aproximativ %1$s, iar acest film are nevoie de aproximativ %2$s ca să ruleze fără opriri. Iris nu îl poate face să sosească mai repede. Încearcă altă sursă sau o copie mai mică, de exemplu 1080p.</string>
+    <string name="player_check_slow_everywhere">Ultimele %1$d surse, fiecare de pe alt server, au sosit toate cu %2$s sau mai puțin, iar acest film are nevoie de aproximativ %3$s. Când toate serverele sunt atât de lente, limita este de obicei conexiunea la internet sau Wi-Fi-ul, nu Iris. Alege o copie mai mică, de exemplu 1080p sau WEB.</string>
+    <string name="player_check_torrent_dead">Timp de %1$d secunde nimeni nu a trimis nimic din acest torrent. Cauza este torrentul, nu Iris. Încearcă o sursă cu mai mulți seederi sau o sursă Debrid.</string>
     <string name="player_dts_hd_decoding_notice">Ieșirea DTS-HD lossless a încetat să funcționeze, așa că Nuvio Iris decodează singur sunetul acestui titlu.</string>
+    <string name="player_error_card_bandwidth">Serverul acestei surse spune că și-a epuizat lățimea de bandă deocamdată (eroarea %1$d). Cauza este sursa, nu Iris. Încearcă altă sursă sau încearcă aceasta mai târziu.</string>
     <string name="player_error_card_blocked">Serverul acestei surse a refuzat linkul (eroare %1$d). Asta vine de la sursă, nu de la Iris. Încearcă altă sursă.</string>
-    <string name="player_error_card_box">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Iris. Alege altă copie a titlului, de exemplu 4K sau 1080p.</string>
-    <string name="player_error_card_box_no_detail">Formatul video al acestui fișier depășește ce poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Iris. Alege altă copie a titlului, de exemplu 4K sau 1080p.</string>
+    <string name="player_error_card_box">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Iris. Alege altă copie a titlului.</string>
+    <string name="player_error_card_box_hi10p">Acest fișier folosește 10-bit H.264, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. Asta vine de la dispozitiv, nu de la Iris. Alege o copie standard a titlului (HEVC Main 10 sau H.264 pe 8 biți).</string>
+    <string name="player_error_card_box_large">Acest fișier este %1$s, mai mult decât poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Iris. Alege o copie a titlului în 1080p.</string>
+    <string name="player_error_card_box_no_detail">Formatul video al acestui fișier depășește ce poate reda cipul video al acestui dispozitiv. Asta vine de la dispozitiv, nu de la Iris. Alege altă copie a titlului.</string>
+    <string name="player_error_card_box_rext">Acest fișier folosește HEVC Range Extensions, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. Asta vine de la dispozitiv, nu de la Iris. Alege o copie standard a titlului (HEVC Main 10 sau H.264).</string>
+    <string name="player_error_card_box_rext_slow">Acest fișier folosește HEVC Range Extensions, un format neobișnuit pe care cipul video al majorității dispozitivelor TV nu îl poate reda. În plus, acest dispozitiv este prea lent pentru a-l reda prin software. Asta vine de la dispozitiv, nu de la Iris. Alege o copie standard a titlului (HEVC Main 10 sau H.264).</string>
+    <string name="player_error_card_box_software">Acest dispozitiv nu are cip video pentru %1$s, așa că imaginea trebuie decodată software, iar acest dispozitiv este prea lent pentru asta. Cauza este dispozitivul, nu Iris. Alege altă copie într-un alt format, de exemplu H.264.</string>
+    <string name="player_error_card_empty_playlist">Serverul acestei surse a răspuns cu o listă de redare goală, deci nu există nimic de redat. Cauza este sursa, nu Iris. Încearcă altă sursă sau încearcă aceasta mai târziu.</string>
     <string name="player_error_card_fault">Serverul acestei surse a răspuns cu o eroare (%1$d). Asta vine de la sursă, nu de la Iris. Încearcă altă sursă sau reîncearcă această sursă mai târziu.</string>
     <string name="player_error_card_gone">Serverul spune că acest fișier nu mai există (eroare %1$d). Asta vine de la sursă, nu de la Iris. Încearcă altă sursă.</string>
     <string name="player_error_card_incomplete">Furnizorul are doar %1$s din acest fișier, iar redarea are nevoie de o parte care lipsește. Problema vine de la furnizor, nu de la Iris. Alegeți altă sursă.</string>
     <string name="player_error_card_limit">Acest serviciu îi cere lui Iris să încetinească. Asta vine de la serviciu, nu de la Iris. Așteaptă puțin înainte să încerci din nou sau alege o sursă de pe alt server.</string>
+    <string name="player_error_card_limit_wait">Acest serviciu îi cere lui Iris să aștepte %1$s înainte de a încerca din nou. Cauza este serviciul, nu Iris. Alege o sursă de pe alt server sau încearcă aceasta mai târziu.</string>
     <string name="player_error_card_no_ranges">Serverul acestei surse trimite filmul doar de la început, așa că Iris nu a putut citi indexul filmului. Problema vine de la sursă, nu de la Iris. Redați-l din nou pentru a-l viziona de la început (derularea nu va funcționa) sau încercați altă sursă.</string>
     <string name="player_error_card_not_video">Serverul a trimis ceva ce nu este un video, adesea o pagină web sau o arhivă. Asta vine de la sursă, nu de la Iris. Încearcă altă sursă.</string>
     <string name="player_error_card_notice">În locul filmului, add-onul sau serviciul Debrid a trimis un scurt videoclip cu un anunț. De obicei înseamnă că fișierul nu este încă gata, că contul tău a atins o limită sau că o autentificare a expirat. Asta vine de la add-on, nu de la Iris. Verifică add-onul sau contul tău Debrid ori încearcă altă sursă.</string>
     <string name="player_error_card_silent">Serverul acestei surse nu a trimis niciun video timp de %1$d s. Asta vine de la sursă, nu de la Iris. Încearcă altă sursă sau reîncearcă această sursă mai târziu.</string>
-    <string name="player_error_card_slow">Iris a primit %1$s în %2$d s, aproximativ %3$s. Acest film are nevoie de aproximativ %4$s ca să ruleze fără opriri. Asta vine de la sursă, nu de la Iris. Încearcă altă sursă.</string>
+    <string name="player_error_card_slow">Iris a primit %1$s în %2$d s, aproximativ %3$s. Acest film are nevoie de aproximativ %4$s ca să ruleze fără opriri. Iris nu îl poate face să sosească mai repede. Încearcă altă sursă sau o copie mai mică, de exemplu 1080p.</string>
     <string name="player_error_card_uncached">Această sursă este marcată Uncached: serviciul Debrid nu are încă fișierul pregătit, așa că nu poate trimite videoclipul. Asta vine de la serviciu, nu de la Iris. Alege o sursă din cache sau încearcă din nou mai târziu.</string>
     <string name="player_error_card_unreachable_title">Iris nu a putut contacta sursa</string>
     <string name="player_error_card_unreadable_title">Iris nu poate citi imaginea acestui fișier</string>
@@ -76,6 +90,7 @@
     <string name="plex_remote_pass_needed">Plex nu redă asta departe de casă. În aplicații ca Nuvio Iris e nevoie de Plex Pass pe server sau de un Remote Watch Pass pentru tine. Acasă se redă gratuit.</string>
     <string name="plex_sign_in_subtitle">Nu ai nevoie de adresa serverului: Nuvio Iris îți găsește serverele Plex după ce te conectezi.</string>
     <string name="plex_users_subtitle">Contul tău Plex are utilizatori Plex Home. Nuvio Iris folosește utilizatorul ales pentru progres, marcajele de vizionat și Continuă vizionarea pe %1$s. Îl poți schimba mai târziu pe pagina serverului.</string>
+    <string name="plugin_install_notice">Pluginurile sunt create de alte persoane, nu de Iris. Ce instalați și redați este responsabilitatea dvs.</string>
     <string name="plugin_synced_message">Pluginurile lor rulează în Iris și unele ar putea citi cheile conturilor tale. Elimină orice depozit pe care nu îl recunoști.</string>
     <string name="plugin_trust_message">Pluginurile dintr-un depozit rulează în Iris. Unele au același acces ca aplicația însăși și ar putea citi cheile tale pentru debrid, Trakt și alte conturi.</string>
     <string name="profile_pin_ask_not_start">Nu la pornirea Iris</string>
@@ -87,6 +102,7 @@
     <string name="rating_limit_party_unrated">La petrecere se urmărește %1$s, fără o clasificare pe care Iris o poate verifica. Limita pentru %2$s este %3$s.</string>
     <string name="rating_limit_play_unrated">Iris nu găsește o clasificare pentru %1$s. Limita pentru %2$s este %3$s.</string>
     <string name="report_check_blocked_hint">Această sursă nu funcționează acum. Iris nu poate rezolva asta, așa că nu e nevoie să o raportezi. Încearcă altă sursă.</string>
+    <string name="report_check_blocked_hint_here">Iris nu poate rezolva asta, așa că nu e nevoie să o raportezi.</string>
     <string name="report_check_blocked_hint_notice">Această sursă nu funcționează acum. Iris nu poate rezolva asta, așa că nu e nevoie să o raportezi. Verifică add-onul ori contul tău Debrid sau încearcă altă sursă.</string>
     <string name="report_check_box_runtime">Iris tot se închide în interiorul gestionării memoriei din Android pe acest dispozitiv, de fiecare dată în alt loc. De obicei asta indică dispozitivul însuși (memoria sau software-ul de sistem). Scoate-l din priză un minut și caută o actualizare de sistem. Dacă și alte aplicații se închid singure, dispozitivul poate fi defect.</string>
     <string name="report_check_hint">Pare o problemă din afara Iris, așa că un raport nu o poate rezolva. Iată ce poți încerca mai întâi.</string>
@@ -131,6 +147,8 @@
     <string name="report_status_outside">Nu e cauzat de Iris</string>
     <string name="report_steps_not_followed">Acest raport a fost trimis înainte ca Iris să poată urmări rapoartele, așa că starea lui nu apare aici.</string>
     <string name="report_steps_outside">Cauza este în afara Iris: sursa, add-onul, serverul debrid sau media ori dispozitivul însuși. O altă sursă, sau ajutorul add-onului ori al serviciului, este cel mai bun pas următor.</string>
+    <string name="scout_ai_openrouter_choice">Iris alege o IA testată pentru fiecare sarcină și o ține la zi. Plătești OpenRouter doar ce folosești.</string>
+    <string name="scout_ai_openrouter_line">O singură cheie pentru tot. Iris alege cea mai bună IA pentru fiecare sarcină</string>
     <string name="scout_question_error_model">Acest model nu mai este disponibil. O actualizare Iris va aduce unul nou, sau folosește alt serviciu.</string>
     <string name="scout_question_mic_permission">Iris are nevoie de microfon ca să asculte. Sau scrie întrebarea.</string>
     <string name="scout_use_ratings_sub">Evaluările date pe trackerele tale devin aici degete: 9 sau 10 înseamnă Ador, între 6 și 8 Îmi place, între 1 și 4 Nu e pentru mine. Un deget apăsat în Iris are mereu prioritate.</string>

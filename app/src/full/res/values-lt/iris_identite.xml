@@ -2,8 +2,10 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Atnaujinimai iš Nuvio Iris leidimų GitHub.</string>
+    <string name="addon_install_notice">Priedus kuria kiti žmonės, ne Iris. Už tai, ką įdiegiate ir paleidžiate, atsakote jūs.</string>
     <string name="advanced_poster_updates_every_start">Kaskart paleidus Iris</string>
     <string name="advanced_quiet_for_launchers_subtitle">Kai vienintelė pritaikymo neįgaliesiems paslauga šiame įrenginyje priklauso paleidikliui, pvz., Projectivy, Iris nustoja jai aprašinėti savo ekraną, todėl slinkimas sklandesnis. Ekrano skaitytuvai, pvz., TalkBack, visada gauna visą ekraną.</string>
+    <string name="ai_subs_consent_body_openrouter">Angliškų subtitrų tekstas, pavadinimas ir aktorių vardai su jūsų raktu per OpenRouter siunčiami į OpenAI arba Google, priklausomai nuo to, ką Iris parenka kalbai. Iris naudoja tik teikėjus, kurie nesaugo duomenų. Garsas nesiunčiamas, kaip ir jokia informacija apie jus. DI vertimai gali būti netikslūs.</string>
     <string name="ai_subs_stop_failing">DI vertimas sustabdytas: paslauga nuolat grąžino atsakymus, kurių Iris negalėjo naudoti</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">Pasirinkus %1$s, Nuvio Iris bus paleista iš naujo su nauja piktograma. Pradiniame ekrane ji gali atsirasti po kelių sekundžių, o TV baneriui gali reikėti iš naujo paleisti įrenginį. Pasirinkite „Gerai“, kad tęstumėte.</string>
@@ -41,6 +43,7 @@
     <string name="heavy_setup_notice_body_streams">Kaskart paspaudus Leisti, Nuvio Iris vienu metu prašo srautų iš %1$d priedų. Šis įrenginys turi tik %2$s atminties, ir tai daugiau, nei jis gali patogiai apdoroti.</string>
     <string name="heavy_setup_notice_effect_catalogues">Todėl pradinis ekranas gali ilgai įsikelti, o Iris kartais gali užstrigti. Pašalinus nenaudojamus priedus, viskas veiks greičiau.</string>
     <string name="heavy_setup_notice_effect_streams">Todėl srautų sąrašas gali lėtai pildytis, o Iris kartais gali užstrigti. Išjungus retai naudojamus priedus, viskas veiks greičiau.</string>
+    <string name="layout_detail_button_labels_sub">Rodyti pavadinimą ant kiekvieno išsamios informacijos puslapio mygtuko Iris išvaizdoje arba tik ant pasirinkto.</string>
     <string name="layout_episode_synopsis_under_row_sub">Rodyti fokusuojamos serijos aprašymą po serijų eilute Iris išvaizdoje.</string>
     <string name="layout_selection_welcome">Sveiki atvykę į Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">„Nuvio Iris“ naudoja IMDb nekomercinius duomenų rinkinius, įskaitant title.ratings.tsv.gz, IMDb įvertinimams ir balsų skaičiui. Informaciją suteikė IMDb (https://www.imdb.com). Naudojama gavus leidimą. Pagal IMDb sąlygas duomenys skirti asmeniniam ir nekomerciniam naudojimui.</string>
@@ -70,19 +73,30 @@
     <string name="playback_engine_mvplayer_desc">Naudoja libmpv su „Nuvio Iris“ ekraniniais valdikliais. Eksperimentinis.</string>
     <string name="playback_player_internal_desc">Naudoti integruotą „Nuvio Iris“ grotuvą</string>
     <string name="playback_release_decoder_on_background_sub">Atlaisvina vaizdo dekoderį, kai Nuvio Iris pereina į foną. Įjunkite, jei grįžus į programą atkūrimas nutrūksta su dekoderio klaida. Grįžus grotuvas įkeliamas iš naujo, taip pat ir po ekrano užsklandos</string>
+    <string name="player_check_slow">Jis atkeliauja maždaug %1$s greičiu, o šiam filmui reikia maždaug %2$s, kad rodytų nesustodamas. Iris negali jo pagreitinti. Pabandykite kitą šaltinį arba mažesnę kopiją, pvz., 1080p.</string>
+    <string name="player_check_slow_everywhere">Paskutiniai šaltiniai (%1$d), kiekvienas iš kito serverio, atkeliavo %2$s ar mažesniu greičiu, o šiam filmui reikia maždaug %3$s. Kai visi serveriai tokie lėti, riba dažniausiai yra interneto ryšys arba Wi-Fi, o ne Iris. Pasirinkite mažesnę kopiją, pvz., 1080p ar WEB.</string>
+    <string name="player_check_torrent_dead">%1$d s niekas neatsiuntė nė dalies šio torrento. Priežastis yra torrentas, o ne Iris. Pabandykite šaltinį su daugiau seedų arba Debrid šaltinį.</string>
     <string name="player_dts_hd_decoding_notice">Nenuostolinga DTS-HD išvestis nustojo veikti, todėl „Nuvio Iris“ pats dekoduoja šio turinio garsą.</string>
+    <string name="player_error_card_bandwidth">Šio šaltinio serveris praneša, kad kol kas išnaudojo savo pralaidumą (klaida %1$d). Priežastis yra šaltinis, o ne Iris. Pabandykite kitą šaltinį arba šį vėliau.</string>
     <string name="player_error_card_blocked">Šio šaltinio serveris atmetė nuorodą (klaida %1$d). Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį.</string>
-    <string name="player_error_card_box">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Iris. Pasirinkite kitą šio kūrinio kopiją, pvz., 4K arba 1080p.</string>
-    <string name="player_error_card_box_no_detail">Šio failo vaizdo formatas viršija šio įrenginio vaizdo lusto galimybes. Tai įrenginio problema, ne Iris. Pasirinkite kitą šio kūrinio kopiją, pvz., 4K arba 1080p.</string>
+    <string name="player_error_card_box">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Iris. Pasirinkite kitą šio kūrinio kopiją.</string>
+    <string name="player_error_card_box_hi10p">Šis failas naudoja 10-bit H.264, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Tai įrenginio problema, ne Iris. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba 8 bitų H.264).</string>
+    <string name="player_error_card_box_large">Šis failas yra %1$s, o tai daugiau, nei gali paleisti šio įrenginio vaizdo lustas. Tai įrenginio problema, ne Iris. Pasirinkite šio kūrinio 1080p kopiją.</string>
+    <string name="player_error_card_box_no_detail">Šio failo vaizdo formatas viršija šio įrenginio vaizdo lusto galimybes. Tai įrenginio problema, ne Iris. Pasirinkite kitą šio kūrinio kopiją.</string>
+    <string name="player_error_card_box_rext">Šis failas naudoja HEVC Range Extensions, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Tai įrenginio problema, ne Iris. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba H.264).</string>
+    <string name="player_error_card_box_rext_slow">Šis failas naudoja HEVC Range Extensions, neįprastą formatą, kurio dauguma TV įrenginių vaizdo lustų negali paleisti. Be to, šis įrenginys per lėtas paleisti jį programiškai. Tai įrenginio problema, ne Iris. Pasirinkite standartinę šio kūrinio kopiją (HEVC Main 10 arba H.264).</string>
+    <string name="player_error_card_box_software">Šis įrenginys neturi vaizdo lusto %1$s formatui, todėl vaizdą tenka dekoduoti programiškai, o tam šis įrenginys per lėtas. Priežastis yra įrenginys, o ne Iris. Pasirinkite kitą kopiją kitu formatu, pvz., H.264.</string>
+    <string name="player_error_card_empty_playlist">Šio šaltinio serveris atsakė tuščiu grojaraščiu, todėl nėra ką leisti. Priežastis yra šaltinis, o ne Iris. Pabandykite kitą šaltinį arba šį vėliau.</string>
     <string name="player_error_card_fault">Šio šaltinio serveris atsakė klaida (%1$d). Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį arba bandykite šį vėliau dar kartą.</string>
     <string name="player_error_card_gone">Serveris praneša, kad šio failo nebėra (klaida %1$d). Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį.</string>
     <string name="player_error_card_incomplete">Teikėjas turi tik %1$s šio failo, o atkūrimui reikia trūkstamos dalies. Tai teikėjo, o ne Iris problema. Pasirinkite kitą šaltinį.</string>
     <string name="player_error_card_limit">Ši paslauga prašo Iris sulėtinti tempą. Tai paslaugos problema, ne Iris. Šiek tiek palaukite ir bandykite dar kartą arba pasirinkite šaltinį iš kito serverio.</string>
+    <string name="player_error_card_limit_wait">Ši paslauga prašo Iris palaukti %1$s prieš bandant dar kartą. Priežastis yra paslauga, o ne Iris. Pasirinkite šaltinį iš kito serverio arba šį bandykite vėliau.</string>
     <string name="player_error_card_no_ranges">Šio šaltinio serveris siunčia filmą tik nuo pradžios, todėl Iris negalėjo nuskaityti filmo rodyklės. Tai šaltinio, o ne Iris problema. Paleiskite jį dar kartą, kad žiūrėtumėte nuo pradžios (prasukti nepavyks), arba išbandykite kitą šaltinį.</string>
     <string name="player_error_card_not_video">Serveris atsiuntė ne vaizdo įrašą, o dažnai tinklalapį arba archyvą. Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį.</string>
     <string name="player_error_card_notice">Vietoj filmo priedas arba Debrid paslauga atsiuntė trumpą vaizdo pranešimą. Dažniausiai tai reiškia, kad failas dar neparuoštas, jūsų paskyra pasiekė limitą arba baigėsi prisijungimo galiojimas. Tai priedo problema, ne Iris. Patikrinkite priedą ar savo Debrid paskyrą arba pabandykite kitą šaltinį.</string>
     <string name="player_error_card_silent">Šio šaltinio serveris nesiuntė vaizdo %1$d s. Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį arba bandykite šį vėliau dar kartą.</string>
-    <string name="player_error_card_slow">Iris per %2$d s gavo %1$s, apie %3$s. Kad šis filmas būtų rodomas be sustojimų, reikia apie %4$s. Tai šaltinio problema, ne Iris. Pabandykite kitą šaltinį.</string>
+    <string name="player_error_card_slow">Iris per %2$d s gavo %1$s, apie %3$s. Kad šis filmas būtų rodomas be sustojimų, reikia apie %4$s. Iris negali jo pagreitinti. Pabandykite kitą šaltinį arba mažesnę kopiją, pvz., 1080p.</string>
     <string name="player_error_card_uncached">Šis šaltinis pažymėtas Uncached: Debrid paslauga dar neparuošė failo, todėl negali siųsti vaizdo. Tai paslaugos problema, ne Iris. Pasirinkite talpykloje esantį šaltinį arba bandykite šį vėliau.</string>
     <string name="player_error_card_unreachable_title">Iris nepavyko pasiekti šaltinio</string>
     <string name="player_error_card_unreadable_title">Iris negali perskaityti šio failo vaizdo</string>
@@ -92,6 +106,7 @@
     <string name="plex_remote_pass_needed">Plex neleidžia to žiūrėti ne namuose. Programėlėse kaip Nuvio Iris tam reikia Plex Pass serveryje arba Remote Watch Pass jums. Namuose žiūrėti nemokama.</string>
     <string name="plex_sign_in_subtitle">Serverio adreso nereikia: prisijungus Nuvio Iris suras jūsų Plex serverius.</string>
     <string name="plex_users_subtitle">Jūsų Plex paskyroje yra Plex Home naudotojų. Nuvio Iris naudoja pasirinktą naudotoją eigai, peržiūros žymėms ir „Tęsti žiūrėjimą“ serveryje %1$s. Vėliau jį galite pakeisti serverio puslapyje.</string>
+    <string name="plugin_install_notice">Papildinius kuria kiti žmonės, ne Iris. Už tai, ką įdiegiate ir paleidžiate, atsakote jūs.</string>
     <string name="plugin_synced_message">Jų įskiepiai veikia Iris viduje, o kai kurie galėtų nuskaityti jūsų paskyrų raktus. Pašalinkite bet kurią repozitoriją, kurios neatpažįstate.</string>
     <string name="plugin_trust_message">Repozitorijos įskiepiai veikia Iris viduje. Kai kurie gauna tokią pačią prieigą kaip pati programa ir galėtų nuskaityti jūsų debrid, Trakt ir kitų paskyrų raktus.</string>
     <string name="profile_pin_ask_not_start">Ne paleidžiant Iris</string>
@@ -103,6 +118,7 @@
     <string name="rating_limit_party_unrated">Bendrai žiūrimas kūrinys %1$s, kurio reitingo Iris negali patikrinti. Profilio %2$s riba yra %3$s.</string>
     <string name="rating_limit_play_unrated">Iris neranda kūrinio %1$s reitingo. Profilio %2$s riba yra %3$s.</string>
     <string name="report_check_blocked_hint">Šis šaltinis šiuo metu neveikia. Iris to sutaisyti negali, todėl apie tai pranešti nereikia. Pabandykite kitą šaltinį.</string>
+    <string name="report_check_blocked_hint_here">Iris to sutaisyti negali, todėl apie tai pranešti nereikia.</string>
     <string name="report_check_blocked_hint_notice">Šis šaltinis šiuo metu neveikia. Iris to sutaisyti negali, todėl apie tai pranešti nereikia. Patikrinkite priedą ar Debrid paskyrą arba pabandykite kitą šaltinį.</string>
     <string name="report_check_box_runtime">Iris šiame įrenginyje vis užsidaro pačios Android atminties valdymo viduje, kaskart kitoje vietoje. Paprastai tai rodo patį įrenginį (jo atmintį ar sistemos programinę įrangą). Minutei atjunkite jį nuo maitinimo ir patikrinkite, ar yra sistemos naujinys. Jei ir kitos programos užsidaro pačios, įrenginys gali būti sugedęs.</string>
     <string name="report_check_hint">Panašu, kad problema yra už Iris ribų, todėl pranešimas jos neišspręs. Pirmiausia pabandykite štai ką.</string>
@@ -148,6 +164,8 @@
     <string name="report_status_outside">Ne dėl Iris</string>
     <string name="report_steps_not_followed">Šis pranešimas išsiųstas prieš tai, kai Iris galėjo sekti pranešimus, todėl jo būsena čia nerodoma.</string>
     <string name="report_steps_outside">Priežastis už Iris ribų: šaltinis, priedas, debrid ar medijos serveris arba pats įrenginys. Geriausias kitas žingsnis: kitas šaltinis arba paties priedo ar paslaugos pagalba.</string>
+    <string name="scout_ai_openrouter_choice">Iris kiekvienai užduočiai parenka patikrintą DI ir jį atnaujina. OpenRouter mokate tik už tai, ką naudojate.</string>
+    <string name="scout_ai_openrouter_line">Vienas raktas viskam. Iris kiekvienai užduočiai parenka geriausią DI</string>
     <string name="scout_question_error_model">Šis modelis nebepasiekiamas. Iris naujinys atneš naują, arba naudokite kitą paslaugą.</string>
     <string name="scout_question_mic_permission">Iris reikia mikrofono, kad klausytų. Arba įveskite klausimą.</string>
     <string name="scout_use_ratings_sub">Sekimo paslaugose duoti įvertinimai čia tampa nykščiais: 9 arba 10 yra Dievinu, nuo 6 iki 8 Patinka, nuo 1 iki 4 Ne man. Iris programoje paspaustas nykštis visada turi pirmenybę.</string>

@@ -15,6 +15,7 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +31,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
@@ -53,7 +53,10 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -69,6 +72,9 @@ import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.exp
 import com.nuvio.tv.ui.screens.ambient.AmbientDialogEffect
+import com.nuvio.tv.ui.v2.components.arcControlFocusContent
+import com.nuvio.tv.ui.v2.components.arcControlFocusFill
+import com.nuvio.tv.ui.v2.components.arcPage
 
 @Composable
 fun SynopsisDescription(
@@ -87,86 +93,99 @@ fun SynopsisDescription(
     readMoreStyle: androidx.compose.ui.text.TextStyle? = null
 ) {
     var isFocused by remember { mutableStateOf(false) }
-    var isTruncated by rememberSaveable(description, maxLines) { mutableStateOf(false) }
     val interactionSource = remember { MutableInteractionSource() }
     val highlightInset = 12.dp
     val readMoreLabel = stringResource(R.string.hero_synopsis_read_more)
+    // Iris : la typographie passee en parametre remplace celle d'Arc ; sans rien, rendu d'Arc.
+    val bodyStyle = (textStyle ?: MaterialTheme.typography.bodyMedium).copy(
+        textDirection = description.contentTextDirection()
+    )
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
 
-    LaunchedEffect(isTruncated) {
-        onTruncationChanged(isTruncated)
-    }
-
-    Column(
-        modifier = modifier.then(
-            if (isTruncated) {
-                Modifier
-                    .offset(x = -highlightInset)
-                    .then(
-                        if (focusRequester != null) {
-                            Modifier.focusRequester(focusRequester)
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .onFocusChanged {
-                        isFocused = it.isFocused
-                        if (it.isFocused) onFocused()
-                    }
-                    .background(
-                        color = if (isFocused) {
-                            Color.White.copy(alpha = 0.10f)
-                        } else {
-                            Color.Transparent
-                        },
-                        shape = RoundedCornerShape(8.dp)
-                    )
-                    .then(
-                        if (upFocusRequester != null || downFocusRequester != null) {
-                            Modifier.focusProperties {
-                                if (upFocusRequester != null) up = upFocusRequester
-                                if (downFocusRequester != null) down = downFocusRequester
-                            }
-                        } else {
-                            Modifier
-                        }
-                    )
-                    .clickable(
-                        interactionSource = interactionSource,
-                        indication = null,
-                        onClick = onShowFullDescription
-                    )
-                    .semantics { role = Role.Button; contentDescription = readMoreLabel }
-                    .padding(horizontal = highlightInset, vertical = 8.dp)
+    BoxWithConstraints(modifier = modifier) {
+        val maxTextWidth = constraints.maxWidth
+        val isTruncated = remember(description, maxLines, bodyStyle, maxTextWidth, density) {
+            val insetPx = with(density) { (highlightInset * 2).roundToPx() }
+            val textConstraints = if (constraints.hasBoundedWidth) {
+                Constraints(maxWidth = (maxTextWidth - insetPx).coerceAtLeast(0))
             } else {
-                Modifier
+                Constraints()
             }
-        )
-    ) {
-        Text(
-            text = description,
-            style = (textStyle ?: MaterialTheme.typography.bodyMedium).copy(
-                textDirection = description.contentTextDirection()
-            ),
-            color = textColor ?: NuvioTheme.colors.TextPrimary,
-            maxLines = maxLines,
-            overflow = TextOverflow.Ellipsis,
-            onTextLayout = { result ->
-                if (result.hasVisualOverflow != isTruncated) {
-                    isTruncated = result.hasVisualOverflow
-                }
-            }
-        )
-        if (isTruncated) {
-            Text(
-                text = stringResource(R.string.hero_synopsis_read_more),
-                style = readMoreStyle ?: MaterialTheme.typography.labelMedium,
-                color = if (isFocused) {
-                    NuvioTheme.colors.TextPrimary
+            textMeasurer.measure(
+                text = description,
+                style = bodyStyle,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = maxLines,
+                constraints = textConstraints
+            ).hasVisualOverflow
+        }
+
+        LaunchedEffect(isTruncated) {
+            onTruncationChanged(isTruncated)
+        }
+
+        Column(
+            modifier = Modifier.fillMaxWidth().then(
+                if (isTruncated) {
+                    Modifier
+                        .offset(x = -highlightInset)
+                        .then(
+                            if (focusRequester != null) {
+                                Modifier.focusRequester(focusRequester)
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .onFocusChanged {
+                            isFocused = it.isFocused
+                            if (it.isFocused) onFocused()
+                        }
+                        .background(
+                            color = if (isFocused) arcControlFocusFill(Color.White.copy(alpha = 0.10f)) else Color.Transparent,
+                            shape = RoundedCornerShape(NuvioTheme.radii.sm)
+                        )
+                        .then(
+                            if (upFocusRequester != null || downFocusRequester != null) {
+                                Modifier.focusProperties {
+                                    if (upFocusRequester != null) up = upFocusRequester
+                                    if (downFocusRequester != null) down = downFocusRequester
+                                }
+                            } else {
+                                Modifier
+                            }
+                        )
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = null,
+                            onClick = onShowFullDescription
+                        )
+                        .semantics { role = Role.Button; contentDescription = readMoreLabel }
+                        .padding(horizontal = highlightInset, vertical = 8.dp)
                 } else {
-                    NuvioTheme.extendedColors.textSecondary
-                },
-                modifier = Modifier.padding(top = 4.dp)
+                    Modifier
+                }
             )
+        ) {
+            Text(
+                text = description,
+                style = bodyStyle,
+                color = if (isFocused) arcControlFocusContent(NuvioTheme.colors.TextPrimary) else textColor ?: NuvioTheme.colors.TextPrimary,
+                maxLines = maxLines,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (isTruncated) {
+                Text(
+                    text = stringResource(R.string.hero_synopsis_read_more),
+                    style = readMoreStyle ?: MaterialTheme.typography.labelMedium,
+                    color = if (isFocused) {
+                        arcControlFocusContent(NuvioTheme.colors.TextPrimary)
+                    } else {
+                        NuvioTheme.extendedColors.textSecondary
+                    },
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
         }
     }
 }
@@ -230,7 +249,7 @@ fun SynopsisOverlay(
                 .then(if (LocalV2Appearance.current != null) {
                     Modifier.nuvioGlass(GlassRole.MODAL)
                 } else {
-                    Modifier.background(Brush.linearGradient(listOf(Color(0xFF070707), Color(0xFF101010), Color(0xFF151515))))
+                    Modifier.arcPage(Brush.linearGradient(listOf(Color(0xFF070707), Color(0xFF101010), Color(0xFF151515))))
                 })
                 .padding(horizontal = NuvioTheme.spacing.xxxl, vertical = NuvioTheme.spacing.xl)
         ) {

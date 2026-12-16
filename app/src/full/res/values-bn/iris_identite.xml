@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
+    <string name="addon_install_notice">অ্যাডঅন অন্যরা তৈরি করে, Iris নয়। আপনি যা ইনস্টল ও চালান তার দায় আপনার।</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="appearance_app_icon_confirmation_message">%1$s-এ পরিবর্তন করলে Nuvio Iris নতুন আইকন নিয়ে আবার চালু হবে। হোম স্ক্রিনে এটি দেখাতে কয়েক সেকেন্ড লাগতে পারে, এবং টিভি ব্যানার আপডেট হতে ডিভাইস রিস্টার্টের প্রয়োজন হতে পারে। চালিয়ে যেতে OK সিলেক্ট করুন।</string>
     <string name="appearance_launcher_artwork_subtitle">টিভির হোম স্ক্রিনে Nuvio Iris কীভাবে দেখাবে তা বেছে নিন</string>
     <string name="assessment_grounds_addon_load_catalogues">আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। %2$s মেমরির একটি ডিভাইস স্বচ্ছন্দে যতটা সামলাতে পারে, এটি তার চেয়ে বেশি, তাই হোম ধীরে লোড হয় এবং Iris আটকে যেতে পারে। যে অ্যাডনগুলো ব্যবহার করেন না সেগুলো সরিয়ে দিন; যে ক্যাটালগ কখনো খোলেন না সেগুলো বন্ধ করলেও কিছুটা সাহায্য হয় (সেটিংস &gt; অ্যাডনসমূহ)।</string>
     <string name="assessment_grounds_addon_load_catalogues_app">আপনার অ্যাডনগুলো মিলে %1$sটি ক্যাটালগ লোড করে। এই ডিভাইসেও Nuvio Iris স্বচ্ছন্দে মেমরিতে যতটা রাখতে পারে, এটি তার চেয়ে বেশি, তাই হোম ধীরে লোড হয় এবং Iris আটকে যেতে পারে। যে অ্যাডনগুলো ব্যবহার করেন না সেগুলো সরিয়ে দিন; যে ক্যাটালগ কখনো খোলেন না সেগুলো বন্ধ করলেও কিছুটা সাহায্য হয় (সেটিংস &gt; অ্যাডনসমূহ)।</string>
     <string name="assessment_grounds_addon_load_streams">প্রতিবার প্লে চাপলে Iris একসাথে %1$dটি অ্যাডনের কাছে স্ট্রিম চায়। %2$s মেমরির ডিভাইস স্বচ্ছন্দে যতটা সামলাতে পারে, এটি তার চেয়ে বেশি, তাই তালিকা ভরতে দেরি হয় এবং Iris আটকে যেতে পারে। যে অ্যাডনগুলো কম ব্যবহার করেন সেগুলো বন্ধ করুন (সেটিংস &gt; অ্যাডনসমূহ)।</string>
+    <string name="atmosphere_quiet_slow_frames">এই ডিভাইসে ধীর ফ্রেমের পরে হোমে থামানো হয়েছে, Iris আবার চালু হলে ফিরে আসবে</string>
     <string name="cd_nuvio_logo">Nuvio Iris</string>
     <string name="collections_editor_tmdb_title_helper">সারি/ট্যাবের নাম হিসেবে দেখানো হয়। ফাঁকা থাকলে, Nuvio Iris সোর্স থেকে একটি তৈরি করে।</string>
     <string name="experience_mode_choose_title">আপনার Nuvio Iris এক্সপেরিয়েন্স বেছে নিন</string>
@@ -40,6 +42,7 @@
     <string name="playback_release_decoder_on_background_sub">Nuvio Iris ব্যাকগ্রাউন্ডে গেলে ভিডিও ডিকোডার মুক্ত করুন। অ্যাপে ফিরে আসার পর ডিকোডার এরর দিয়ে প্লেব্যাক ব্যর্থ হলে এটি চালু করুন। ফিরে আসার পর প্লেয়ারটি পুনরায় লোড হবে, স্ক্রিনসেভারের পরেও</string>
     <string name="player_error_card_incomplete">প্রদানকারীর কাছে এই ফাইলের শুধু %1$s আছে, আর চালানোর জন্য এমন একটি অংশ দরকার যা সেখানে নেই। এটি প্রদানকারীর সমস্যা, Iris-এর নয়। অন্য একটি উৎস বেছে নিন।</string>
     <string name="player_error_card_no_ranges">এই উৎসের সার্ভার ফিল্মটি শুধু শুরু থেকে পাঠায়, তাই Iris ফিল্মের সূচি পড়তে পারেনি। এটি উৎসের সমস্যা, Iris-এর নয়। শুরু থেকে দেখতে আবার চালান (সামনে-পেছনে যাওয়া কাজ করবে না), অথবা অন্য উৎস চেষ্টা করুন।</string>
+    <string name="plugin_install_notice">প্লাগইন অন্যরা তৈরি করে, Iris নয়। আপনি যা ইনস্টল ও চালান তার দায় আপনার।</string>
     <string name="report_found_firmware">Iris বন্ধ হয়েছে ডিভাইসের ফার্মওয়্যারের ভেতরের একটি ত্রুটির কারণে (%1$s নামের একটি অংশ), Iris-এ নয়। Ugoos-এর ফার্মওয়্যারে এটি ঘটে। FEL চালু থাকলে ডিভাইসের সেটিংসে সেটি বন্ধ করে দেখুন, অথবা Ugoos-এর ফার্মওয়্যার আপডেটের অপেক্ষা করুন।</string>
     <string name="report_found_firmware_test">Iris বন্ধ হয়েছে ডিভাইসের ফার্মওয়্যারের ভেতরের একটি ত্রুটির কারণে (%1$s নামের একটি অংশ), Iris-এ নয়। Ugoos-এর টেস্ট ফার্মওয়্যারে এটি ঘটে। FEL চালু থাকলে ডিভাইসের সেটিংসে সেটি বন্ধ করে দেখুন, অথবা Ugoos-এর ফার্মওয়্যার আপডেটের অপেক্ষা করুন।</string>
     <string name="report_found_memory">ডিভাইসে মেমরি কম থাকায় Android, Iris বন্ধ করে দিয়েছে। Iris নিজে স্বাভাবিক পরিমাণ মেমরি ব্যবহার করছিল। মেমরি খালি করতে ডিভাইসটি রিস্টার্ট করুন, এবং ব্যাকগ্রাউন্ডে চলা অ্যাপগুলো বন্ধ করুন। কোনো ফিল্মের 1080p কপিতে বড় 4K কপির চেয়ে কম মেমরি লাগে।</string>

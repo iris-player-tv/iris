@@ -2,10 +2,12 @@
 <!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
     <string name="about_fork_updates_subtitle">Frissítések a Nuvio Iris GitHubon közzétett kiadásaiból.</string>
+    <string name="addon_install_notice">A bővítményeket mások készítik, nem az Iris. Azért, amit telepít és lejátszik, Ön felel.</string>
     <string name="advanced_poster_updates_dialog_subtitle">A mentett poszterek azonnal megjelennek; az új kép a háttérben cseréli le őket. A TMDB és a nagy képoldalak képeit az Iris mindig legalább egy hétig megtartja.</string>
     <string name="advanced_poster_updates_every_start">Az Iris minden indításakor</string>
     <string name="advanced_poster_updates_subtitle">Milyen gyakran ellenőrizze az Iris, hogy a bővítmények és értékelési szolgáltatások posztereihez van-e új kép.</string>
     <string name="advanced_quiet_for_launchers_subtitle">Ha ezen az eszközön az egyetlen kisegítő szolgáltatás egy launcherhez, például a Projectivyhez tartozik, az Iris már nem írja le neki a képernyőjét, így a görgetés gördülékenyebb. A képernyőolvasók, például a TalkBack, mindig a teljes képernyőt kapják.</string>
+    <string name="ai_subs_consent_body_openrouter">Az angol felirat szövege, a cím és a szereplők nevei a kulcsoddal az OpenRouteren keresztül az OpenAI-hoz vagy a Google-hoz kerülnek, attól függően, melyiket választja az Iris az adott nyelvhez. Az Iris csak olyan szolgáltatókat használ, amelyek nem tárolnak adatot. Hang nem kerül elküldésre, és semmi rólad. Az MI-fordítások hibásak lehetnek.</string>
     <string name="ai_subs_stop_failing">Az MI-fordítás leállt: a szolgáltatás folyton olyan választ adott, amelyet az Iris nem tudott használni</string>
     <string name="app_name">Nuvio Iris</string>
     <string name="assessment_grounds_addon_load_catalogues">A bővítményeid együtt %1$s katalógust töltenek be. Ez több, mint amit egy %2$s memóriájú eszköz kényelmesen elbír, ezért a Kezdőlap lassan töltődik be, és az Iris lefagyhat. Távolítsd el a nem használt bővítményeket; a soha meg nem nyitott katalógusok kikapcsolása is segít egy kicsit (Beállítások &gt; Bővítmények).</string>
@@ -35,6 +37,7 @@
     <string name="heavy_setup_notice_body_streams">Minden alkalommal, amikor megnyomod a Lejátszást, a Nuvio Iris egyszerre %1$d bővítménytől kér forrásokat. Ennek az eszköznek csak %2$s memóriája van, és ez több, mint amit kényelmesen elbír.</string>
     <string name="heavy_setup_notice_effect_catalogues">Ezért tarthat egy ideig a Kezdőlap betöltése, és ezért fagyhat le néha az Iris. Ha eltávolítod a nem használt bővítményeket, minden gyorsabb lesz.</string>
     <string name="heavy_setup_notice_effect_streams">Ezért telhet meg lassan a források listája, és ezért fagyhat le néha az Iris. Ha kikapcsolod a ritkán használt bővítményeket, minden gyorsabb lesz.</string>
+    <string name="layout_detail_button_labels_sub">A név megjelenítése a részletek oldal minden gombján a Iris nézetben, vagy csak a kijelölten.</string>
     <string name="layout_episode_synopsis_under_row_sub">A kijelölt epizód ismertetőjének megjelenítése az epizódsor alatt a Iris nézetben.</string>
     <string name="layout_selection_welcome">Üdvözöl a Nuvio Iris</string>
     <string name="licenses_attributions_imdb_body">A Nuvio Iris az IMDb nem kereskedelmi adatkészleteit, beleértve a title.ratings.tsv.gz fájlt, az IMDb értékelésekhez és szavazatszámokhoz használja. Az információk az IMDb (https://www.imdb.com) jóvoltából származnak. Engedéllyel felhasználva. Az IMDb adatai személyes és nem kereskedelmi célokra használhatók az IMDb feltételei alapján.</string>
@@ -59,9 +62,11 @@
     <string name="playback_engine_exoplayer_desc">Legjobb kompatibilitás a jelenlegi Nuvio Iris funkciókkal.</string>
     <string name="playback_engine_mvplayer_desc">Libmpv-t használ a Nuvio Iris OSD vezérlőivel. Kísérleti funkció.</string>
     <string name="playback_release_decoder_on_background_sub">Felszabadítja a videódekódert, amikor a Nuvio Iris a háttérbe kerül. Kapcsold be, ha az alkalmazásba visszatérve dekóderhiba miatt nem működik a lejátszás. Visszatéréskor a lejátszó újratöltődik, a képernyőkímélő után is.</string>
+    <string name="player_check_slow">Körülbelül %1$s sebességgel érkezik, ennek a filmnek pedig körülbelül %2$s kell, hogy megállás nélkül menjen. Az Iris nem tudja gyorsabbá tenni. Próbálj másik forrást vagy kisebb másolatot, például 1080p-t.</string>
+    <string name="player_check_slow_everywhere">Az utolsó %1$d forrás, mindegyik más szerverről, legfeljebb %2$s sebességgel érkezett, ennek a filmnek pedig körülbelül %3$s kell. Ha minden szerver ilyen lassú, a korlát általában az internetkapcsolat vagy a Wi-Fi, nem az Iris. Válassz kisebb másolatot, például 1080p-t vagy WEB-et.</string>
     <string name="player_dts_hd_decoding_notice">A veszteségmentes DTS-HD kimenet leállt, ezért a Nuvio Iris maga dekódolja ennek a tartalomnak a hangját.</string>
     <string name="player_error_card_no_ranges">Ennek a forrásnak a szervere csak az elejétől küldi a filmet, ezért az Iris nem tudta beolvasni a film indexét. Ez a forrás hibája, nem az Arcé. Indítsa el újra, hogy az elejétől nézze (a tekerés nem fog működni), vagy próbáljon másik forrást.</string>
-    <string name="player_error_card_slow">Az Iris %2$d másodperc alatt %1$s adatot kapott, kb. %3$s sebességgel. Ennek a filmnek kb. %4$s kell a megállás nélküli lejátszáshoz. Ez a forrástól ered, nem az Arctól. Próbálj másik forrást.</string>
+    <string name="player_error_card_slow">Az Iris %2$d másodperc alatt %1$s adatot kapott, kb. %3$s sebességgel. Ennek a filmnek kb. %4$s kell a megállás nélküli lejátszáshoz. Az Iris nem tudja gyorsabbá tenni. Próbálj másik forrást vagy kisebb másolatot, például 1080p-t.</string>
     <string name="player_error_card_unreachable_title">Az Iris nem érte el a forrást</string>
     <string name="player_error_card_unreadable_title">Az Iris nem tudja beolvasni a fájl képét</string>
     <string name="player_error_startup_video_track_unreadable">Az Iris beolvasta ezt a fájlt, de nem talált benne lejátszható képet. A videószerkesztésre készült fájlok, például az Apple ProRes, ilyenek. Válaszd a cím egy másik változatát.</string>
@@ -70,6 +75,7 @@
     <string name="plex_remote_pass_needed">A Plex ezt otthonon kívül nem játssza le. Az olyan appokban, mint a Nuvio Iris, ehhez Plex Pass kell a szerveren, vagy neked Remote Watch Pass. Otthon ingyenes.</string>
     <string name="plex_sign_in_subtitle">Nem kell szervercím: a Nuvio Iris bejelentkezés után megkeresi a Plex-szervereidet.</string>
     <string name="plex_users_subtitle">A Plex-fiókodban Plex Home-felhasználók vannak. A Nuvio Iris a kiválasztottat használja a haladáshoz, a megnézett jelölésekhez és a Megtekintés folytatása sorhoz itt: %1$s. Később a szerver oldalán módosíthatod.</string>
+    <string name="plugin_install_notice">A pluginokat mások készítik, nem az Iris. Azért, amit telepít és lejátszik, Ön felel.</string>
     <string name="plugin_synced_message">A beépülő moduljaik az Iris alkalmazásban futnak, és némelyik kiolvashatná a fiókkulcsaidat. Távolíts el minden tárolót, amelyet nem ismersz fel.</string>
     <string name="plugin_trust_message">A tárolók beépülő moduljai az Iris alkalmazásban futnak. Némelyik ugyanolyan hozzáférést kap, mint maga az alkalmazás, és kiolvashatná a debrid-, Trakt- és egyéb fiókkulcsaidat.</string>
     <string name="profile_pin_ask_not_start">Nem az Iris indításakor</string>
@@ -81,6 +87,7 @@
     <string name="rating_limit_party_unrated">A nézőparti ezt nézi: %1$s, amelynek nincs az Iris által ellenőrizhető besorolása. %2$s korhatára: %3$s.</string>
     <string name="rating_limit_play_unrated">Az Iris nem talál besorolást ehhez: %1$s. %2$s korhatára: %3$s.</string>
     <string name="report_check_blocked_hint">Ez a forrás most nem működik. Az Iris ezt nem tudja megjavítani, ezért nem kell jelenteni. Próbálj másik forrást.</string>
+    <string name="report_check_blocked_hint_here">Az Iris ezt nem tudja megjavítani, ezért nem kell jelenteni.</string>
     <string name="report_check_blocked_hint_notice">Ez a forrás most nem működik. Az Iris ezt nem tudja megjavítani, ezért nem kell jelenteni. Ellenőrizd a bővítményt vagy a Debrid-fiókodat, vagy próbálj másik forrást.</string>
     <string name="report_check_box_runtime">Az Iris ezen az eszközön újra és újra bezárul az Android saját memóriakezelésén belül, minden alkalommal máshol. Ez általában magára az eszközre utal (a memóriájára vagy a rendszerszoftverére). Húzd ki a tápellátásból egy percre, és keress rendszerfrissítést. Ha más alkalmazások is maguktól bezárulnak, az eszköz hibás lehet.</string>
     <string name="report_check_title">Amit az Iris talált</string>
@@ -112,8 +119,11 @@
     <string name="report_sent_phone">Olvasd be a telefonoddal, ha fotókat adnál hozzá, vagy követnéd a jelentésedet. Az Iris hobbiprojekt, ezért nem minden jelentésre érkezik válasz.</string>
     <string name="report_status_outside">Nem az Iris okozta</string>
     <string name="report_steps_not_followed">Ezt a jelentést még azelőtt küldted, hogy az Iris követni tudta volna a jelentéseket, ezért az állapota itt nem látszik.</string>
+    <string name="scout_ai_openrouter_choice">Az Iris minden feladathoz kipróbált MI-t választ, és naprakészen tartja. Az OpenRouternek csak azért fizetsz, amit használsz.</string>
+    <string name="scout_ai_openrouter_line">Egy kulcs mindenhez. Az Iris kiválasztja a legjobb MI-t minden feladathoz</string>
     <string name="scout_question_error_model">Ez a modell már nem érhető el. Egy Iris-frissítés újat hoz, vagy használj másik szolgáltatást.</string>
     <string name="scout_use_ratings_sub">A trackereken adott értékeléseid itt hüvelykujjakká válnak: a 9 vagy 10 Imádom, a 6-8 Tetszik, az 1-4 Nem nekem való. Az Iris alkalmazásban megnyomott hüvelykujj mindig elsőbbséget élvez.</string>
+    <string name="scout_web_steps_openrouter">1. Nyisd meg az openrouter.ai/settings/keys oldalt, és jelentkezz be.\n2. Tölts fel egyenleget a Credits résznél.\n3. Válaszd a Create API Key lehetőséget, másold ki, és illeszd be ide.\nAz Iris minden feladathoz kipróbált MI-t választ, és csak olyan szolgáltatókat használ, amelyek nem tárolnak adatot. Egy film feliratának lefordítása nagyjából %1$s.</string>
     <string name="server_home_rows_description">Megjeleníti a %1$s saját sorait erről a szerverről (Nemrég hozzáadva és mások) a Nuvio Iris Kezdőlapján.</string>
     <string name="servers_certificate_advice">Ha ez a saját szervered, és erre számítottál, megbízhatsz ebben a tanúsítványban. A Nuvio Iris ezután csak pontosan ezt a tanúsítványt fogadja el ennél a szervernél, és figyelmeztet, ha valaha megváltozik. Ha nem az otthoni hálózatodon vagy, előbb egyeztesd az ujjlenyomatot a szerver tulajdonosával.</string>
     <string name="servers_certificate_intro">A Nuvio Iris nem tudta ellenőrizni a szerver azonosságát: %1$s.</string>
