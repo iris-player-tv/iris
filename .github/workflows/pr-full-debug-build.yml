@@ -128,8 +128,8 @@ jobs:
           # L'updater compare des versionCode. 1568 est celui de la base Arc : on repart
           # au-dessus, et le numero de build garantit que chaque version est plus haute.
           # Le depot a demenage le 16/12/2026 apres l'iris.75 : le compteur des builds y
-          # repart a 1 (le run 1 a ete annule), d'ou le decalage, pour que la numerotation continue (iris.76, 77…).
-          N=$(( 74 + GITHUB_RUN_NUMBER ))
+          # repart a 1 (runs 1 et 2 annules), d'ou le decalage, pour que la numerotation continue (iris.76, 77…).
+          N=$(( 73 + GITHUB_RUN_NUMBER ))
           echo "IRIS_VERSION_CODE=$(( 1568 + N ))" >> "$GITHUB_ENV"
           echo "IRIS_VERSION_NAME=1.1.1-iris.${N}" >> "$GITHUB_ENV"
 
