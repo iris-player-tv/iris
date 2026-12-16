@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">YZ ile %1$s diline çevriliyor (%2$s)</string>
     <string name="ai_subs_stop_models">YZ çevirisi durdu: hizmet modellerini reddetti</string>
     <string name="ai_subs_stop_rejected">YZ çevirisi durdu: hizmet isteği reddetti</string>
-    <string name="ai_subs_stop_failing">YZ çevirisi durdu: hizmet, Iris\'ın kullanamadığı yanıtlar vermeye devam etti</string>
+    <string name="ai_subs_stop_failing">YZ çevirisi durdu: hizmet, Arc\'ın kullanamadığı yanıtlar vermeye devam etti</string>
     <string name="ai_subs_stop_busy">YZ çevirisi durdu: hizmet meşgul kaldı veya ulaşılamadı</string>
     <string name="ai_subs_keys_title">YZ anahtarları</string>
     <string name="ai_subs_keys_sub">YZ altyazı çevirisi ve Scout için kendi anahtarınız: Gemini, OpenAI, Claude veya Groq. Telefonunuzla eklenir ve bu TV\'de şifrelenmiş olarak saklanır.</string>

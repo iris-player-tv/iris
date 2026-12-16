@@ -75,7 +75,7 @@
     <string name="atmosphere_quiet_small_device">Moving effects are off: this device is not powerful enough for them</string>
     <string name="atmosphere_quiet_animations_off">Moving effects are off because animations are turned off on this device</string>
     <string name="atmosphere_quiet_hot">Moving effects are resting while this device is hot</string>
-    <string name="atmosphere_quiet_slow_frames">Paused on Home after slow frames on this device, back when Iris restarts</string>
+    <string name="atmosphere_quiet_slow_frames">Paused on Home after slow frames on this device, back when Arc restarts</string>
 
     <string name="atmosphere_pretend_title" translatable="false">Pretend the date</string>
     <string name="atmosphere_pretend_subtitle" translatable="false">Test builds only. Shows any special day now. Nothing is saved, and it ends when the app closes</string>

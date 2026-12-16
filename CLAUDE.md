@@ -13,7 +13,9 @@ Avant toute modification, lire `iris-fork/MAINTENANCE.md`. L'essentiel :
   `git merge` de la remote `arc` (procédure dans `MAINTENANCE.md`), jamais par une réécriture.
 - On ne redéveloppe ni le moteur de lecture, ni les décodeurs, ni la synchronisation : un problème
   là-dessus se signale à l'auteur d'Arc.
-- Nouveaux textes : `values/iris.xml` et `values-fr/iris.xml`, pas les `strings.xml` d'Arc.
+- Nouveaux textes : `values/iris.xml` et `values-fr/iris.xml`. **Jamais** les `values*/*.xml` d'Arc :
+  le nom « Iris » y est posé par superposition (`iris-fork/identite/genere.py`, à relancer après
+  chaque fusion d'Arc).
 - Paquet `com.nuvio.tv.test.iris` (option Gradle `-PnuvioAppIdSuffix=.iris`), signature, releases et
   updater restent les nôtres.
 - On ne suit pas Arc commit par commit : on intègre quand ça vaut le coup, sur une branche dédiée,

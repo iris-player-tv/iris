@@ -17,7 +17,7 @@
     <string name="report_found_rate_no_other">この解像度では他のレートなし</string>
     <string name="report_found_memory_title">本体のメモリが不足しました</string>
     <string name="report_found_memory">本体のメモリが不足したため、AndroidがArcを終了しました。Arc自体の使用量は通常の範囲でした。本体を再起動してメモリを空け、バックグラウンドで動いているアプリを閉じてください。1080p版の作品は、容量の大きい4K版よりメモリの使用量が少なくて済みます。</string>
-    <string name="report_found_memory_facts">Iris %1$d MB · 本体 %2$d GB · 空き %3$d MB</string>
+    <string name="report_found_memory_facts">Arc %1$d MB · 本体 %2$d GB · 空き %3$d MB</string>
     <string name="report_found_firmware_title">本体側のソフトウェアがクラッシュしました</string>
     <string name="report_found_firmware_test">Arcではなく、本体ファームウェア内の不具合（%1$sという部分）によってArcが終了しました。Ugoosのテスト版ファームウェアで起こります。FELがオンの場合は、本体の設定でオフにしてみるか、Ugoosのファームウェア更新をお待ちください。</string>
     <string name="report_found_firmware">Arcではなく、本体ファームウェア内の不具合（%1$sという部分）によってArcが終了しました。Ugoosのファームウェアで起こります。FELがオンの場合は、本体の設定でオフにしてみるか、Ugoosのファームウェア更新をお待ちください。</string>

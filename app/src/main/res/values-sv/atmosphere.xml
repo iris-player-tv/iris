@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Rörliga effekter är avstängda: den här enheten räcker inte till för dem</string>
     <string name="atmosphere_quiet_animations_off">Rörliga effekter är avstängda eftersom animationer är avstängda på den här enheten</string>
     <string name="atmosphere_quiet_hot">Rörliga effekter vilar medan den här enheten är varm</string>
-    <string name="atmosphere_quiet_slow_frames">Pausad på Hem efter långsamma bildrutor på den här enheten, tillbaka när Iris startar om</string>
+    <string name="atmosphere_quiet_slow_frames">Pausad på Hem efter långsamma bildrutor på den här enheten, tillbaka när Arc startar om</string>
 </resources>

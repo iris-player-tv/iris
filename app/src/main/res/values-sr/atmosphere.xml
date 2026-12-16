@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Покретни ефекти су искључени: овај уређај је преслаб за њих</string>
     <string name="atmosphere_quiet_animations_off">Покретни ефекти су искључени јер су анимације искључене на овом уређају</string>
     <string name="atmosphere_quiet_hot">Покретни ефекти мирују док је овај уређај врућ</string>
-    <string name="atmosphere_quiet_slow_frames">Паузирано на Почетној након спорих кадрова на овом уређају, враћа се кад се Iris поново покрене</string>
+    <string name="atmosphere_quiet_slow_frames">Паузирано на Почетној након спорих кадрова на овом уређају, враћа се кад се Arc поново покрене</string>
 </resources>

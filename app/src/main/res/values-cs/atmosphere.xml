@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Pohyblivé efekty jsou vypnuté: toto zařízení na ně nestačí</string>
     <string name="atmosphere_quiet_animations_off">Pohyblivé efekty jsou vypnuté, protože animace jsou na tomto zařízení vypnuté</string>
     <string name="atmosphere_quiet_hot">Pohyblivé efekty odpočívají, dokud je toto zařízení horké</string>
-    <string name="atmosphere_quiet_slow_frames">Pozastaveno na obrazovce Domů po pomalých snímcích na tomto zařízení, vrátí se po restartu Iris</string>
+    <string name="atmosphere_quiet_slow_frames">Pozastaveno na obrazovce Domů po pomalých snímcích na tomto zařízení, vrátí se po restartu Arc</string>
 </resources>

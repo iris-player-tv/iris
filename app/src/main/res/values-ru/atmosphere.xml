@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Движущиеся эффекты выключены: это устройство для них слишком слабое</string>
     <string name="atmosphere_quiet_animations_off">Движущиеся эффекты выключены, потому что на этом устройстве отключена анимация</string>
     <string name="atmosphere_quiet_hot">Движущиеся эффекты отдыхают, пока это устройство горячее</string>
-    <string name="atmosphere_quiet_slow_frames">Приостановлено на «Главной» после медленных кадров на этом устройстве, вернётся после перезапуска Iris</string>
+    <string name="atmosphere_quiet_slow_frames">Приостановлено на «Главной» после медленных кадров на этом устройстве, вернётся после перезапуска Arc</string>
 </resources>

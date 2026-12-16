@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">الترجمة إلى %1$s بالذكاء الاصطناعي (%2$s)</string>
     <string name="ai_subs_stop_models">توقفت الترجمة بالذكاء الاصطناعي: رفضت الخدمة النماذج</string>
     <string name="ai_subs_stop_rejected">توقفت الترجمة بالذكاء الاصطناعي: رفضت الخدمة الطلب</string>
-    <string name="ai_subs_stop_failing">توقفت الترجمة بالذكاء الاصطناعي: ظلت الخدمة تعطي ردودًا لا يستطيع Iris استخدامها</string>
+    <string name="ai_subs_stop_failing">توقفت الترجمة بالذكاء الاصطناعي: ظلت الخدمة تعطي ردودًا لا يستطيع Arc استخدامها</string>
     <string name="ai_subs_stop_busy">توقفت الترجمة بالذكاء الاصطناعي: ظلت الخدمة مشغولة أو لا يمكن الوصول إليها</string>
     <string name="ai_subs_keys_title">مفاتيح الذكاء الاصطناعي</string>
     <string name="ai_subs_keys_sub">مفتاحك الخاص لترجمة الترجمات بالذكاء الاصطناعي وScout: Gemini أو OpenAI أو Claude أو Groq. يُضاف من هاتفك ويُحفظ مشفرًا على هذا التلفاز.</string>

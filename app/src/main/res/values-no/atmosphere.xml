@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Bevegelige effekter er slått av: denne enheten er for svak for dem</string>
     <string name="atmosphere_quiet_animations_off">Bevegelige effekter er slått av fordi animasjoner er slått av på denne enheten</string>
     <string name="atmosphere_quiet_hot">Bevegelige effekter hviler mens denne enheten er varm</string>
-    <string name="atmosphere_quiet_slow_frames">Satt på pause på Hjem etter trege bilder på denne enheten, kommer tilbake når Iris starter på nytt</string>
+    <string name="atmosphere_quiet_slow_frames">Satt på pause på Hjem etter trege bilder på denne enheten, kommer tilbake når Arc starter på nytt</string>
 </resources>

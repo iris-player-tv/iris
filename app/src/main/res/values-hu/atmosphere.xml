@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">A mozgó effektek ki vannak kapcsolva: ez az eszköz túl gyenge hozzájuk</string>
     <string name="atmosphere_quiet_animations_off">A mozgó effektek ki vannak kapcsolva, mert ezen az eszközön ki vannak kapcsolva az animációk</string>
     <string name="atmosphere_quiet_hot">A mozgó effektek pihennek, amíg ez az eszköz forró</string>
-    <string name="atmosphere_quiet_slow_frames">Szüneteltetve a Kezdőlapon lassú képkockák miatt ezen az eszközön, az Iris újraindítása után visszatér</string>
+    <string name="atmosphere_quiet_slow_frames">Szüneteltetve a Kezdőlapon lassú képkockák miatt ezen az eszközön, az Arc újraindítása után visszatér</string>
 </resources>

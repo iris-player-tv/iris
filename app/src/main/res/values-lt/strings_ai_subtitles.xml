@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Verčiama į: %1$s naudojant DI (%2$s)</string>
     <string name="ai_subs_stop_models">DI vertimas sustabdytas: paslauga atmetė savo modelius</string>
     <string name="ai_subs_stop_rejected">DI vertimas sustabdytas: paslauga atmetė užklausą</string>
-    <string name="ai_subs_stop_failing">DI vertimas sustabdytas: paslauga nuolat grąžino atsakymus, kurių Iris negalėjo naudoti</string>
+    <string name="ai_subs_stop_failing">DI vertimas sustabdytas: paslauga nuolat grąžino atsakymus, kurių Arc negalėjo naudoti</string>
     <string name="ai_subs_stop_busy">DI vertimas sustabdytas: paslauga buvo užimta arba nepasiekiama</string>
     <string name="ai_subs_keys_title">DI raktai</string>
     <string name="ai_subs_keys_sub">Jūsų pačių raktas DI subtitrų vertimui ir Scout: Gemini, OpenAI, Claude arba Groq. Pridedamas telefonu ir šifruotas saugomas šiame televizoriuje.</string>

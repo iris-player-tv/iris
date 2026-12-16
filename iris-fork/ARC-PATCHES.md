@@ -80,8 +80,8 @@ Le paquet `com.nuvio.tv.test.iris` ne demande **aucune** modification de code : 
 
 | quoi | pourquoi | conflit au 15/12 |
 |---|---|---|
-| `app_name` et « Nuvio Arc » → « Nuvio Iris » dans **~35 langues** (~700 fichiers `values-*/*.xml`) | Identité | **oui, 74 fichiers** (`strings.xml`, `strings_error_cards.xml` dans 37 langues) |
-| Logos et bannière (`drawable-nodpi/app_logo_wordmark*.png`, `arc_launcher_foreground.webp`, `mipmap-*/banner.webp`) | Identité | **oui, 5 fichiers**, à résoudre en gardant les nôtres |
+| Nom « Iris » dans les 42 langues : **superposition** `app/src/full/res/values*/iris_identite.xml`, générée par `iris-fork/identite/genere.py` (6 125 textes) | Identité | **jamais** : les `values*/*.xml` d'Arc sont intacts depuis le 16/12 |
+| Logos et bannière : **superposition** `app/src/full/res/drawable-nodpi/` et `mipmap-*/` (mêmes noms que ceux d'Arc) | Identité | **jamais** : les images d'Arc sont intactes |
 | `values/iris.xml`, `values-fr/iris.xml`, `drawable-nodpi/iris_*` | Nouveaux, à nous | jamais |
 
-Le renommage dans les traductions est **la première source de conflits** : voir `MAINTENANCE.md`, chantier 1.
+Chantier 1 fait le 16/12/2026 : une fusion d'Arc passe de **94 conflits à 13** (que du Kotlin). Rendu vérifié identique au caractère près sur 234 285 textes.

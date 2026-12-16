@@ -74,12 +74,13 @@ renommage dans les traductions), puis trois écrans réécrits sur place.
 
 ## Chantiers progressifs (par ordre de rentabilité, aucun n'est urgent)
 
-1. **Renommage par superposition au lieu de l'édition des traductions.** Remettre les `values-*/*.xml`
-   d'Arc tels quels et ne redéfinir que les chaînes visibles qui portent le nom (`app_name` et
-   quelques autres) dans un dossier de ressources à nous, ajouté par Gradle (`sourceSets` ou une
-   variante). Supprime ~74 conflits par intégration. **Obligatoire avant la première intégration.**
-   Contrôle : le nom IRIS doit rester correct dans **toutes** les langues (lister les chaînes qui
-   contiennent encore « Arc » après coup, langue par langue).
+1. ~~Renommage par superposition~~ **FAIT le 16/12/2026.** Les traductions et images d'Arc sont
+   intactes ; le nom « Iris » est posé par-dessus dans `app/src/full/res/` (la variante `full` passe
+   avant `main`), généré par `python3 iris-fork/identite/genere.py`. Règle : « Arc » → « Iris » ;
+   exceptions dans `iris-fork/identite/manuel.json` (crédits gardés, 114 formulations réécrites à
+   la main, chacune liée à l'empreinte du texte d'Arc d'origine). Le build échoue si la
+   superposition n'est pas à jour. Une fusion d'Arc passe de 94 conflits à 13.
+   **Ne jamais éditer un `values*/*.xml` d'Arc** : nos textes vont dans `values*/iris.xml`.
 2. **Barre du haut, fiche, Sources** (`V2TopNavigation.kt`, `MetaDetailsScreen.kt`,
    `StreamScreen.kt`) : sortir ce qui est réécrit dans des blocs `ui/iris/…`, avec un aiguillage dans
    le fichier d'Arc remis à l'identique. **Uniquement quand on retravaille cet écran** pour une autre
@@ -93,7 +94,7 @@ renommage dans les traductions), puis trois écrans réécrits sur place.
 ## Procédure d'intégration d'une mise à jour d'Arc
 
 ```bash
-cd /home/ubuntu/nuviotv-fork
+cd /home/ubuntu/iris
 git remote add arc https://github.com/ysosrs123/NuvioTV-Fork   # une seule fois
 git fetch arc main
 . iris-fork/UPSTREAM                                            # charge ARC_BASE
@@ -109,9 +110,10 @@ git merge-tree --write-tree --name-only --no-messages HEAD arc/main   # conflits
    (seul cas où on sort de `main`) : `git merge arc/main`.
 4. Résoudre les conflits :
    - **fichiers d'Arc avec aiguillage** : prendre la version d'Arc, puis remettre notre aiguillage ;
-   - **images d'identité** : garder les nôtres (`git checkout --ours`) ;
-   - **traductions** : prendre celles d'Arc (et, tant que le chantier 1 n'est pas fait, relancer le
-     renommage) ;
+   - **traductions et images d'Arc** : il n'y a plus de conflit. Après la fusion, lancer
+     `python3 iris-fork/identite/genere.py` et commiter la superposition régénérée. Le script liste
+     les textes « À RELIRE » : formulations écrites à la main dont Arc a changé l'original ;
+     vérifier, puis mettre à jour `manuel.json` si la nouvelle phrase mérite une retouche ;
    - **réécritures** : partir de la version d'Arc et rejouer notre intention, pas l'inverse ;
    - **`CLAUDE.md`** : aujourd'hui le `.gitignore` d'Arc l'ignore, mais **rien ne garantit qu'Arc
      n'en suivra pas un un jour**. Avant la fusion : `git ls-tree arc/main CLAUDE.md`. S'il existe,

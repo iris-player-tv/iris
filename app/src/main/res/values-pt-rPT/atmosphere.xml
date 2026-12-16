@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Os efeitos em movimento estão desligados: este dispositivo é demasiado fraco para eles</string>
     <string name="atmosphere_quiet_animations_off">Os efeitos em movimento estão desligados porque as animações estão desativadas neste dispositivo</string>
     <string name="atmosphere_quiet_hot">Os efeitos em movimento descansam enquanto este dispositivo estiver quente</string>
-    <string name="atmosphere_quiet_slow_frames">Em pausa em Início após fotogramas lentos neste dispositivo, volta quando o Iris reiniciar</string>
+    <string name="atmosphere_quiet_slow_frames">Em pausa em Início após fotogramas lentos neste dispositivo, volta quando o Arc reiniciar</string>
 </resources>

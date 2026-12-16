@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Traduciendo al %1$s con IA (%2$s)</string>
     <string name="ai_subs_stop_models">Traducción con IA detenida: el servicio rechazó sus modelos</string>
     <string name="ai_subs_stop_rejected">Traducción con IA detenida: el servicio rechazó la solicitud</string>
-    <string name="ai_subs_stop_failing">Traducción con IA detenida: el servicio siguió dando respuestas que Iris no pudo usar</string>
+    <string name="ai_subs_stop_failing">Traducción con IA detenida: el servicio siguió dando respuestas que Arc no pudo usar</string>
     <string name="ai_subs_stop_busy">Traducción con IA detenida: el servicio siguió ocupado o inaccesible</string>
     <string name="ai_subs_keys_title">Claves de IA</string>
     <string name="ai_subs_keys_sub">Tu propia clave para la traducción de subtítulos con IA y Scout: Gemini, OpenAI, Claude o Groq. Se añade desde el móvil y se guarda cifrada en esta TV.</string>

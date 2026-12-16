@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Oversætter til %1$s med AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-oversættelse stoppet: tjenesten afviste modellerne</string>
     <string name="ai_subs_stop_rejected">AI-oversættelse stoppet: tjenesten afviste anmodningen</string>
-    <string name="ai_subs_stop_failing">AI-oversættelse stoppet: tjenesten blev ved med at give svar, som Iris ikke kunne bruge</string>
+    <string name="ai_subs_stop_failing">AI-oversættelse stoppet: tjenesten blev ved med at give svar, som Arc ikke kunne bruge</string>
     <string name="ai_subs_stop_busy">AI-oversættelse stoppet: tjenesten forblev optaget eller utilgængelig</string>
     <string name="ai_subs_keys_title">AI-nøgler</string>
     <string name="ai_subs_keys_sub">Din egen nøgle til AI-oversættelse af undertekster og Scout: Gemini, OpenAI, Claude eller Groq. Tilføjes med din telefon og gemmes krypteret på dette tv.</string>

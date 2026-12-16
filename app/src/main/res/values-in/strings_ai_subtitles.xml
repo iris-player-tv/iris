@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Menerjemahkan ke %1$s dengan AI (%2$s)</string>
     <string name="ai_subs_stop_models">Terjemahan AI berhenti: layanan menolak modelnya</string>
     <string name="ai_subs_stop_rejected">Terjemahan AI berhenti: layanan menolak permintaan</string>
-    <string name="ai_subs_stop_failing">Terjemahan AI berhenti: layanan terus memberi jawaban yang tidak dapat dipakai Iris</string>
+    <string name="ai_subs_stop_failing">Terjemahan AI berhenti: layanan terus memberi jawaban yang tidak dapat dipakai Arc</string>
     <string name="ai_subs_stop_busy">Terjemahan AI berhenti: layanan tetap sibuk atau tidak terjangkau</string>
     <string name="ai_subs_keys_title">Kunci AI</string>
     <string name="ai_subs_keys_sub">Kunci Anda sendiri untuk terjemahan subtitle AI dan Scout: Gemini, OpenAI, Claude, atau Groq. Ditambahkan lewat ponsel dan disimpan terenkripsi di TV ini.</string>

@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Preklad do jazyka: %1$s pomocou AI (%2$s)</string>
     <string name="ai_subs_stop_models">Preklad AI zastavený: služba odmietla modely</string>
     <string name="ai_subs_stop_rejected">Preklad AI zastavený: služba odmietla požiadavku</string>
-    <string name="ai_subs_stop_failing">Preklad AI zastavený: služba stále vracala odpovede, ktoré Iris nemohol použiť</string>
+    <string name="ai_subs_stop_failing">Preklad AI zastavený: služba stále vracala odpovede, ktoré Arc nemohol použiť</string>
     <string name="ai_subs_stop_busy">Preklad AI zastavený: služba je preťažená alebo nedostupná</string>
     <string name="ai_subs_keys_title">Kľúče AI</string>
     <string name="ai_subs_keys_sub">Váš vlastný kľúč na preklad titulkov pomocou AI a pre Scout: Gemini, OpenAI, Claude alebo Groq. Pridáva sa z telefónu a v tomto televízore je uložený zašifrovane.</string>

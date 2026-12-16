@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Τα κινούμενα εφέ είναι ανενεργά: αυτή η συσκευή είναι πολύ αδύναμη για αυτά</string>
     <string name="atmosphere_quiet_animations_off">Τα κινούμενα εφέ είναι ανενεργά επειδή οι κινούμενες εικόνες είναι απενεργοποιημένες σε αυτή τη συσκευή</string>
     <string name="atmosphere_quiet_hot">Τα κινούμενα εφέ ξεκουράζονται όσο αυτή η συσκευή είναι ζεστή</string>
-    <string name="atmosphere_quiet_slow_frames">Σε παύση στην Αρχική μετά από αργά καρέ σε αυτή τη συσκευή, επιστρέφει όταν επανεκκινηθεί το Iris</string>
+    <string name="atmosphere_quiet_slow_frames">Σε παύση στην Αρχική μετά από αργά καρέ σε αυτή τη συσκευή, επιστρέφει όταν επανεκκινηθεί το Arc</string>
 </resources>

@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Prevođenje na %1$s pomoću AI-ja (%2$s)</string>
     <string name="ai_subs_stop_models">AI prevođenje zaustavljeno: usluga je odbila svoje modele</string>
     <string name="ai_subs_stop_rejected">AI prevođenje zaustavljeno: usluga je odbila zahtjev</string>
-    <string name="ai_subs_stop_failing">AI prevođenje zaustavljeno: usluga je stalno slala odgovore koje Iris nije mogao upotrijebiti</string>
+    <string name="ai_subs_stop_failing">AI prevođenje zaustavljeno: usluga je stalno slala odgovore koje Arc nije mogao upotrijebiti</string>
     <string name="ai_subs_stop_busy">AI prevođenje zaustavljeno: usluga je bila zauzeta ili nedostupna</string>
     <string name="ai_subs_keys_title">AI ključevi</string>
     <string name="ai_subs_keys_sub">Tvoj vlastiti ključ za AI prevođenje titlova i Scout: Gemini, OpenAI, Claude ili Groq. Dodaje se putem telefona i čuva šifrirano na ovom TV-u.</string>

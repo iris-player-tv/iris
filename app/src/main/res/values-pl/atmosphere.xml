@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Ruchome efekty są wyłączone: to urządzenie jest dla nich za słabe</string>
     <string name="atmosphere_quiet_animations_off">Ruchome efekty są wyłączone, bo animacje są wyłączone na tym urządzeniu</string>
     <string name="atmosphere_quiet_hot">Ruchome efekty odpoczywają, dopóki to urządzenie jest gorące</string>
-    <string name="atmosphere_quiet_slow_frames">Wstrzymane na ekranie Główna po wolnych klatkach na tym urządzeniu, wrócą po ponownym uruchomieniu Iris</string>
+    <string name="atmosphere_quiet_slow_frames">Wstrzymane na ekranie Główna po wolnych klatkach na tym urządzeniu, wrócą po ponownym uruchomieniu Arc</string>
 </resources>

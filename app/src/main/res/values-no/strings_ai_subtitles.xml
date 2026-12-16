@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Oversetter til %1$s med KI (%2$s)</string>
     <string name="ai_subs_stop_models">KI-oversettelsen stoppet: tjenesten avviste modellene</string>
     <string name="ai_subs_stop_rejected">KI-oversettelsen stoppet: tjenesten avviste forespørselen</string>
-    <string name="ai_subs_stop_failing">KI-oversettelsen stoppet: tjenesten ga stadig svar som Iris ikke kunne bruke</string>
+    <string name="ai_subs_stop_failing">KI-oversettelsen stoppet: tjenesten ga stadig svar som Arc ikke kunne bruke</string>
     <string name="ai_subs_stop_busy">KI-oversettelsen stoppet: tjenesten forble opptatt eller utilgjengelig</string>
     <string name="ai_subs_keys_title">KI-nøkler</string>
     <string name="ai_subs_keys_sub">Din egen nøkkel for KI-oversettelse av undertekster og Scout: Gemini, OpenAI, Claude eller Groq. Legges til med telefonen og lagres kryptert på denne TV-en.</string>

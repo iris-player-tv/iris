@@ -47,6 +47,6 @@
     <string name="wetrakr_upload_done">Kész. Hozzáadva a WeTrakren: %1$s, már megvolt vagy nem található: %2$s.</string>
     <string name="wetrakr_upload_send">Küldés</string>
     <string name="wetrakr_upload_close">Bezárás</string>
-    <string name="licenses_attributions_wetrakr_body">A Nuvio Iris a WeTrakrt használja a megtekintési előzményekhez, listákhoz, lejátszáskövetéshez és a hasonló címekhez. Adatok: WeTrakr. A Nuvio Iris nem áll kapcsolatban a WeTrakrrel, és a WeTrakr nem támogatja.</string>
+    <string name="licenses_attributions_wetrakr_body">A Nuvio Arc a WeTrakrt használja a megtekintési előzményekhez, listákhoz, lejátszáskövetéshez és a hasonló címekhez. Adatok: WeTrakr. A Nuvio Arc nem áll kapcsolatban a WeTrakrrel, és a WeTrakr nem támogatja.</string>
     <string name="wetrakr_revoke_failed">Itt kijelentkeztél, de a WeTrakrt nem sikerült értesíteni. A Nuvio Arcot a wetrakr.com csatlakoztatott alkalmazásai között távolíthatod el.</string>
 </resources>

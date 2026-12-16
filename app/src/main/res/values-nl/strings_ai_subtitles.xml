@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Vertalen naar %1$s met AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI-vertaling gestopt: de dienst weigerde de modellen</string>
     <string name="ai_subs_stop_rejected">AI-vertaling gestopt: de dienst weigerde het verzoek</string>
-    <string name="ai_subs_stop_failing">AI-vertaling gestopt: de dienst bleef antwoorden geven die Iris niet kon gebruiken</string>
+    <string name="ai_subs_stop_failing">AI-vertaling gestopt: de dienst bleef antwoorden geven die Arc niet kon gebruiken</string>
     <string name="ai_subs_stop_busy">AI-vertaling gestopt: de dienst bleef bezet of onbereikbaar</string>
     <string name="ai_subs_keys_title">AI-sleutels</string>
     <string name="ai_subs_keys_sub">Je eigen sleutel voor AI-ondertitelvertaling en Scout: Gemini, OpenAI, Claude of Groq. Toegevoegd met je telefoon en versleuteld bewaard op deze tv.</string>

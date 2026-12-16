@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Traduzindo para %1$s com IA (%2$s)</string>
     <string name="ai_subs_stop_models">Tradução por IA interrompida: o serviço recusou os modelos</string>
     <string name="ai_subs_stop_rejected">Tradução por IA interrompida: o serviço recusou a solicitação</string>
-    <string name="ai_subs_stop_failing">Tradução por IA interrompida: o serviço continuou dando respostas que o Iris não conseguiu usar</string>
+    <string name="ai_subs_stop_failing">Tradução por IA interrompida: o serviço continuou dando respostas que o Arc não conseguiu usar</string>
     <string name="ai_subs_stop_busy">Tradução por IA interrompida: o serviço continuou ocupado ou fora de alcance</string>
     <string name="ai_subs_keys_title">Chaves de IA</string>
     <string name="ai_subs_keys_sub">Sua própria chave para a tradução de legendas por IA e o Scout: Gemini, OpenAI, Claude ou Groq. Adicionada pelo celular e guardada criptografada nesta TV.</string>

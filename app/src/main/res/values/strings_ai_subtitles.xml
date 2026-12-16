@@ -55,7 +55,7 @@
     <string name="ai_subs_auto_notice">Translating into %1$s with AI (%2$s)</string>
     <string name="ai_subs_stop_models">AI translation stopped: the service refused its models</string>
     <string name="ai_subs_stop_rejected">AI translation stopped: the service refused the request</string>
-    <string name="ai_subs_stop_failing">AI translation stopped: the service kept giving answers Iris could not use</string>
+    <string name="ai_subs_stop_failing">AI translation stopped: the service kept giving answers Arc could not use</string>
     <string name="ai_subs_stop_busy">AI translation stopped: the service stayed busy or out of reach</string>
 
     <string name="ai_subs_keys_title">AI keys</string>

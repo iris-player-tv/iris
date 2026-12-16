@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">正在用 AI（%2$s）翻译成%1$s</string>
     <string name="ai_subs_stop_models">AI 翻译已停止：服务拒绝了其模型</string>
     <string name="ai_subs_stop_rejected">AI 翻译已停止：服务拒绝了请求</string>
-    <string name="ai_subs_stop_failing">AI 翻译已停止：服务一直返回 Iris 无法使用的回答</string>
+    <string name="ai_subs_stop_failing">AI 翻译已停止：服务一直返回 Arc 无法使用的回答</string>
     <string name="ai_subs_stop_busy">AI 翻译已停止：服务持续繁忙或无法连接</string>
     <string name="ai_subs_keys_title">AI 密钥</string>
     <string name="ai_subs_keys_sub">用于 AI 字幕翻译和 Scout 的您自己的密钥：Gemini、OpenAI、Claude 或 Groq。通过手机添加，并加密保存在这台电视上。</string>

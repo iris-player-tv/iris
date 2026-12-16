@@ -123,6 +123,14 @@ jobs:
           restore-keys: |
             iris-kotlin-
 
+      # Identite par superposition : la couche « Iris » doit correspondre aux textes d'Arc
+      # du depot (oubli classique apres une fusion d'Arc).
+      - name: Superposition d'identite a jour
+        run: |
+          python3 iris-fork/identite/genere.py
+          [ -z "$(git status --porcelain -- app/src/full/res)" ] \
+            || { echo "::error::superposition perimee : lancer python3 iris-fork/identite/genere.py et commiter"; exit 1; }
+
       - name: Version d'Iris
         run: |
           # L'updater compare des versionCode. 1568 est celui de la base Arc : on repart

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GENERE par iris-fork/identite/genere.py : ne pas editer a la main. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="all">
+    <string name="about_fork_updates_subtitle">GitHub の Nuvio Iris リリースからのアップデート。</string>
+    <string name="advanced_poster_updates_every_start">Iris の起動ごと</string>
+    <string name="app_name">Nuvio Iris</string>
+    <string name="atmosphere_quiet_slow_frames">このデバイスでフレームが遅れたためホームで一時停止中です。Iris を再起動すると戻ります</string>
+    <string name="audio_use_system_passthrough_sub">TrueHD、DTS-HD、DTSをNuvio Iris（IEC経路）ではなくAndroid（システム経路）経由でレシーバーに送ります。デバイスやオーディオ環境によっては、DTS-HDとDTS:Xが標準DTSに制限されたり、音が出なくなったりすることがあります。ロスレス形式でノイズ、ずれ、無音が起きる場合にのみ使用してください。</string>
+    <string name="backup_choose_none">Iris に表示されるのは、このデバイスでこのインストールが保存したバックアップだけです。別のデバイスからコピーしたファイルや、再インストール前に保存したファイルは表示されないことがあります。スマートフォンかパソコンから送ってください。</string>
+    <string name="cd_nuvio_logo">Nuvio Iris</string>
+    <string name="floppy_connected_description">このプロフィールで視聴した内容は Floppy に送られます。視聴中は「Now Playing」に、見終えた作品は履歴に、停止した作品は再開位置付きで。「視聴済みにする」も反映されます。ここで映画のマークを外すと、Floppy でその映画のすべての視聴がリセットされます。エピソードの場合は、最新の再生だけが取り消されます。古い Floppy サーバーでは、Iris が映画に追加した再生だけが削除されます。</string>
+    <string name="floppy_qr_description">Floppy で Nuvio Iris を承認するための QR コード</string>
+    <string name="format_check_why_failed">Iris が 2 回試しましたが、このクリップは再生できませんでした。</string>
+    <string name="party_nuvio_lead">どのNuvioアプリでも最大3人：テレビ・スマホ・パソコンのNuvio、LGやSamsungのテレビ、Iris。Nuvioのサインインを使います。</string>
+    <string name="playback_engine_mvplayer_desc">Nuvio Iris OSDコントロール付きのlibmpvを使用。実験的。</string>
+    <string name="player_sound_return_notice">音声が出なくなったため、Nuvio Iris が音声を復帰させ、このタイトルでは自分でデコードします。</string>
+    <string name="qms_hint_body_qms_v2">Iris は %1$s Hz を要求しました。テレビは完全な切り替えなしにレートを変更し (QMS)、%2$s Hz で動作しています。%3$s</string>
+    <string name="qms_hint_body_v2">Iris は %1$s Hz を要求しましたが、画面は %2$s Hz で動作しています。%3$s</string>
+    <string name="qms_hint_mode_tip">一部のボックスや AV アンプには正確な映画レート (23.976 Hz) の設定があり、分数レートと呼ばれることがあります。Iris からは変更できません。</string>
+    <string name="qms_hint_way_tv_hint">テレビ本体の設定で、この HDMI 入力に対して行います。映画の開始時に画面が一瞬暗くなります。Iris からは変更できません。</string>
+    <string name="report_check_box_runtime">このデバイスでは、Iris が Android 自身のメモリ管理の中で、毎回違う場所で終了しています。通常はデバイス自体（メモリやシステムソフトウェア）に原因があります。電源を1分ほど抜いてから、システムアップデートを確認してください。ほかのアプリも勝手に終了する場合は、デバイスが故障している可能性があります。</string>
+    <string name="report_found_memory_facts">Iris %1$d MB · 本体 %2$d GB · 空き %3$d MB</string>
+    <string name="settings_stream_badges_in_player_description">プレーヤーにバッジを表示します。再生中のものはタイトルの下に、切り替え先のソースにも表示します。タイトルの下では Iris 独自のバッジ、または 2160p や Atmos のような文字に一致する場合はあなたのバッジパックを使います。</string>
+    <string name="stream_test_usenet_film">最後に再生したものは Iris 内蔵の Usenet 経由だったため、このテストでは測定できません。先に Debrid か直接リンクのものを再生してから、もう一度実行してください。</string>
+</resources>

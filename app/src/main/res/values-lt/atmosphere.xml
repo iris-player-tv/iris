@@ -75,5 +75,5 @@
     <string name="atmosphere_quiet_small_device">Judantys efektai išjungti: šis įrenginys jiems per silpnas</string>
     <string name="atmosphere_quiet_animations_off">Judantys efektai išjungti, nes šiame įrenginyje išjungtos animacijos</string>
     <string name="atmosphere_quiet_hot">Judantys efektai ilsisi, kol šis įrenginys karštas</string>
-    <string name="atmosphere_quiet_slow_frames">Pristabdyta ekrane Pagrindinis po lėtų kadrų šiame įrenginyje, grįš paleidus Iris iš naujo</string>
+    <string name="atmosphere_quiet_slow_frames">Pristabdyta ekrane Pagrindinis po lėtų kadrų šiame įrenginyje, grįš paleidus Arc iš naujo</string>
 </resources>

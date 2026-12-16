@@ -51,7 +51,7 @@
     <string name="ai_subs_auto_notice">Μετάφραση σε %1$s με AI (%2$s)</string>
     <string name="ai_subs_stop_models">Η μετάφραση AI διακόπηκε: η υπηρεσία απέρριψε τα μοντέλα της</string>
     <string name="ai_subs_stop_rejected">Η μετάφραση AI διακόπηκε: η υπηρεσία απέρριψε το αίτημα</string>
-    <string name="ai_subs_stop_failing">Η μετάφραση AI διακόπηκε: η υπηρεσία συνέχιζε να δίνει απαντήσεις που το Iris δεν μπορούσε να χρησιμοποιήσει</string>
+    <string name="ai_subs_stop_failing">Η μετάφραση AI διακόπηκε: η υπηρεσία συνέχιζε να δίνει απαντήσεις που το Arc δεν μπορούσε να χρησιμοποιήσει</string>
     <string name="ai_subs_stop_busy">Η μετάφραση AI διακόπηκε: η υπηρεσία παρέμεινε απασχολημένη ή απρόσιτη</string>
     <string name="ai_subs_keys_title">Κλειδιά AI</string>
     <string name="ai_subs_keys_sub">Το δικό σας κλειδί για τη μετάφραση υποτίτλων με AI και το Scout: Gemini, OpenAI, Claude ή Groq. Προστίθεται από το κινητό σας και αποθηκεύεται κρυπτογραφημένο σε αυτή την τηλεόραση.</string>
