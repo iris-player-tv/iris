@@ -313,10 +313,10 @@ class IrisLiveViewModel @Inject constructor(
             withTimeoutOrNull(PLAY_DEADLINE_MS) {
                 for (variant in tries) {
                     val result = runCatching { streamRepository.getStreamsFromAddon(addon, variant.apiType, variant.id) }.getOrNull()
-                    val streams = (result as? NetworkResult.Success)?.data.orEmpty()
-                        .filter { !it.getStreamUrl().isNullOrBlank() }
+                    val streams = rankLiveStreams((result as? NetworkResult.Success)?.data.orEmpty()
+                        .filter { !it.getStreamUrl().isNullOrBlank() })
                     if (streams.isEmpty()) continue
-                    // Tous les liens testes en meme temps ; le premier bon, dans l'ordre de la source.
+                    // Tous les liens testes en meme temps ; le premier bon, du meilleur au moins bon.
                     val works = coroutineScope {
                         streams.map { stream ->
                             async { IrisLiveProbe.works(stream.getStreamUrl()!!, stream.behaviorHints?.proxyHeaders?.request) }
@@ -343,4 +343,37 @@ internal fun channelLogo(item: MetaPreview): String? {
     val image = liveImage(item) ?: return null
     return runCatching { Uri.parse(image).getQueryParameter("url") }.getOrNull()
         ?.takeIf { it.startsWith("https://") }
+}
+
+/**
+ * Les liens d'un direct du meilleur au moins bon. Sports Streams annonce chaque lien
+ * (« 1920x1080 · Stereo · ~9.2 Mbps ») : la definition d'abord, puis le debit ; un debit sous
+ * 1 Mb/s passe en dernier (image figee ou flux mort, vu a « ~0.2 Mbps » en 1080p). Sans ces
+ * mentions (TvVoo), l'ordre de la source est garde. Les liens payants (« 🔒 Upgrade ») et les
+ * messages deguises en flux (« Tip », « Unavailable », lien vers google.com ou /health) sont retires.
+ */
+internal fun rankLiveStreams(streams: List<Stream>): List<Stream> {
+    val usable = streams.filterNot { s ->
+        val url = s.getStreamUrl().orEmpty()
+        val text = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+        "\uD83D\uDD12" in text || Uri.parse(url).host.orEmpty().endsWith("google.com") || url.endsWith("/health")
+    }
+    return usable.withIndex().sortedWith(
+        compareByDescending<IndexedValue<Stream>> { liveRank(it.value).first }
+            .thenByDescending { liveRank(it.value).second }
+            .thenBy { it.index }
+    ).map { it.value }
+}
+
+private val LIVE_SIZE = Regex("(\\d{3,4})\\s*[x×]\\s*(\\d{3,4})")
+private val LIVE_P = Regex("\\b(2160|1440|1080|720|576|540|480|360)p\\b", RegexOption.IGNORE_CASE)
+private val LIVE_MBPS = Regex("(\\d+(?:[.,]\\d+)?)\\s*Mb(?:ps|/s|it/s)", RegexOption.IGNORE_CASE)
+
+/** (hauteur, debit en Mb/s) annonces ; 0 quand la source ne dit rien. */
+private fun liveRank(s: Stream): Pair<Int, Double> {
+    val text = listOfNotNull(s.name, s.title, s.description).joinToString(" ")
+    val height = LIVE_SIZE.find(text)?.groupValues?.get(2)?.toIntOrNull()
+        ?: LIVE_P.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+    val mbps = LIVE_MBPS.find(text)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull() ?: 0.0
+    return if (mbps in 0.01..0.99) -1 to mbps else height to mbps
 }
