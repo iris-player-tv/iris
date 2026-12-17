@@ -255,7 +255,16 @@ android {
         debug {
             signingConfig = signingConfigs.getByName("debug")
             isDebuggable = parseBooleanProperty(providers.gradleProperty("debuggable").orNull)
-            isMinifyEnabled = false
+            // Iris : -PirisMinify=true passe cette version par R8, comme la release d'Arc. Sans lui,
+            // Compose garde ses appels de tracage et de debogage dans chaque element d'ecran :
+            // l'accueil saccadait la ou Arc, a profil identique, etait fluide (17/12).
+            isMinifyEnabled = parseBooleanProperty(providers.gradleProperty("irisMinify").orNull)
+            if (isMinifyEnabled) {
+                proguardFiles(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    "proguard-rules.pro"
+                )
+            }
 
             buildConfigField("boolean", "IS_DEBUG_BUILD", "true")
 

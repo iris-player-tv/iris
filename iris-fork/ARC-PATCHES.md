@@ -76,6 +76,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `data/repository/MemberAccessRepository.kt` | 4 | défaut | **16/12** : sans choix dans le menu Debug, l'aperçu Supporter+ d'Arc est actif → thèmes, fonds et avatars ouverts | — |
 | `ui/screens/settings/LicensesAttributionsScreen.kt` | 6 | ajout | **16/12** : attribution fanart.tv (CC BY 3.0) pour les logos de sagas de l'Univers | — |
 | `app/build.gradle.kts` | 2 | ajout | **16/12** : `FANART_API_KEY` lue dans `local.properties` (vide = noms de sagas en texte) | — |
+| `app/build.gradle.kts` | 9 | ajout | **17/12** : `-PirisMinify=true` passe la version debug d'Iris par R8 (règles de la release d'Arc) : fluidité de l'accueil | — |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.
