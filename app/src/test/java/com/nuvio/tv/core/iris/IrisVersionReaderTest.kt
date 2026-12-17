@@ -69,4 +69,34 @@ class IrisVersionReaderTest {
         assertNull(read("Film.2022.1080p.BluRay.x264-GROUP"))
         assertNull(read(""))
     }
+    @Test
+    fun `viewio lines - checked codes are tracks, speech bubble is subtitles, tilde is a guess`() {
+        // Lignes relevees sur Viewio le 17/12/2026 (Inception, Breaking Bad).
+        val vffVfq = "Inception.2010.MULTi.2160p.UHD.BluRay.REMUX.DV.HEVC-HYPERION.mkv\n" +
+            "🔊 DTS-HD MA 5.1 · 🇫🇷 🇬🇧 🇨🇦 ✓ FR/EN/VFQ\n💬 SUB EN/FR"
+        // « VFQ » ecrit par Viewio apres la coche nomme une piste : ce n'est pas le nom du fichier.
+        assertEquals(IrisAudioVersion.VFF_VFQ, read(vffVfq, tracks = true))
+        assertEquals(
+            IrisAudioVersion.VFF,
+            read("Breaking.Bad.S03E07.MULTi.1080p.BluRay.x264-AiRTV.mkv\n🔊 DD 5.1 · 🇫🇷 🇬🇧 ✓ FR/EN", tracks = true)
+        )
+        assertEquals(IrisAudioVersion.VFQ, read("Film.2024.2160p.mkv\n🔊 AC3 · 🇨🇦 🇬🇧 ✓ VFQ/EN", tracks = true))
+        // VO anglaise, sous-titres francais apres 💬 : ce n'est pas une VFF.
+        assertEquals(
+            IrisAudioVersion.VOSTFR,
+            read("Inception.2010.UHD.BluRay.2160p.REMUX-FraMeSToR.mkv\n🔊 DTS-HD MA 5.1 · 🇬🇧 💬 🇫🇷 ✓ EN/VOSTFR", tracks = true)
+        )
+        // Une langue devinee (~) n'est pas une piste lue.
+        assertNull(read("Inception 2010 UHD BluRay 2160p.mkv\n🔊 ~🇬🇧 ~EN", tracks = true))
+        assertEquals(IrisAudioVersion.VF, read("Film.2024.2160p.mkv\n🔊 ~🇫🇷 ~FR · 🇬🇧 ✓", tracks = true))
+    }
+
+    @Test
+    fun `lumio and viewio read the tracks, only with their check mark`() {
+        assertEquals(true, IrisVersionReader.tracksVerified("Viewio", "🇫🇷 🇬🇧 ✓ FR/EN"))
+        assertEquals(true, IrisVersionReader.tracksVerified("Lumio · Salon", "🇫🇷 ✓"))
+        assertEquals(false, IrisVersionReader.tracksVerified("Viewio", "🇫🇷 🇬🇧 FR/EN"))
+        assertEquals(false, IrisVersionReader.tracksVerified("AIOStreams", "🇫🇷 ✓"))
+        assertEquals(false, IrisVersionReader.tracksVerified(null, "🇫🇷 ✓"))
+    }
 }

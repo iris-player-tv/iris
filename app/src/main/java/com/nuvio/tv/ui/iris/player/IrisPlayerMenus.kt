@@ -609,8 +609,7 @@ private fun audioValue(state: PlayerUiState): String? {
 private fun streamVersion(state: PlayerUiState): com.nuvio.tv.core.iris.IrisAudioVersion? {
     val text = listOfNotNull(state.currentStreamName, state.currentStreamDescription).joinToString("\n")
     if (text.isBlank()) return null
-    val verified = state.currentStreamAddonName.orEmpty().contains("lumio", ignoreCase = true) &&
-        text.any { it == '\u2713' || it == '\u2714' || it == '\u2705' }
+    val verified = com.nuvio.tv.core.iris.IrisVersionReader.tracksVerified(state.currentStreamAddonName, text)
     return com.nuvio.tv.core.iris.IrisVersionReader.read(text, flagsAreTracks = verified)
 }
 

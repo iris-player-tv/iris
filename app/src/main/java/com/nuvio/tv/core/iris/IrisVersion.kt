@@ -10,8 +10,8 @@ import com.nuvio.tv.domain.model.Stream
  * langue : le lecteur prend la premiere.
  *
  * NIVEAU DE PREUVE. Tout vient du TEXTE du lien (nom de release, description de l'addon).
- * C'est une information declaree, pas verifiee -- sauf pour Lumio, qui lit les vraies pistes
- * du fichier et les ecrit en drapeaux. `null` veut dire « non precisee », jamais « VO ».
+ * C'est une information declaree, pas verifiee -- sauf pour Lumio et Viewio, qui lisent les
+ * vraies pistes du fichier et les ecrivent en drapeaux. `null` veut dire « non precisee », jamais « VO ».
  */
 enum class IrisAudioVersion(val label: String) {
     /** VF de France. */
@@ -47,8 +47,19 @@ object IrisVersionReader {
 
     private const val FLAG_FR = "🇫🇷"
     private const val FLAG_CA = "🇨🇦"
-    /** Le formateur gdrive d'AIOStreams ecrit les sous-titres apres ce signe. */
-    private const val SUBS_MARK = "📝"
+    /** Le formateur gdrive d'AIOStreams ecrit les sous-titres apres 📝, Viewio apres 💬. */
+    private val SUBS_MARKS = listOf("📝", "💬")
+    /** Viewio marque d'un « ~ » une langue devinee : ce drapeau-la ne prouve aucune piste. */
+    private const val GUESS = '~'
+    /**
+     * Les codes que Viewio ecrit apres sa coche (« ✓ FR/EN/VFQ ») nomment les PISTES lues dans
+     * le fichier : ce n'est pas le nom de release, ils ne doivent pas jouer le role du nom.
+     */
+    private val TRACK_CODES = Regex("""[✓✔✅][ \t]*[A-Z]{2,6}(?:[ \t]*/[ \t]*[A-Z]{2,6})*\b""")
+
+    /** Les addons qui lisent les pistes du fichier ; ils le disent par une coche sur la ligne. */
+    private val TRACK_READERS = listOf("lumio", "viewio")
+    private val CHECK = charArrayOf('\u2713', '\u2714', '\u2705')
 
     // Certains formateurs ecrivent en petites capitales : « ᴠғǫ », « ᴍᴜʟᴛɪ ».
     private val SMALL_CAPS = mapOf(
@@ -72,7 +83,7 @@ object IrisVersionReader {
         val audio = StringBuilder()
         val subs = StringBuilder()
         plain(text).lineSequence().forEach { line ->
-            val cut = line.indexOf(SUBS_MARK)
+            val cut = SUBS_MARKS.map { line.indexOf(it) }.filter { it >= 0 }.minOrNull() ?: -1
             if (cut < 0) audio.append(line).append('\n')
             else {
                 audio.append(line, 0, cut).append('\n')
@@ -84,19 +95,23 @@ object IrisVersionReader {
 
         val flagFr = a.contains(FLAG_FR)
         val flagCa = a.contains(FLAG_CA)
+        // Pour une PISTE, seul compte un drapeau que l'addon n'a pas devine.
+        val readFr = hasReadFlag(a, FLAG_FR)
+        val readCa = hasReadFlag(a, FLAG_CA)
+        val named = a.replace(TRACK_CODES, " ")
         val ia = IA.containsMatchIn(a)
         // Un nom qui annonce une VFQ, et rien qui prouve une VF de France : le drapeau 🇫🇷 de
         // Lumio n'est alors que le code « fre » de la piste quebecoise, pas une seconde VF.
         // Exemple : « Film.2026.MULTI.VFQ.2160p… » annonce 🇫🇷 🇨🇦 ✓ et s'affichait
         // « VFF + VFQ ». Le nom, plus precis que le code de langue, l'emporte.
-        val nameSaysVfqOnly = VFQ.containsMatchIn(a) && !VFF.containsMatchIn(a) &&
-            !VF2.containsMatchIn(a) && !VFI.containsMatchIn(a)
-        val trackFr = flagsAreTracks && flagFr && !nameSaysVfqOnly
+        val nameSaysVfqOnly = VFQ.containsMatchIn(named) && !VFF.containsMatchIn(named) &&
+            !VF2.containsMatchIn(named) && !VFI.containsMatchIn(named)
+        val trackFr = flagsAreTracks && readFr && !nameSaysVfqOnly
         val vffProof = VFF.containsMatchIn(a) || (trackFr && !flagCa)
         val vfqProof = VFQ.containsMatchIn(a) || flagCa
         val french = !ia && (FRENCH.containsMatchIn(a) || flagFr)
         return when {
-            VF2.containsMatchIn(a) || (vffProof && vfqProof) || (trackFr && flagCa) ->
+            VF2.containsMatchIn(a) || (vffProof && vfqProof) || (trackFr && readCa) ->
                 IrisAudioVersion.VFF_VFQ
             vffProof -> IrisAudioVersion.VFF
             VFI.containsMatchIn(a) -> IrisAudioVersion.VFI
@@ -108,6 +123,23 @@ object IrisVersionReader {
             else -> null
         }
     }
+
+    private fun hasReadFlag(text: String, flag: String): Boolean {
+        var i = text.indexOf(flag)
+        while (i >= 0) {
+            if (i == 0 || text[i - 1] != GUESS) return true
+            i = text.indexOf(flag, i + flag.length)
+        }
+        return false
+    }
+
+    /**
+     * VERIFIEE ou DECLAREE pour un texte de lien et le nom de l'addon qui l'a servi.
+     * Sans coche, les drapeaux de ces addons viennent du nom de release comme partout ailleurs.
+     */
+    fun tracksVerified(addonName: String?, text: String): Boolean =
+        TRACK_READERS.any { addonName.orEmpty().contains(it, ignoreCase = true) } &&
+            text.any { it in CHECK }
 
     /** Le nom du fichier servi, quand la source le donne : c'est lui qu'on confronte au titre. */
     fun releaseNameOf(stream: Stream): String? =
@@ -124,13 +156,10 @@ object IrisVersionReader {
             .joinToString("\n")
 
     /**
-     * VERIFIEE ou DECLAREE ? Verifiee = l'addon a lu les pistes du fichier. Aujourd'hui seul
-     * Lumio le fait, et il le dit par une coche sur la ligne ; sans elle, ses drapeaux viennent
-     * du nom de release comme partout ailleurs. Tout le reste est DECLARE par un nom de fichier.
+     * VERIFIEE ou DECLAREE ? Verifiee = l'addon a lu les pistes du fichier (Lumio, Viewio) et le
+     * dit par une coche. Tout le reste est DECLARE par un nom de fichier.
      */
-    fun isVerified(stream: Stream): Boolean =
-        stream.addonName.contains("lumio", ignoreCase = true) &&
-            textOf(stream).any { it == '\u2713' || it == '\u2714' || it == '\u2705' }
+    fun isVerified(stream: Stream): Boolean = tracksVerified(stream.addonName, textOf(stream))
 
     fun of(stream: Stream): IrisAudioVersion? = read(textOf(stream), flagsAreTracks = isVerified(stream))
 }
