@@ -91,6 +91,8 @@ internal fun IrisSagaLanding(
     saga: IrisSaga,
     info: IrisSagaInfo?,
     progress: IrisSagaProgress?,
+    /** Le titre de la saga dans sa typo (fanart.tv / TMDB) ; null ou vide : le titre en texte. */
+    logo: String?,
     extras: Map<Int, IrisFilmExtra>,
     siblings: List<Pair<IrisSaga, IrisSagaInfo?>>,
     primaryFocus: FocusRequester,
@@ -163,11 +165,21 @@ internal fun IrisSagaLanding(
     Box(modifier.fillMaxWidth().height(sc.d(LANDING_HEIGHT))) {
         // --- Titre, infos, boutons ---------------------------------------------------------
         Column(Modifier.offset(x = sc.d(68), y = sc.d(118)).width(sc.d(1400))) {
-            Text(
-                irisSagaName(saga.title ?: info?.name ?: ""),
-                color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(78), lineHeight = sc.s(90),
-                fontWeight = FontWeight.Bold, letterSpacing = sc.s(-1), maxLines = 1, overflow = TextOverflow.Ellipsis
-            )
+            val name = irisSagaName(saga.title ?: info?.name ?: "")
+            var logoFailed by remember(logo) { mutableStateOf(false) }
+            if (!logo.isNullOrEmpty() && !logoFailed) {
+                AsyncImage(
+                    model = logo, contentDescription = name, contentScale = ContentScale.Fit,
+                    alignment = Alignment.BottomStart, onError = { logoFailed = true },
+                    modifier = Modifier.size(sc.d(620), sc.d(150))
+                )
+            } else {
+                Text(
+                    name,
+                    color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(78), lineHeight = sc.s(90),
+                    fontWeight = FontWeight.Bold, letterSpacing = sc.s(-1), maxLines = 1, overflow = TextOverflow.Ellipsis
+                )
+            }
             if (info != null) {
                 SagaMetaLine(sc, info, extras, today, Modifier.padding(top = sc.d(12)))
             }

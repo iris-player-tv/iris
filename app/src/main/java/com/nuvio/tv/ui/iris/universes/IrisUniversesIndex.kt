@@ -319,6 +319,7 @@ internal fun IrisUniversesIndex(
                     saga = landingSaga,
                     info = landingInfo,
                     progress = progress[landingSaga.key],
+                    logo = logos[landingSaga.key]?.url,
                     extras = extras,
                     siblings = siblings,
                     primaryFocus = primaryFocus,

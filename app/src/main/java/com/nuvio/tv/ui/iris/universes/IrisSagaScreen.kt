@@ -50,6 +50,7 @@ fun IrisSagaScreen(
     val watched by viewModel.watched.collectAsStateWithLifecycle()
     val started by viewModel.started.collectAsStateWithLifecycle()
     val chrono by viewModel.chrono.collectAsStateWithLifecycle()
+    val logos by viewModel.logos.collectAsStateWithLifecycle()
     val today = remember { irisToday() }
 
     val sagas = remember(collections) { collections?.let(::extractSagas).orEmpty() }
@@ -101,6 +102,7 @@ fun IrisSagaScreen(
             saga = saga,
             info = info,
             progress = progress,
+            logo = logos[saga.key]?.url,
             extras = extras,
             siblings = siblings,
             primaryFocus = primaryFocus,
