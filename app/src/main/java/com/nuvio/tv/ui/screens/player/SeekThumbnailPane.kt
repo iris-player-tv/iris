@@ -193,13 +193,16 @@ fun SeekThumbnailOverlayHost(
     val timeline by viewModel.playbackTimeline.collectAsState()
     val tick by SeekThumbnails.tick
     val gliding = ScrubGlide.active
+    val awaitingOk = viewModel.controller.seekingMode == com.nuvio.tv.data.local.SeekingMode.CONFIRM
+    // Iris : en attente du OK, la bande reste telle qu'au relachement, au lieu de se reduire a une image.
+    val holdsStrip = awaitingOk && uiState.pendingPreviewSeekPosition != null
     val seekPositionMs = PauseOnTimeline.thumbnailPositionMs(
         thumbPositionMs = uiState.previewThumbPositionMs,
         pendingPositionMs = uiState.pendingPreviewSeekPosition,
         gliding = gliding,
         playing = uiState.isPlaying,
         barShown = uiState.showControls || uiState.showSeekOverlay,
-        awaitingOk = viewModel.controller.seekingMode == com.nuvio.tv.data.local.SeekingMode.CONFIRM
+        awaitingOk = awaitingOk
     )
     val durationMs = timeline.duration
     DisposableEffect(Unit) { onDispose { SeekThumbnailOverlay.visible = false } }
@@ -211,7 +214,7 @@ fun SeekThumbnailOverlayHost(
         label = "thumbFraction"
     )
     val stripSpacing = remember(tick) { SeekThumbnails.stripSpacingMs() }
-    val showsStrip = stripSpacing != null && gliding
+    val showsStrip = stripSpacing != null && (gliding || holdsStrip)
     stripPlace[0] = PauseOnTimeline.keepsStripPlace(
         keptBefore = stripPlace[0],
         stripShown = showsStrip,
@@ -234,7 +237,7 @@ fun SeekThumbnailOverlayHost(
             }
         }
         SideEffect { SeekThumbnailOverlay.visible = true }
-        SeekThumbnailStrip({ ScrubGlide.positionMs.toFloat() }, seekPositionMs, durationMs, stripSpacing, multiple,
+        SeekThumbnailStrip({ if (gliding) ScrubGlide.positionMs.toFloat() else seekPositionMs.toFloat() }, seekPositionMs, durationMs, stripSpacing, multiple,
             aspect, tick, modifier, uiState.chapters)
         return
     }
