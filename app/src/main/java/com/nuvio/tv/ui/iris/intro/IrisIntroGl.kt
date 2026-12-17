@@ -269,7 +269,7 @@ uniform float uLevel;
 varying vec2 vUv;
 void main() {
     vec3 s = texture2D(uSrc, vUv).rgb;
-    // Le lettrage « IRIS » (centre de l'image, peu sature) garde le blanc du fichier ; le
+    // Le lettrage « IRIS » (centre de l'image, peu sature) reste blanc, neutralise ; le
     // diaphragme et le halo prennent la couleur du theme. La zone est symetrique : le sens de
     // la texture n'y change rien.
     float hi = max(s.r, max(s.g, s.b));
@@ -277,7 +277,11 @@ void main() {
     vec2 d = abs(vUv - 0.5);
     float letters = (1.0 - smoothstep(0.10, 0.13, d.x)) * (1.0 - smoothstep(0.055, 0.08, d.y));
     float w = max(smoothstep(0.16, 0.36, sat), 1.0 - letters);
-    vec3 c = clamp(mix(s, uColor * s, w), 0.0, 1.0);
+    // Le blanc du lettrage est legerement lavande dans le fichier : garde tel quel, il laissait
+    // un reflet violet sur « IRIS » quel que soit le theme (17/12). On le ramene a un gris neutre
+    // de meme luminance, donc a un blanc pur ; le halo et l'anneau suivent toujours le theme.
+    vec3 base = mix(s, vec3(dot(s, vec3(0.2126, 0.7152, 0.0722))), letters);
+    vec3 c = clamp(mix(base, uColor * s, w), 0.0, 1.0);
     gl_FragColor = vec4(c * uLevel, uLevel);
 }
 """

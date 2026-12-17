@@ -60,7 +60,7 @@ const val IRIS_INTRO_ENABLED = true
  *    fenetre, 1080p) : la box compose ce calque a l'ecran sans le reduire.
  *  - Son : la piste du fichier, coupee si le reglage « son d'intro » est eteint.
  *  - Couleur : le violet du fichier (diaphragme et halo) suit la couleur du logo (voir
- *    [irisTintMatrix]) ; le lettrage « IRIS » garde le blanc du fichier (voir le shader de
+ *    [irisTintMatrix]) ; le lettrage « IRIS » est ramene a un blanc neutre (voir le shader de
  *    [IrisIntroGl]). Fichier du 16/12 : teinte 263, saturation mediane 0,67.
  *  - Duree : le fichier entier si l'accueil est pret ; sinon le logo est tenu (voir [HOLD_AT_MS]).
  *  - Une seule fois par lancement de l'application : ni au changement de profil, ni quand
