@@ -111,6 +111,13 @@ fun IrisLibraryScreen(
                 saved.orEmpty().filter { it.logo.isNullOrBlank() }.map { it.id to it.type }
         )
     }
+    // Iris : les logos de la Bibliotheque passent par le controle des logos quebecois.
+    val guardContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(resume, saved, series, titleLogos) {
+        resume.orEmpty().forEach { com.nuvio.tv.ui.iris.IrisLogoGuard.check(guardContext, it.contentId, it.contentType, it.logo ?: titleLogos[it.contentId]) }
+        series.orEmpty().forEach { com.nuvio.tv.ui.iris.IrisLogoGuard.check(guardContext, it.id, it.type, it.logo ?: titleLogos[it.id]) }
+        saved.orEmpty().forEach { com.nuvio.tv.ui.iris.IrisLogoGuard.check(guardContext, it.id, it.type, it.logo ?: titleLogos[it.id]) }
+    }
     val today = remember { irisToday() }
     var tabName by rememberSaveable { mutableStateOf(LibraryTab.ALL.name) }
     val tab = LibraryTab.valueOf(tabName)

@@ -449,6 +449,10 @@ private fun ModernCarouselItem.toIrisCard(
 ): IrisCardModel {
     val placeholder = imageUrl.isPlaceholder() ||
         (payload as? ModernPayload.Catalog)?.itemId?.startsWith("__placeholder_") == true
+    // Iris : les logos de l'accueil passent par le controle des logos quebecois (IrisLogoGuard).
+    (payload as? ModernPayload.Catalog)?.takeIf { !placeholder }?.let {
+        com.nuvio.tv.ui.iris.IrisLogoGuard.check(context, it.itemId, it.itemType, heroPreview.logo)
+    }
     val kind = when (val p = payload) {
         is ModernPayload.ContinueWatching -> IrisCardKind.RESUME
         is ModernPayload.CollectionFolder -> when (p.posterShape) {

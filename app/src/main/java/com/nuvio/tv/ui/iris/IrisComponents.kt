@@ -336,10 +336,11 @@ fun IrisCard(
             ) {
                 // Le logo du titre quand on l'a (la « typo » du film), sinon le titre en texte.
                 // Un logo qui ne charge pas rend la place au texte : jamais de carte sans nom.
-                var logoFailed by remember(titleLogo) { mutableStateOf(false) }
-                if (!titleLogo.isNullOrBlank() && !logoFailed) {
+                val cardLogo = IrisLogoGuard.corrected(titleLogo)
+                var logoFailed by remember(cardLogo) { mutableStateOf(false) }
+                if (!cardLogo.isNullOrBlank() && !logoFailed) {
                     AsyncImage(
-                        model = titleLogo,
+                        model = cardLogo,
                         contentDescription = title,
                         contentScale = ContentScale.Fit,
                         alignment = Alignment.BottomStart,

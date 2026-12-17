@@ -188,9 +188,14 @@ internal fun IrisDetailHero(
     // Le logo : la meme prudence qu'Arc. L'image deja decodee par l'accueil s'affiche a la
     // premiere image, et un logo qui ne charge pas laisse la place au titre en texte.
     var failedLogoUrls by remember(meta.id, meta.apiType) { mutableStateOf(emptySet<String>()) }
-    val logoUrl = sequenceOf(heroLogoUrl, meta.logo)
+    // Iris : un logo quebecois marque « France » est remplace (IrisLogoGuard).
+    val rawLogoUrl = sequenceOf(heroLogoUrl, meta.logo)
         .firstOrNull { !it.isNullOrBlank() && it !in failedLogoUrls }
         ?.takeIf { !com.nuvio.tv.ui.components.titlesAsText() }
+    androidx.compose.runtime.LaunchedEffect(meta.id, rawLogoUrl) {
+        com.nuvio.tv.ui.iris.IrisLogoGuard.check(context, meta.id, meta.apiType, rawLogoUrl)
+    }
+    val logoUrl = com.nuvio.tv.ui.iris.IrisLogoGuard.corrected(rawLogoUrl)
     val cachedLogo = remember(context, logoUrl) {
         logoUrl?.let { context.imageLoader.memoryCache?.get(MemoryCache.Key(titleLogoCacheKey(it))) }
             ?.image?.asPainter(context)

@@ -8,6 +8,7 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.BringIntoViewSpec
+import com.nuvio.tv.ui.iris.IrisLogoGuard
 import com.nuvio.tv.ui.iris.tonight.IrisEnvieTile
 import com.nuvio.tv.ui.iris.tonight.IrisReasonLine
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -439,10 +440,11 @@ private fun HeroInfo(sc: IrisScale, hero: IrisHeroModel, modifier: Modifier) {
         // Le logo REMPLIT sa boite de 540 x 140, cale en bas a gauche. Avant, il sortait a sa
         // taille de fichier : celui de Dune faisait 416 px de large, contre 500 sur la maquette.
         Box(contentAlignment = Alignment.BottomStart) {
-            var logoFailed by remember(hero.logo) { mutableStateOf(false) }
-            if (!hero.logo.isNullOrBlank() && !logoFailed) {
+            val heroLogo = IrisLogoGuard.corrected(hero.logo)
+            var logoFailed by remember(heroLogo) { mutableStateOf(false) }
+            if (!heroLogo.isNullOrBlank() && !logoFailed) {
                 AsyncImage(
-                    model = hero.logo,
+                    model = heroLogo,
                     contentDescription = hero.title,
                     contentScale = ContentScale.Fit,
                     alignment = Alignment.BottomStart,
