@@ -77,6 +77,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `ui/screens/settings/LicensesAttributionsScreen.kt` | 6 | ajout | **16/12** : attribution fanart.tv (CC BY 3.0) pour les logos de sagas de l'Univers | — |
 | `app/build.gradle.kts` | 2 | ajout | **16/12** : `FANART_API_KEY` lue dans `local.properties` (vide = noms de sagas en texte) | — |
 | `app/build.gradle.kts` | 9 | ajout | **17/12** : `-PirisMinify=true` passe la version debug d'Iris par R8 (règles de la release d'Arc) : fluidité de l'accueil | — |
+| `ui/screens/settings/AboutScreen.kt` | 1 | branchement | **17/12** : la ligne de crédits d'« À propos » lit `iris_about_credits` (merci Nuvio et Arc, fait par Le J) | non |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.

@@ -129,7 +129,7 @@ fun AboutSettingsContent(
                             )
 
                             Text(
-                                text = stringResource(R.string.about_made_with_love),
+                                text = stringResource(R.string.iris_about_credits), // Iris : credits d'Iris (17/12)
                                 style = MaterialTheme.typography.labelSmall,
                                 color = NuvioTheme.colors.TextSecondary,
                                 textAlign = TextAlign.Center
