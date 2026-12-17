@@ -219,7 +219,10 @@ internal object MemoryGovernor {
         return if (again.allowed) again.copy(reason = again.reason + " (after GC)") else again
     }
 
-    private fun fullLimits(): Boolean = is64Bit && com.nuvio.tv.core.util.ProcessLimits.fullLimits
+    private fun fullLimits(): Boolean = is64Bit && com.nuvio.tv.core.util.ProcessLimits.fullLimits ||
+        // Iris : une box 4 Go en Android 32 bits compte comme 64 bits ici (voir IRIS_THUMBS_STRONG_32BIT_4GB).
+        com.nuvio.tv.ui.iris.IRIS_THUMBS_STRONG_32BIT_4GB && !is64Bit &&
+        totalMemBytes / MB > com.nuvio.tv.core.util.ProcessLimits.THREE_GB_CLASS_MAX_MB
 
     internal fun strongHardware(is64Bit: Boolean, totalMemBytes: Long, heapMaxBytes: Long): Boolean =
         is64Bit && totalMemBytes >= STRONG_BOX_TOTAL_BYTES && heapMaxBytes >= STRONG_MIN_HEAP_BYTES

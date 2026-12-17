@@ -17,3 +17,13 @@ const val IRIS_SEARCH_ENABLED = true
  * A true, Scout redevient tel qu'Arc le livre.
  */
 const val IRIS_SCOUT_EXTRAS_DEFAULT = false
+
+/**
+ * Miniatures de navigation : Arc ne fabrique celles d'un film 4K PENDANT la lecture que dans un
+ * processus 64 bits. Une box 4 Go livree avec un Android 32 bits (cas courant chez Amlogic) etait
+ * donc toujours traitee en « petite box » : miniatures 4K seulement en pause, presque jamais vues.
+ * A true, un processus 32 bits sur une box de la classe 4 Go passe le premier critere ; tous les
+ * autres garde-fous d'Arc (memoire libre, tas Java, swap) restent. Essai du 17/12 : a false si la
+ * lecture des REMUX en souffre. Echappatoire sans build : Miniatures de navigation = « Jusqu'a 1080p ».
+ */
+const val IRIS_THUMBS_STRONG_32BIT_4GB = true
