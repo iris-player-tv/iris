@@ -54,10 +54,13 @@ internal object PauseOnTimeline {
         pendingPositionMs: Long?,
         gliding: Boolean,
         playing: Boolean,
-        barShown: Boolean
+        barShown: Boolean,
+        // Iris : en mode « valider avec OK », la miniature du repere reste tant que le saut attend OK.
+        awaitingOk: Boolean = false
     ): Long? = when {
         thumbPositionMs == null -> null
         gliding && pendingPositionMs != null -> thumbPositionMs
+        awaitingOk && pendingPositionMs != null -> thumbPositionMs
         !playing && barShown -> thumbPositionMs
         else -> null
     }

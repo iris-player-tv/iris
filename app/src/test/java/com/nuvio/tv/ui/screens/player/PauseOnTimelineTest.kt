@@ -118,6 +118,12 @@ class PauseOnTimelineTest {
     }
 
     @Test
+    fun confirmMode_theThumbnailStaysUntilOk() {
+        assertEquals(90_000L, PauseOnTimeline.thumbnailPositionMs(90_000L, 90_000L, gliding = false, playing = true, barShown = true, awaitingOk = true))
+        assertNull(PauseOnTimeline.thumbnailPositionMs(90_000L, null, gliding = false, playing = true, barShown = true, awaitingOk = true))
+    }
+
+    @Test
     fun noPosition_noThumbnail() {
         assertNull(PauseOnTimeline.thumbnailPositionMs(null, null, gliding = true, playing = false, barShown = true))
         assertNull(PauseOnTimeline.thumbnailPositionMs(null, null, gliding = false, playing = false, barShown = true))

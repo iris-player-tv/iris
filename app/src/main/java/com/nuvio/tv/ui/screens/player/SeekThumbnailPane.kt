@@ -198,7 +198,8 @@ fun SeekThumbnailOverlayHost(
         pendingPositionMs = uiState.pendingPreviewSeekPosition,
         gliding = gliding,
         playing = uiState.isPlaying,
-        barShown = uiState.showControls || uiState.showSeekOverlay
+        barShown = uiState.showControls || uiState.showSeekOverlay,
+        awaitingOk = viewModel.controller.seekingMode == com.nuvio.tv.data.local.SeekingMode.CONFIRM
     )
     val durationMs = timeline.duration
     DisposableEffect(Unit) { onDispose { SeekThumbnailOverlay.visible = false } }

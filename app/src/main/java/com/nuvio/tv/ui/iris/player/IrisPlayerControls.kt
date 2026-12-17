@@ -22,6 +22,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -154,11 +156,16 @@ internal fun IrisPlayerControls(
     val aspectF = focus.target(PlayerControlAction.ASPECT)
     val audioF = focus.target(PlayerControlAction.AUDIO)
     val moreF = focus.target(PlayerControlAction.MORE)
+    val statsF = focus.target(PlayerControlAction.STATS)
+    val statsOn by remember(viewModel) {
+        viewModel.uiState.map { it.showPlaybackStatsOverlay }.distinctUntilChanged()
+    }.collectAsState(false)
     val back10 = remember { FocusRequester() }
     val fwd10 = remember { FocusRequester() }
     val chapterFocus = remember { FocusRequester() }
     val drawn = buildSet {
         add(PlayerControlAction.PLAY_PAUSE); add(PlayerControlAction.RESTART); add(PlayerControlAction.MORE)
+        add(PlayerControlAction.STATS)
         if (showSubs) add(PlayerControlAction.SUBTITLES)
         if (hasChapters) add(PlayerControlAction.CHAPTERS)
         if (nextIsEpisode || hasChapters) add(PlayerControlAction.NEXT_EPISODE)
@@ -367,6 +374,11 @@ internal fun IrisPlayerControls(
                             active = stack.firstOrNull() == IrisPanel.MENU,
                             onFocused = { onFocusedAction(PlayerControlAction.MORE) },
                             onClick = { openPanel(IrisPanel.MENU, moreF) })
+                        // Les statistiques de lecture en un appui, sans passer par « … ».
+                        IrisCtlButton(sc, IrisIcons.Gauge, statsF, IrisCtlStyle.SQUARE,
+                            active = statsOn,
+                            onFocused = { onFocusedAction(PlayerControlAction.STATS) },
+                            onClick = { invoke(PlayerControlAction.STATS) })
                     }
                 }
                 if (chaptersOpen && hasChapters) {

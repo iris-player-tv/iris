@@ -81,6 +81,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `app/src/full/…/updater/ApkInstaller.kt` | 4 | ajout | **17/12** : la session d'installation reçoit le nom et l'icône de l'appli (`setAppLabel`/`setAppIcon`, dans des `runCatching`) → plus de « com.nuvio.tv.NuvioApplication » sur l'écran « Application installée » | non |
 | `ui/screens/player/PlayerScreen.kt` (pastille miniatures) | 3 | aiguillage | **17/12** : `SeekThumbnailProgressHint` reçoit `covered = IRIS_PLAYER_ENABLED || …` → la pastille « Miniatures x % » ne s'affiche plus, l'écran reste allumé pendant la génération en pause | oui, si Arc retouche cet appel |
 | `core/player/thumbnail/MemoryGovernor.kt` | 3 | aiguillage | **17/12, essai** : `fullLimits()` vrai aussi pour un processus 32 bits sur une box 4 Go (`IRIS_THUMBS_STRONG_32BIT_4GB`) → miniatures 4K pendant la lecture sur la G2 ; les autres garde-fous mémoire d'Arc restent | oui, si Arc retouche `fullLimits` |
+| `ui/screens/player/PauseOnTimeline.kt` + `SeekThumbnailPane.kt` | 4 | ajout | **17/12** : paramètre `awaitingOk` de `thumbnailPositionMs` (vrai en mode `SeekingMode.CONFIRM`) → la miniature du repère reste jusqu'à OK au lieu de disparaître au relâchement ; test dans `PauseOnTimelineTest` | oui, si Arc retouche `thumbnailPositionMs` |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.
