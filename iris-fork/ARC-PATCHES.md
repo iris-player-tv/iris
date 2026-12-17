@@ -78,6 +78,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `app/build.gradle.kts` | 2 | ajout | **16/12** : `FANART_API_KEY` lue dans `local.properties` (vide = noms de sagas en texte) | — |
 | `app/build.gradle.kts` | 9 | ajout | **17/12** : `-PirisMinify=true` passe la version debug d'Iris par R8 (règles de la release d'Arc) : fluidité de l'accueil | — |
 | `ui/screens/settings/AboutScreen.kt` | 1 | branchement | **17/12** : la ligne de crédits d'« À propos » lit `iris_about_credits` (merci Nuvio et Arc, fait par Le J) | non |
+| `app/src/full/…/updater/ApkInstaller.kt` | 4 | ajout | **17/12** : la session d'installation reçoit le nom et l'icône de l'appli (`setAppLabel`/`setAppIcon`, dans des `runCatching`) → plus de « com.nuvio.tv.NuvioApplication » sur l'écran « Application installée » | non |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.

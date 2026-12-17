@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import androidx.core.graphics.drawable.toBitmap
 import com.nuvio.tv.BuildConfig
 import java.io.File
 
@@ -89,6 +90,10 @@ object ApkInstaller {
         val packageInstaller = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
+            // IRIS : sans nom ni icone, l'ecran « Application installee » affiche le nom technique
+            // (com.nuvio.tv.NuvioApplication) et l'icone Android generique. Jamais bloquant.
+            runCatching { setAppLabel(context.applicationInfo.loadLabel(context.packageManager)) }
+            runCatching { setAppIcon(context.packageManager.getApplicationIcon(context.packageName).toBitmap(192, 192)) }
             // Sessions default to internal-only, which the system rejects for an app the user moved to adopted
             // storage. Auto keeps the update on the volume the app is already on.
             setInstallLocation(PackageInfo.INSTALL_LOCATION_AUTO)
