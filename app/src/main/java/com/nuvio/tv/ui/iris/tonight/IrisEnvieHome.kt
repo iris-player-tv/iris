@@ -8,15 +8,15 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * LES ENVIES DE L'ACCUEIL, choisies dans Parametres -> General -> « Ce soir » (maquette du 15/12).
  *
- * Six au plus, dans l'ordre de la rangee. Les autres restent dans « Toutes mes envies ».
+ * Sept au plus (six jusqu'au 17/12 : la rangee avait la place d'une de plus), dans l'ordre de la rangee. Les autres restent dans « Toutes mes envies ».
  * Garde sur l'appareil, comme les autres reglages d'Iris : rien n'est envoye au compte.
  */
 object IrisEnvieHome {
-    const val MAX = 6
+    const val MAX = 7
 
     val DEFAULT: List<IrisEnvie> = listOf(
         IrisEnvie.FOR_ME, IrisEnvie.CINEMA, IrisEnvie.SHORT,
-        IrisEnvie.EPISODE, IrisEnvie.FEEL_GOOD, IrisEnvie.SURPRISE
+        IrisEnvie.EPISODE, IrisEnvie.FEEL_GOOD, IrisEnvie.GEMS, IrisEnvie.SURPRISE
     )
 
     private const val FILE = "iris_tonight"

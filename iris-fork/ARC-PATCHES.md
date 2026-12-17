@@ -50,7 +50,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `ui/screens/library/LibraryScreen.kt` | 19 | branchement | Calendrier depuis la bibliothèque | non |
 | `ui/screens/home/HomeScreen.kt` | 16 | aiguillage | L'accueil devient `IrisHomeRoute` | non |
 | `ui/screens/account/AuthQrSignInScreen.kt` | 14 | réécriture | Restes de la marque Arc | **oui** |
-| `ui/screens/settings/V2PreferenceControls.kt` | 13 | branchement | Réglages Iris (langue, apparence) | non |
+| `ui/screens/settings/V2PreferenceControls.kt` | 13 | branchement | Réglages Iris (langue, apparence) ; ajustement fin de l'échelle par pas de **1** au lieu de 2 (17/12) | non |
 | `ui/components/Synopsis.kt` | 12 | réécriture | Proportions de la maquette 02 (16/12 : reposées sur la mesure de texte d'Arc, variable locale `bodyStyle`) | **oui** |
 | `core/stream/SourcePrefetchSignal.kt` | 14 | branchement | Signal de version recommandée ; « aucun lien » pour « Me prévenir » | non |
 | `domain/model/CustomThemeColors.kt` | 11 | défaut | Couleurs Iris | non |

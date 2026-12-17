@@ -239,7 +239,7 @@ internal fun V2PreferenceControls(part: V2PreferencePart, initialFocusRequester:
                     title = stringResource(R.string.v2_scale_fine_tune),
                     value = device.autoScaleFineTunePercent,
                     valueText = "${device.autoScaleFineTunePercent}%",
-                    minValue = -10, maxValue = 10, step = 2,
+                    minValue = -10, maxValue = 10, step = 1,
                     onValueChange = { value -> scope.launch {
                         DeviceUiPreferenceStore.update(context) { it.copy(autoScaleFineTunePercent = value) }
                     } },

@@ -91,7 +91,7 @@ enum class IrisEnvie(val code: String, @StringRes val label: Int, @StringRes val
     val cover: String? get() = art?.let { "file:///android_asset/scout_art/$it.webp" }
 
     companion object {
-        /** Les tuiles de l'accueil : six au plus, choisies dans les parametres (IrisEnvieHome). */
+        /** Les tuiles de l'accueil : sept au plus, choisies dans les parametres (IrisEnvieHome). */
         val home: List<IrisEnvie> get() = IrisEnvieHome.list.value
         fun of(code: String?): IrisEnvie? = entries.firstOrNull { it.code == code }
     }

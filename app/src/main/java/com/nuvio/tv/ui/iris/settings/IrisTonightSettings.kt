@@ -161,7 +161,8 @@ internal fun IrisTonightSettings(sc: IrisScale, firstFocus: FocusRequester) {
                 modifier = Modifier.padding(start = sc.d(4))
             )
             Spacer(Modifier.height(sc.d(20)))
-            Column(verticalArrangement = Arrangement.spacedBy(sc.d(9))) {
+            // Sept lignes dans le panneau de 618 : 62 de haut, 6 d'ecart (70 / 9 tenaient pour six).
+            Column(verticalArrangement = Arrangement.spacedBy(sc.d(6))) {
                 home.forEachIndexed { index, envie ->
                     key(envie) {
                         HomeEnvieRow(
@@ -271,7 +272,7 @@ private fun HomeEnvieRow(
     Row(
         Modifier
             .graphicsLayer { val s = 1f + (if (moving) 0.02f else 0.01f) * p; scaleX = s; scaleY = s }
-            .fillMaxWidth().height(sc.d(70))
+            .fillMaxWidth().height(sc.d(62))
             .irisHalo(theme.accent, { theme.halo * p }, sc.d(14), sc.d(20))
             .clip(shape)
             .background(if (lit) theme.accent.copy(alpha = if (moving) .12f else .07f) else Color.White.copy(alpha = .03f))
@@ -311,7 +312,7 @@ private fun HomeEnvieRow(
         // La poignee : OK la prend, Haut / Bas deplacent l'envie.
         Box(
             Modifier
-                .size(sc.d(64), sc.d(70))
+                .size(sc.d(64), sc.d(62))
                 .focusRequester(gripFocus)
                 .onFocusChanged {
                     gripFocused = it.isFocused
