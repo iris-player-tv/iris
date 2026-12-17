@@ -271,22 +271,10 @@ jobs:
             sleep 35
             for i in 1 2 3; do adb shell input keyevent 20; sleep 3; done
             adb shell screencap -p /sdcard/08a-dune-bas.png; adb pull /sdcard/08a-dune-bas.png . || true
-            n=0
-            for motif in "Créateur et distribution|Distribution|Cast.*" "Collections?|Dune.*|Saga.*" "Bande-annonce|Trailer.*"; do
-              n=$((n+1))
-              adb shell uiautomator dump /sdcard/vues-onglets.xml || true; adb pull /sdcard/vues-onglets.xml . || true
-              if pos=$(python3 .github/ci/centre_vue.py vues-onglets.xml --texte "$motif"); then
-                adb shell input tap $pos; sleep 4
-                adb shell screencap -p /sdcard/08b-onglet-$n.png; adb pull /sdcard/08b-onglet-$n.png . || true
-                adb shell input keyevent 20; sleep 4
-                adb shell screencap -p /sdcard/08c-onglet-$n-rangee.png; adb pull /sdcard/08c-onglet-$n-rangee.png . || true
-                adb shell input keyevent 22; sleep 2
-                adb shell screencap -p /sdcard/08d-onglet-$n-droite.png; adb pull /sdcard/08d-onglet-$n-droite.png . || true
-                adb shell input keyevent 19; sleep 2
-              else
-                echo "::warning::onglet introuvable : $motif"
-              fi
-            done
+            # Une ligne par onglet : chaque ligne du script part dans son propre sh (ni boucle multiligne, ni variable partagee).
+            adb shell uiautomator dump /sdcard/vues-onglets.xml || true; adb pull /sdcard/vues-onglets.xml . || true; if pos=$(python3 .github/ci/centre_vue.py vues-onglets.xml --texte "Créateur et distribution|Distribution|Cast.*"); then adb shell input tap $pos; sleep 4; adb shell screencap -p /sdcard/08b-onglet-1.png; adb pull /sdcard/08b-onglet-1.png . || true; adb shell input keyevent 20; sleep 4; adb shell screencap -p /sdcard/08c-onglet-1-rangee.png; adb pull /sdcard/08c-onglet-1-rangee.png . || true; adb shell input keyevent 22; sleep 2; adb shell screencap -p /sdcard/08d-onglet-1-droite.png; adb pull /sdcard/08d-onglet-1-droite.png . || true; adb shell input keyevent 19; sleep 2; else echo "::warning::onglet 1 introuvable"; fi
+            adb shell uiautomator dump /sdcard/vues-onglets.xml || true; adb pull /sdcard/vues-onglets.xml . || true; if pos=$(python3 .github/ci/centre_vue.py vues-onglets.xml --texte "Collections?|Dune.*|Saga.*"); then adb shell input tap $pos; sleep 4; adb shell screencap -p /sdcard/08b-onglet-2.png; adb pull /sdcard/08b-onglet-2.png . || true; adb shell input keyevent 20; sleep 4; adb shell screencap -p /sdcard/08c-onglet-2-rangee.png; adb pull /sdcard/08c-onglet-2-rangee.png . || true; adb shell input keyevent 22; sleep 2; adb shell screencap -p /sdcard/08d-onglet-2-droite.png; adb pull /sdcard/08d-onglet-2-droite.png . || true; adb shell input keyevent 19; sleep 2; else echo "::warning::onglet 2 introuvable"; fi
+            adb shell uiautomator dump /sdcard/vues-onglets.xml || true; adb pull /sdcard/vues-onglets.xml . || true; if pos=$(python3 .github/ci/centre_vue.py vues-onglets.xml --texte "Bande-annonce|Trailer.*"); then adb shell input tap $pos; sleep 4; adb shell screencap -p /sdcard/08b-onglet-3.png; adb pull /sdcard/08b-onglet-3.png . || true; adb shell input keyevent 20; sleep 4; adb shell screencap -p /sdcard/08c-onglet-3-rangee.png; adb pull /sdcard/08c-onglet-3-rangee.png . || true; adb shell input keyevent 22; sleep 2; adb shell screencap -p /sdcard/08d-onglet-3-droite.png; adb pull /sdcard/08d-onglet-3-droite.png . || true; adb shell input keyevent 19; sleep 2; else echo "::warning::onglet 3 introuvable"; fi
             # Plus bas : les avis.
             for i in 1 2 3 4; do adb shell input keyevent 20; sleep 3; done
             adb shell screencap -p /sdcard/08e-avis.png; adb pull /sdcard/08e-avis.png . || true
@@ -571,11 +559,7 @@ jobs:
             # L'onglet Live vise par son texte : en relatif (Droite + OK), le focus revenait
             # parfois sur un autre onglet de la barre et on capturait la Recherche.
             adb shell uiautomator dump /sdcard/vues-barre.xml || true; adb pull /sdcard/vues-barre.xml . || true
-            if live=$(python3 .github/ci/centre_vue.py vues-barre.xml --texte "Live"); then
-              adb shell input tap $live; sleep 25
-            else
-              adb shell input keyevent 22; sleep 1; adb shell input keyevent 23; sleep 25
-            fi
+            if live=$(python3 .github/ci/centre_vue.py vues-barre.xml --texte "Live"); then adb shell input tap $live; else adb shell input keyevent 22; sleep 1; adb shell input keyevent 23; fi; sleep 25
             adb shell screencap -p /sdcard/21-0-live.png; adb pull /sdcard/21-0-live.png . || true
             adb shell input keyevent 20; sleep 4
             adb shell screencap -p /sdcard/21-1-live-chaines.png; adb pull /sdcard/21-1-live-chaines.png . || true
