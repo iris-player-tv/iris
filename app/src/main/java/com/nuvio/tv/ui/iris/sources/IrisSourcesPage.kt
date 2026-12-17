@@ -79,6 +79,7 @@ import com.nuvio.tv.ui.iris.IrisColors
 import com.nuvio.tv.ui.iris.IrisDetailChrome
 import com.nuvio.tv.ui.iris.IrisFont
 import com.nuvio.tv.ui.iris.IrisIcons
+import kotlinx.coroutines.launch
 import com.nuvio.tv.ui.iris.IrisScale
 import com.nuvio.tv.ui.iris.IrisText
 import com.nuvio.tv.ui.iris.LocalIrisTheme
@@ -243,6 +244,12 @@ fun IrisSourcesPage(
     }
     val lastRepeat = remember { java.util.concurrent.atomic.AtomicLong(0L) }
 
+    // Le detail d'une ligne (bouton ⓘ, maquette 09) : un panneau par-dessus la liste.
+    var infoLine by remember { mutableStateOf<IrisSourceLine?>(null) }
+    var infoIndex by remember { mutableStateOf(0) }
+    var infoReturn by remember { mutableStateOf<FocusRequester?>(null) }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+
     // « Mes preferences » en detail : une page par-dessus celle-ci, sans la barre du haut.
     var prefsOpen by rememberSaveable { mutableStateOf(false) }
     var prefsReturn by remember { mutableStateOf(false) }
@@ -383,7 +390,9 @@ fun IrisSourcesPage(
                                     ) {
                                         if (cinema) {
                                             itemsIndexed(cinemaRows, key = { _, row -> row.key }) { index, row ->
+                                                RowWithInfo(sc, onInfo = { back -> infoLine = row.line; infoIndex = index; infoReturn = back }) { rowModifier ->
                                                 CinemaRow(
+                                                    modifier = rowModifier,
                                                     sc = sc,
                                                     row = row,
                                                     grouped = cinemaRows.size < lines.size,
@@ -394,6 +403,7 @@ fun IrisSourcesPage(
                                                     onFocused = { if (index == 0) firstRowHasFocus = it },
                                                     onClick = { onPlay(row.line.stream, index) }
                                                 )
+                                                }
                                             }
                                             if (cinemaRows.size < lines.size) {
                                                 item(key = "see_all") {
@@ -413,7 +423,9 @@ fun IrisSourcesPage(
                                             }
                                         } else {
                                             itemsIndexed(precisionLines, key = { _, line -> line.key }) { index, line ->
+                                                RowWithInfo(sc, onInfo = { back -> infoLine = line; infoIndex = index; infoReturn = back }) { rowModifier ->
                                                 PrecisionRow(
+                                                    modifier = rowModifier,
                                                     sc = sc,
                                                     number = index + 1,
                                                     line = line,
@@ -426,6 +438,7 @@ fun IrisSourcesPage(
                                                     onFocused = { if (index == 0) firstRowHasFocus = it },
                                                     onClick = { onPlay(line.stream, index) }
                                                 )
+                                                }
                                             }
                                         }
                                         footer?.let { arcFooter -> item(key = "arc_footer") { arcFooter() } }
@@ -448,6 +461,113 @@ fun IrisSourcesPage(
                         )
                     }
                 }
+            }
+            infoLine?.let { line ->
+                SourceInfoPanel(
+                    sc = sc,
+                    line = line,
+                    runtimeMinutes = state.runtime,
+                    warning = lineWarning(line, formatRules, smallBox, state.runtime),
+                    onPlay = { infoLine = null; onPlay(line.stream, infoIndex) },
+                    onClose = {
+                        infoLine = null
+                        val back = infoReturn
+                        if (back != null) scope.launch {
+                            repeat(10) { withFrameNanos { }; if (runCatching { back.requestFocus() }.getOrDefault(false)) return@launch }
+                        }
+                    }
+                )
+            }
+        }
+    }
+}
+
+/** ⓘ a droite d'une ligne (maquette 09). Une cible a part : Droite depuis la ligne, Gauche pour revenir. */
+@Composable
+private fun RowWithInfo(sc: IrisScale, onInfo: (FocusRequester) -> Unit, row: @Composable (Modifier) -> Unit) {
+    val infoFocus = remember { FocusRequester() }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        row(Modifier.weight(1f))
+        Spacer(Modifier.width(sc.d(14)))
+        IrisRoundAction(sc, IrisIcons.Info, onClick = { onInfo(infoFocus) }, modifier = Modifier.focusRequester(infoFocus))
+    }
+}
+
+/**
+ * LE DETAIL D'UNE LIGNE : tout ce que la source dit du fichier, sans rien inventer -- le nom complet,
+ * ce qu'on en a lu, et le texte brut de l'addon (celui que la ligne resume). Lire ou Retour.
+ * Meme carte que les menus du lecteur.
+ */
+@Composable
+private fun SourceInfoPanel(
+    sc: IrisScale,
+    line: IrisSourceLine,
+    runtimeMinutes: Int?,
+    warning: String?,
+    onPlay: () -> Unit,
+    onClose: () -> Unit
+) {
+    androidx.activity.compose.BackHandler(onBack = onClose)
+    val playFocus = remember { FocusRequester() }
+    LaunchedEffect(line.key) {
+        repeat(10) { withFrameNanos { }; if (runCatching { playFocus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect }
+    }
+    val unknown = stringResource(R.string.stream_unknown)
+    val name = line.release ?: line.stream.getDisplayNameOrNull()?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim() ?: unknown
+    val bitrate = remember(line.key, runtimeMinutes) { IrisSourceLines.megabitsPerSecond(line, runtimeMinutes) }
+    val raw = remember(line.key) {
+        listOfNotNull(line.stream.name, line.stream.title, line.stream.description)
+            .flatMap { it.lines() }.map { it.trim() }.filter { it.isNotEmpty() }.distinct().joinToString("\n")
+    }
+    val facts: List<Pair<String, Pair<String, Color>>> = buildList {
+        sizeText(line)?.let { add(stringResource(R.string.iris_player_info_size) to (it to IrisColors.t1)) }
+        bitrate?.let { add(stringResource(R.string.iris_player_info_bitrate) to (stringResource(R.string.iris_sources_bitrate, it) to IrisColors.t1)) }
+        add(stringResource(R.string.iris_player_info_source) to (line.stream.addonName to IrisColors.t1))
+        line.debrid?.let { add(stringResource(R.string.iris_sources_info_debrid) to (it to IrisColors.success)) }
+        cacheText(line.cache)?.let { add(stringResource(R.string.iris_sources_info_cache) to it) }
+        val (lang, tone) = languageStatus(line)
+        add(stringResource(R.string.iris_sources_filter_language) to (lang to toneColor(tone)))
+    }
+    val shape = RoundedCornerShape(sc.d(24))
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = .62f)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(
+            Modifier.width(sc.d(1080)).clip(shape).background(Color(0xF0101012))
+                .border(sc.d(1.5f), Color.White.copy(alpha = .10f), shape)
+                .padding(horizontal = sc.d(40), vertical = sc.d(32)),
+            verticalArrangement = Arrangement.spacedBy(sc.d(14))
+        ) {
+            Label(sc, stringResource(R.string.iris_sources_info_title), 22, IrisColors.t2)
+            Text(name, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(26), lineHeight = sc.s(34),
+                fontWeight = FontWeight.SemiBold, letterSpacing = sc.s(0), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            TagsRow(sc, line, max = 10)
+            Column(verticalArrangement = Arrangement.spacedBy(sc.d(6))) {
+                facts.forEach { (label, value) ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Label(sc, label, 20, IrisColors.t2, modifier = Modifier.width(sc.d(220)))
+                        Label(sc, value.first, 20, value.second)
+                    }
+                }
+            }
+            if (line.suspect) Label(sc, stringResource(R.string.iris_sources_identity_suspect), 19, IrisColors.danger)
+            warning?.let { Label(sc, it, 19, IrisColors.warning) }
+            if (raw.isNotBlank()) {
+                Box(Modifier.fillMaxWidth().height(sc.d(1)).background(Color.White.copy(alpha = .10f)))
+                Label(sc, stringResource(R.string.iris_sources_info_addon_text), 18, IrisColors.t3)
+                Text(raw, color = IrisColors.t2, fontFamily = IrisFont, fontSize = sc.s(18), lineHeight = sc.s(25),
+                    letterSpacing = sc.s(0), maxLines = 8, overflow = TextOverflow.Ellipsis)
+            }
+            Row(Modifier.padding(top = sc.d(8)), horizontalArrangement = Arrangement.spacedBy(sc.d(16))) {
+                // Le panneau garde le focus : rien ne doit filer vers la liste dessous.
+                val trapped = Modifier.focusProperties { up = FocusRequester.Cancel; down = FocusRequester.Cancel }
+                IrisButton(sc = sc, label = stringResource(R.string.iris_sources_play), icon = IrisIcons.Play,
+                    primary = true, onClick = onPlay,
+                    modifier = trapped.focusProperties { left = FocusRequester.Cancel }.focusRequester(playFocus))
+                IrisButton(sc = sc, label = stringResource(R.string.iris_sources_info_close), icon = IrisIcons.Close,
+                    primary = false, onClick = onClose,
+                    modifier = trapped.focusProperties { right = FocusRequester.Cancel })
             }
         }
     }
@@ -639,6 +759,7 @@ private fun SourceRowSurface(
     leftFocus: FocusRequester?,
     onFocused: (Boolean) -> Unit,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable RowScope.(Boolean) -> Unit
 ) {
     val theme = LocalIrisTheme.current
@@ -646,7 +767,7 @@ private fun SourceRowSurface(
     val p by irisFocusProgress(focused)
     val shape = RoundedCornerShape(sc.d(18))
     Row(
-        Modifier
+        modifier
             .fillMaxWidth()
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .focusProperties {
@@ -745,6 +866,7 @@ private fun toneColor(tone: IrisVersionTone): Color = when (tone) {
 /** CINEMA : « Version VFF », ses pastilles, sa taille, et ce qu'on sait de sa langue. */
 @Composable
 private fun CinemaRow(
+    modifier: Modifier = Modifier,
     sc: IrisScale,
     row: IrisCinemaRow,
     grouped: Boolean,
@@ -762,7 +884,7 @@ private fun CinemaRow(
         grouped -> stringResource(R.string.iris_sources_version_unknown_title)
         else -> line.release ?: line.stream.getDisplayNameOrNull()?.lineSequence()?.firstOrNull() ?: unknownName
     }
-    SourceRowSurface(sc, 160, focusRequester, upFocus, null, onFocused, onClick) { focused ->
+    SourceRowSurface(sc, 160, focusRequester, upFocus, null, onFocused, onClick, modifier) { focused ->
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(sc.d(9))) {
             Label(sc, title, 30, IrisColors.t1, FontWeight.SemiBold)
             TagsRow(sc, line, max = 6)
@@ -799,6 +921,7 @@ private fun CinemaRow(
 /** PRECISION : le numero, le nom du fichier, ses pastilles, puis taille, debit, addon, debrideur, cache. */
 @Composable
 private fun PrecisionRow(
+    modifier: Modifier = Modifier,
     sc: IrisScale,
     number: Int,
     line: IrisSourceLine,
@@ -816,7 +939,7 @@ private fun PrecisionRow(
         line.release ?: line.stream.getDisplayNameOrNull()?.lineSequence()?.firstOrNull { it.isNotBlank() }?.trim() ?: unknownName
     }
     val bitrate = remember(line.key, runtimeMinutes) { IrisSourceLines.megabitsPerSecond(line, runtimeMinutes) }
-    SourceRowSurface(sc, 114, focusRequester, upFocus, leftFocus, onFocused, onClick) { focused ->
+    SourceRowSurface(sc, 114, focusRequester, upFocus, leftFocus, onFocused, onClick, modifier) { focused ->
         Label(
             sc, number.toString(), 30, if (focused) LocalIrisTheme.current.accent else IrisColors.t2, FontWeight.Medium,
             Modifier.width(sc.d(58))

@@ -441,4 +441,9 @@
     <string name="iris_licence_fanart_title" translatable="false">fanart.tv</string>
     <string name="iris_licence_fanart_body">Iris shows the saga logos of Universes from fanart.tv, under the Creative Commons Attribution 3.0 licence. Images belong to their respective owners.</string>
     <string name="iris_about_credits">Thanks to Tapframe and friends for Nuvio, and to ysosrs123 for Nuvio Arc ❤️ · Made by Le J</string>
+    <string name="iris_sources_info_title">Source details</string>
+    <string name="iris_sources_info_close">Close</string>
+    <string name="iris_sources_info_addon_text">Text sent by the addon</string>
+    <string name="iris_sources_info_debrid">Debrid</string>
+    <string name="iris_sources_info_cache">Cache</string>
 </resources>

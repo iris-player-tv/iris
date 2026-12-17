@@ -441,4 +441,9 @@
     <string name="iris_live_theme_other">Autres</string>
     <string name="iris_licence_fanart_body">Iris affiche les logos des sagas de l’Univers depuis fanart.tv, sous licence Creative Commons Attribution 3.0. Les images appartiennent à leurs ayants droit.</string>
     <string name="iris_about_credits">Merci à Tapframe et ses amis pour Nuvio, et à ysosrs123 pour Nuvio Arc ❤️ · Fait par Le J</string>
+    <string name="iris_sources_info_title">Détail de la source</string>
+    <string name="iris_sources_info_close">Fermer</string>
+    <string name="iris_sources_info_addon_text">Texte envoyé par l’addon</string>
+    <string name="iris_sources_info_debrid">Débrideur</string>
+    <string name="iris_sources_info_cache">Cache</string>
 </resources>
