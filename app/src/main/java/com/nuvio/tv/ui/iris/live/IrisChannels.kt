@@ -232,8 +232,17 @@ internal fun guideFor(channels: List<IrisChannel>, epg: IrisEpgData?, now: Long)
  */
 data class IrisEventOnAir(val channel: IrisChannel, val programme: IrisProgramme, val next: IrisProgramme?)
 
-private fun teamWords(team: String): List<String> =
-    team.split(Regex("[^\\p{L}\\p{N}]+")).map(::epgKey).filter { it.length >= 4 }
+/** Les mots qui designent l'equipe ; les mots communs a beaucoup de clubs ne comptent que seuls. */
+private fun teamWords(team: String): List<String> {
+    val all = team.split(Regex("[^\\p{L}\\p{N}]+")).map(::epgKey).filter { it.length >= 4 }
+    return all.filterNot { it in COMMON_TEAM_WORDS }.ifEmpty { all }
+}
+
+private val COMMON_TEAM_WORDS = setOf(
+    "united", "city", "real", "club", "sporting", "athletic", "atletico", "athletico", "olympique", "saint",
+    "town", "rovers", "county", "wanderers", "inter", "union", "dynamo", "dinamo", "borussia", "sport",
+    "sports", "football", "calcio", "stade", "racing", "royal", "university", "state", "college"
+)
 
 internal fun eventsOnAir(
     events: List<MetaPreview>,
@@ -242,24 +251,59 @@ internal fun eventsOnAir(
     now: Long
 ): Map<String, IrisEventOnAir> {
     if (epg == null || events.isEmpty()) return emptyMap()
-    val withGuide = channels.filter { it.epgId != null }
-    // Les emissions candidates : en cours ou qui commencent dans l'heure.
-    val candidates = withGuide.mapNotNull { channel ->
-        val list = epg.programmes[channel.epgId] ?: return@mapNotNull null
-        val at = list.indexOfFirst { it.stop > now && it.start <= now + 60 * 60 * 1000L }
-        if (at < 0) null else Triple(channel, list[at], list.getOrNull(at + 1))
-    }.map { (channel, programme, next) -> Triple(channel, programme, next) to epgKey(programme.title + " " + programme.subtitle.orEmpty()) }
+    val byEpg = channels.filter { it.epgId != null }.associateBy { it.epgId!! }
     val out = HashMap<String, IrisEventOnAir>()
+    for ((eventId, hit) in guideMatches(events, epg, now, byEpg.keys)) {
+        val channel = byEpg[hit.epgId] ?: continue
+        out[eventId] = IrisEventOnAir(channel, hit.programme, hit.next)
+    }
+    return out
+}
+
+/** Une emission du guide qui diffuse un match du Live, sur n'importe quelle chaine du guide. */
+internal class IrisGuideHit(val epgId: String, val programme: IrisProgramme, val next: IrisProgramme?)
+
+/**
+ * Les matchs du Live retrouves dans le guide (emissions en cours ou qui commencent dans l'heure).
+ * Les deux equipes dans le titre d'abord. Sinon une seule suffit, si son nom est distinctif (5
+ * lettres et plus) et que l'emission est bien un match (« A / B », categorie sportive) : les noms
+ * changent d'une langue a l'autre (Freiburg / Fribourg, Gent / La Gantoise, Granada / Grenade) et
+ * une meme equipe ne joue pas deux matchs dans la meme heure. Les chaines de [preferred] (celles
+ * qu'on sait lire) passent devant a egalite.
+ */
+internal fun guideMatches(
+    events: List<MetaPreview>,
+    epg: IrisEpgData,
+    now: Long,
+    preferred: Set<String> = emptySet()
+): Map<String, IrisGuideHit> {
+    // Toutes les emissions de l'heure, pas seulement la premiere : l'avant-match est souvent a
+    // l'antenne quand le match qui suit est deja annonce.
+    val horizon = now + 60 * 60 * 1000L
+    val candidates = epg.programmes.flatMap { (id, list) ->
+        list.withIndex().filter { (_, p) -> p.stop > now && p.start <= horizon }.map { (at, p) ->
+            val raw = p.title + " " + p.subtitle.orEmpty()
+            val isMatch = raw.contains(" / ") && SPORT_CATEGORY.containsMatchIn(p.category.orEmpty() + " " + raw)
+            Candidate(IrisGuideHit(id, p, list.getOrNull(at + 1)), epgKey(raw), isMatch, id in preferred)
+        }
+    }
+    val out = HashMap<String, IrisGuideHit>()
     for (event in events) {
         val (home, away) = liveTeams(event.name) ?: continue
         val homeWords = teamWords(home)
         val awayWords = teamWords(away)
-        if (homeWords.isEmpty() || awayWords.isEmpty()) continue
-        val found = candidates.firstOrNull { (_, text) ->
-            homeWords.any { it in text } && awayWords.any { it in text }
-        } ?: continue
-        val (channel, programme, next) = found.first
-        out[event.id] = IrisEventOnAir(channel, programme, next)
+        if (homeWords.isEmpty() && awayWords.isEmpty()) continue
+        val both = candidates.filter { c -> homeWords.any { it in c.text } && awayWords.any { it in c.text } }
+        val one = if (both.isNotEmpty()) both else candidates.filter { c ->
+            c.isMatch && (homeWords + awayWords).any { it.length >= 5 && it in c.text }
+        }
+        val best = one.sortedWith(compareByDescending<Candidate> { it.preferred }.thenBy { kotlin.math.abs(it.hit.programme.start - now) })
+            .firstOrNull() ?: continue
+        out[event.id] = best.hit
     }
     return out
 }
+
+private class Candidate(val hit: IrisGuideHit, val text: String, val isMatch: Boolean, val preferred: Boolean)
+
+private val SPORT_CATEGORY = Regex("football|soccer|sport|rugby|basket|hockey|handball|tennis|volley", RegexOption.IGNORE_CASE)

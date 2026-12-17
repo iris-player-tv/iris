@@ -141,6 +141,15 @@ class IrisLiveViewModel @Inject constructor(
             eventsOnAir(events.orEmpty(), channels, epg, now)
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
+    /**
+     * Le visuel du guide pour un match diffuse sur une chaine qu'on ne sait pas lire (Canal+ Live 5,
+     * Disney…) : l'image seulement, le match se lance toujours depuis l'addon du Live.
+     */
+    val guideArt: StateFlow<Map<String, IrisProgramme>> =
+        combine(_state.map { it.events.items }.distinctUntilChanged(), _epg, _clock) { events, epg, now ->
+            if (epg == null) emptyMap() else guideMatches(events.orEmpty(), epg, now).mapValues { it.value.programme }
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
+
     init {
         // Le zapping CH+ / CH- du lecteur suit la liste du guide et demande ses flux ici.
         IrisZap.attach(this) { channel, onResult -> play(channel.item, onResult) }

@@ -95,6 +95,7 @@ fun IrisLiveScreen(
     val channelList by viewModel.channelList.collectAsStateWithLifecycle()
     val guide by viewModel.guide.collectAsStateWithLifecycle()
     val onAir by viewModel.onAir.collectAsStateWithLifecycle()
+    val guideArt by viewModel.guideArt.collectAsStateWithLifecycle()
     val now by viewModel.clock.collectAsStateWithLifecycle()
     // « Toutes les chaines » (maquette B) s'ouvre DANS le Live : Retour y revient.
     var showGuide by rememberSaveable { mutableStateOf(false) }
@@ -130,11 +131,12 @@ fun IrisLiveScreen(
                     // preference ; a egalite, l'ordre (en cours, puis heure de debut).
                     // Un match diffuse sur une chaine francaise du guide passe devant : c'est lui qu'on
                     // peut regarder, et le guide en donne le visuel officiel (1920x1080).
-                    val hero = remember(events, onAir) {
+                    val hero = remember(events, onAir, guideArt) {
                         events.maxByOrNull { e ->
                             val aired = onAir[e.id]
                             heroScore(e) + when {
                                 aired?.programme?.image != null -> 20
+                                guideArt[e.id]?.image != null -> 15
                                 aired != null -> 10
                                 else -> 0
                             }
@@ -142,7 +144,7 @@ fun IrisLiveScreen(
                     }
                     val others = events.filter { it !== hero }
                     val heroImage = hero?.let(::liveImage)
-                    val guideImage = hero?.let { onAir[it.id]?.programme?.image }
+                    val guideImage = hero?.let { onAir[it.id]?.programme?.image ?: guideArt[it.id]?.image }
 
                     // Le visuel de la chaine qui diffuse le match (maquette A) : plein cadre, fondu a
                     // gauche sous le texte et en bas vers les rangees.
