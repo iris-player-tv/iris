@@ -461,4 +461,5 @@
     <string name="iris_saga_this_film">THIS FILM</string>
     <string name="iris_cast_crew">Crew</string>
     <string name="iris_cast_with">Starring</string>
+    <string name="iris_parental_source">from IMDb</string>
 </resources>

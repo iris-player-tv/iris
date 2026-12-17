@@ -343,3 +343,85 @@ fun IrisSagaHeader(sc: IrisScale, name: String, total: Int, seen: Int, modifier:
         }
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// BAS DE LA FICHE (maquette validee le 17/12) : guide parental en cartes a jauge, tuiles claires
+// pour la production et la chaine.
+
+/** Le titre d'une rubrique du bas de fiche, en capitales or. */
+@Composable
+fun IrisSectionCap(sc: IrisScale, text: String, aside: String? = null) {
+    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(sc.d(20))) {
+        Text(text.uppercase(), color = LocalIrisTheme.current.accent, fontFamily = IrisFont,
+            fontSize = sc.s(17), letterSpacing = sc.s(3), fontWeight = FontWeight.SemiBold, maxLines = 1)
+        if (!aside.isNullOrBlank()) IrisLine(sc, aside, 18, IrisColors.t3)
+    }
+}
+
+/** Une carte du guide parental : theme, jauge a 3 crans, niveau. Pas focalisable. [level] 0..3. */
+@Composable
+fun IrisParentalCard(sc: IrisScale, label: String, severity: String, level: Int) {
+    val theme = LocalIrisTheme.current
+    val tone = when {
+        level >= 3 -> Color(0xFFFF7A59)
+        level == 2 -> theme.accent
+        level == 1 -> theme.accentLight
+        else -> IrisColors.t3
+    }
+    val shape = RoundedCornerShape(sc.d(18))
+    Column(
+        Modifier.width(sc.d(282)).height(sc.d(128)).clip(shape).background(IrisColors.card)
+            .border(sc.d(1), IrisColors.border, shape).padding(horizontal = sc.d(24), vertical = sc.d(22))
+    ) {
+        IrisLine(sc, label, 21, IrisColors.t1, FontWeight.SemiBold)
+        Spacer(Modifier.height(sc.d(18)))
+        Row(horizontalArrangement = Arrangement.spacedBy(sc.d(6))) {
+            repeat(3) { i ->
+                Box(Modifier.weight(1f).height(sc.d(8)).clip(RoundedCornerShape(sc.d(4)))
+                    .background(if (i < level) tone else Color.White.copy(alpha = .12f)))
+            }
+        }
+        Spacer(Modifier.height(sc.d(10)))
+        IrisLine(sc, severity, 18, tone, FontWeight.SemiBold)
+    }
+}
+
+const val IRIS_COMPANY_WIDTH = 282
+
+/** Tuile claire d'un studio ou d'une chaine : logo d'origine, nom dessous. */
+@Composable
+fun IrisCompanyTile(
+    sc: IrisScale,
+    name: String,
+    logo: String?,
+    modifier: Modifier,
+    onFocused: () -> Unit,
+    onClick: () -> Unit
+) {
+    var failed by remember(logo) { mutableStateOf(false) }
+    Column(Modifier.width(sc.d(IRIS_COMPANY_WIDTH))) {
+        IrisFocusBox(sc, IRIS_COMPANY_WIDTH, 150, 18, modifier, onFocused, onClick) {
+            Box(
+                Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFFF4F1EC), Color(0xFFE4E0D9)))),
+                contentAlignment = Alignment.Center
+            ) {
+                if (!logo.isNullOrBlank() && !failed) {
+                    val context = LocalContext.current
+                    AsyncImage(
+                        model = remember(logo) { ImageRequest.Builder(context).data(logo).build() },
+                        contentDescription = name,
+                        onError = { failed = true },
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.width(sc.d(200)).height(sc.d(72))
+                    )
+                } else {
+                    Box(Modifier.padding(horizontal = sc.d(20))) {
+                        IrisLine(sc, name, 24, Color(0xFF1A1A1A), FontWeight.Bold)
+                    }
+                }
+            }
+        }
+        Spacer(Modifier.height(sc.d(14)))
+        IrisLine(sc, name, 20, IrisColors.t1, FontWeight.SemiBold)
+    }
+}

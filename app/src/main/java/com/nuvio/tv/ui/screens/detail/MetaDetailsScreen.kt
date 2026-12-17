@@ -2402,7 +2402,7 @@ private fun MetaDetailsContent(
             detailImdbRatingsVisibility.showEpisodeRating(isWatched)
         }
     }
-    val hasRatingsSection = isTvShow && showEpisodeImdbRatings
+    val hasRatingsSection = isTvShow && showEpisodeImdbRatings && !IRIS_DETAIL_ENABLED // Iris : notes deja sur les cartes d'episode
     val strTabCast = stringResource(R.string.detail_tab_cast)
     val strTabRatings = stringResource(R.string.detail_tab_ratings)
     val strTabMoreLikeThis = stringResource(

@@ -60,6 +60,36 @@ fun ParentalGuideSlot(entries: List<ParentalGuideEntry>) {
 @Composable
 fun ParentalGuideSection(entries: List<ParentalGuideEntry>) {
     if (entries.isEmpty()) return
+    if (IRIS_DETAIL_ENABLED) {
+        // Iris : une carte a jauge par theme (maquette du 17/12), voir ui/iris/detail.
+        val sc = com.nuvio.tv.ui.iris.rememberIrisScale()
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = sc.d(28), bottom = sc.d(12))
+        ) {
+            com.nuvio.tv.ui.iris.detail.IrisSectionCap(
+                sc,
+                stringResource(R.string.detail_section_parental_guide),
+                stringResource(R.string.iris_parental_source)
+            )
+            FlowRow(
+                modifier = Modifier.padding(top = sc.d(20)),
+                horizontalArrangement = Arrangement.spacedBy(sc.d(22)),
+                verticalArrangement = Arrangement.spacedBy(sc.d(22))
+            ) {
+                entries.forEach { entry ->
+                    com.nuvio.tv.ui.iris.detail.IrisParentalCard(
+                        sc,
+                        stringResource(parentalCategoryLabel(entry.category)),
+                        stringResource(parentalSeverityLabel(entry.severity)),
+                        when (entry.severity) { "severe" -> 3; "moderate" -> 2; "none" -> 0; else -> 1 }
+                    )
+                }
+            }
+        }
+        return
+    }
     val v2 = LocalV2Appearance.current != null
     val chipShape = RoundedCornerShape(50)
     Column(

@@ -84,6 +84,7 @@ fun CompanyLogosSection(
     windowResetKey: String? = null
 ) {
     if (companies.isEmpty()) return
+    val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
 
     val companyWindowIds = remember(companies) { companies.map { companyWindowId(it) } }
     listState.keepDetailRowWindow(
@@ -164,7 +165,11 @@ fun CompanyLogosSection(
                 )
             }
     ) {
-        Text(
+        if (IRIS_DETAIL_ENABLED) {
+            Box(Modifier.padding(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = irisSc.d(16))) {
+                com.nuvio.tv.ui.iris.detail.IrisSectionCap(irisSc, title)
+            }
+        } else Text(
             text = title,
             style = MaterialTheme.typography.titleLarge,
             color = NuvioTheme.colors.TextPrimary,
@@ -183,8 +188,8 @@ fun CompanyLogosSection(
                 }
                 .focusGroup(),
             state = listState,
-            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = if (IRIS_DETAIL_ENABLED) irisSc.d(20) else 6.dp, bottom = if (IRIS_DETAIL_ENABLED) irisSc.d(24) else 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(if (IRIS_DETAIL_ENABLED) irisSc.d(22) else NuvioTheme.spacing.md)
         ) {
             itemsIndexed(
                 items = companies,
@@ -263,6 +268,24 @@ private fun CompanyLogoCard(
     onFocused: () -> Unit = {},
     onClick: () -> Unit
 ) {
+    if (IRIS_DETAIL_ENABLED) {
+        // Iris : tuile claire, logo d'origine, nom dessous (maquette du 17/12).
+        com.nuvio.tv.ui.iris.detail.IrisCompanyTile(
+            sc = com.nuvio.tv.ui.iris.rememberIrisScale(),
+            name = company.name,
+            logo = company.logo,
+            modifier = Modifier
+                .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
+                .onPreviewKeyEvent { event ->
+                    if (upFocusRequester != null && event.type == KeyEventType.KeyDown && event.key == Key.DirectionUp) {
+                        upFocusRequester.requestFocus()
+                    } else false
+                },
+            onFocused = onFocused,
+            onClick = { if (company.tmdbId != null) onClick() }
+        )
+        return
+    }
     val context = LocalContext.current
     val density = LocalDensity.current
     val logoWidthPx = remember(density) { with(density) { 140.dp.roundToPx() } }

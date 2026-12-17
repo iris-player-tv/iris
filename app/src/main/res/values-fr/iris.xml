@@ -461,4 +461,5 @@
     <string name="iris_saga_this_film">CE FILM</string>
     <string name="iris_cast_crew">Équipe</string>
     <string name="iris_cast_with">Avec</string>
+    <string name="iris_parental_source">d\'après IMDb</string>
 </resources>
