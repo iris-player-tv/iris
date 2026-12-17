@@ -181,6 +181,8 @@
     <string name="iris_pause_episode_line">Saison %1$d, Épisode %2$d</string>
     <string name="iris_pause_remaining">Reste %1$s</string>
     <string name="iris_player_menu_audio">Piste audio</string>
+    <string name="iris_player_menu_video">Piste vidéo</string>
+    <string name="iris_player_video_unsupported">non lisible par la box</string>
     <string name="iris_player_menu_subtitles">Sous-titres</string>
     <string name="iris_player_menu_aspect">Format d\'image</string>
     <string name="iris_player_menu_info">Informations</string>

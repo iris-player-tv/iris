@@ -93,7 +93,7 @@ import java.util.Locale
  * style et synchro des sous-titres) ouvrent en revanche l'ecran d'Arc, tel quel.
  */
 
-internal enum class IrisPanel { MENU, AUDIO, SUBTITLES, ASPECT, INFO, SOURCES, SETTINGS, SPEED }
+internal enum class IrisPanel { MENU, AUDIO, VIDEO, SUBTITLES, ASPECT, INFO, SOURCES, SETTINGS, SPEED }
 
 internal class IrisMenuRow(
     val label: String,
@@ -138,6 +138,12 @@ internal fun IrisPanelHost(
             rows = buildList {
                 add(IrisMenuRow(stringResource(R.string.iris_player_menu_audio), IrisIcons.Volume,
                     value = audioValue(state), chevron = true) { nav.push(IrisPanel.AUDIO) })
+                // Seulement quand le fichier a plusieurs pistes video (ExoPlayer ; MPV n'est pas concerne).
+                val videoTracks = irisVideoTracks(viewModel.exoPlayer)
+                if (videoTracks.size > 1) {
+                    add(IrisMenuRow(stringResource(R.string.iris_player_menu_video), IrisIcons.Film,
+                        value = videoTracks.firstOrNull { it.selected }?.label, chevron = true) { nav.push(IrisPanel.VIDEO) })
+                }
                 add(IrisMenuRow(stringResource(R.string.iris_player_menu_subtitles), IrisIcons.Captions,
                     value = subtitleValue(state, stringResource(R.string.iris_player_subs_off)), chevron = true) {
                     nav.push(IrisPanel.SUBTITLES)
@@ -182,6 +188,16 @@ internal fun IrisPanelHost(
             rows = tracks.map { t ->
                 IrisMenuRow(trackName(t, version), sub = trackDetail(t), checked = t.isSelected || t.index == selected) {
                     select(PlayerEvent.OnSelectAudioTrack(t.index))
+                }
+            }
+        }
+        IrisPanel.VIDEO -> {
+            title = stringResource(R.string.iris_player_menu_video)
+            val player = viewModel.exoPlayer
+            rows = irisVideoTracks(player, stringResource(R.string.iris_player_video_unsupported)).map { t ->
+                IrisMenuRow(t.label, sub = t.detail, checked = t.selected) {
+                    player?.let { selectIrisVideoTrack(it, t) }
+                    nav.closeAll()
                 }
             }
         }
@@ -316,6 +332,7 @@ internal fun IrisPanelHost(
 @Composable
 private fun menuLabelOf(panel: IrisPanel): String? = when (panel) {
     IrisPanel.AUDIO -> stringResource(R.string.iris_player_menu_audio)
+    IrisPanel.VIDEO -> stringResource(R.string.iris_player_menu_video)
     IrisPanel.SUBTITLES -> stringResource(R.string.iris_player_menu_subtitles)
     IrisPanel.ASPECT -> stringResource(R.string.iris_player_menu_aspect)
     IrisPanel.INFO -> stringResource(R.string.iris_player_menu_info)
