@@ -412,6 +412,7 @@
     <string name="iris_live_opening">Ouverture…</string>
     <string name="iris_live_channels">Chaînes en direct</string>
     <string name="iris_live_see_all_channels">Voir toutes les chaînes</string>
+    <string name="iris_live_channel_count">%1$d chaînes</string>
     <string name="iris_live_upcoming">À ne pas manquer</string>
     <string name="iris_live_events_none">Aucun événement en direct pour l\'instant</string>
     <string name="iris_live_events_error">Les événements n\'ont pas pu être chargés</string>

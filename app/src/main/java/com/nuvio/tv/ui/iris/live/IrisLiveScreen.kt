@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
@@ -127,17 +128,48 @@ fun IrisLiveScreen(
                     val events = remember(state.events.items) { sortEvents(state.events.items.orEmpty()) }
                     // En haut, l'evenement le plus parlant : un vrai match avec sa ligue, du foot de
                     // preference ; a egalite, l'ordre (en cours, puis heure de debut).
-                    val hero = remember(events) { events.maxByOrNull(::heroScore) }
+                    // Un match diffuse sur une chaine francaise du guide passe devant : c'est lui qu'on
+                    // peut regarder, et le guide en donne le visuel officiel (1920x1080).
+                    val hero = remember(events, onAir) {
+                        events.maxByOrNull { e ->
+                            val aired = onAir[e.id]
+                            heroScore(e) + when {
+                                aired?.programme?.image != null -> 20
+                                aired != null -> 10
+                                else -> 0
+                            }
+                        }
+                    }
                     val others = events.filter { it !== hero }
                     val heroImage = hero?.let(::liveImage)
+                    val guideImage = hero?.let { onAir[it.id]?.programme?.image }
 
-                    // Le visuel de l'evenement, en haut a droite, fondu vers le noir comme sur l'accueil.
+                    // Le visuel de la chaine qui diffuse le match (maquette A) : plein cadre, fondu a
+                    // gauche sous le texte et en bas vers les rangees.
+                    if (guideImage != null) {
+                        Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(sc.d(660))) {
+                            Crossfade(guideImage, animationSpec = tween(500), label = "liveHeroGuide") { url ->
+                                AsyncImage(
+                                    model = url, contentDescription = null, contentScale = ContentScale.Crop,
+                                    alignment = BiasAlignment(0f, -0.4f), modifier = Modifier.fillMaxSize()
+                                )
+                            }
+                            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                                0f to IrisColors.bg, .28f to IrisColors.bg.copy(alpha = .92f),
+                                .6f to IrisColors.bg.copy(alpha = .35f), .8f to Color.Transparent
+                            )))
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                                .6f to Color.Transparent, 1f to IrisColors.bg
+                            )))
+                        }
+                    }
+
+                    // Sans visuel du guide : en haut a droite, fondu vers le noir comme sur l'accueil.
                     // Il commence SOUS la barre : l'image de la source porte son propre « LIVE » en
                     // haut a droite, qui passait sous l'horloge ; et son heure en bas est fondue.
-                    // Les photos des deux equipes (TheSportsDB) quand on les a, comme les deux joueurs
-                    // de la maquette ; sinon l'image de la source.
+                    // Les photos des deux equipes (TheSportsDB) quand on les a ; sinon l'image de la source.
                     val heroArt = hero?.let { art[it.id] }
-                    val photos = listOfNotNull(heroArt?.homeFanart, heroArt?.awayFanart)
+                    val photos = if (guideImage != null) emptyList() else listOfNotNull(heroArt?.homeFanart, heroArt?.awayFanart)
                         .ifEmpty { listOfNotNull(heroImage?.takeIf { it.isNotBlank() }) }
                     if (photos.isNotEmpty()) {
                         Box(Modifier.align(Alignment.TopEnd).padding(top = sc.d(96)).width(sc.d(1000)).height(sc.d(520))) {
@@ -192,11 +224,9 @@ fun IrisLiveScreen(
                             }
                         }
 
-                        // Les chaines : un acces rapide ; « Voir toutes » ouvre la page rangee par theme.
-                        val seeAll: (() -> Unit)? = if (channelList.isNotEmpty()) {
-                            { showGuide = true }
-                        } else null
-                        RowHeader(sc, stringResource(R.string.iris_live_channels), seeAll)
+                        // Les chaines : un acces rapide. La page rangee par theme s'ouvre par la PREMIERE
+                        // carte de la rangee : le petit lien a droite du titre etait introuvable a la croix.
+                        RowHeader(sc, stringResource(R.string.iris_live_channels), null)
                         val loaded = state.channels.items
                         val channels = channelList
                         when {
@@ -212,6 +242,7 @@ fun IrisLiveScreen(
                                 contentPadding = PaddingValues(start = sc.d(52), end = sc.d(52), top = sc.d(10), bottom = sc.d(10)),
                                 horizontalArrangement = Arrangement.spacedBy(sc.d(16))
                             ) {
+                                item(key = "all-channels") { AllChannelsCard(sc, channels.size) { showGuide = true } }
                                 items(channels, key = { "c:" + it.item.id }) { channel ->
                                     ChannelCard(sc, channel, guide[channel.item.id], now, playing == channel.item.id) { play(channel.item) }
                                 }
@@ -487,6 +518,44 @@ private fun ChannelCard(sc: IrisScale, channel: IrisChannel, guide: IrisNowNext?
             Spacer(Modifier.weight(1f))
             IrisLiveProgress(sc, progress(current, now), Modifier.fillMaxWidth())
         }
+    }
+}
+
+/**
+ * La porte de « Toutes les chaines » : la premiere carte de la rangee, de la taille d'une chaine,
+ * atteinte d'un seul « bas » depuis le hero. Icone et libelle dans l'accent, le nombre en dessous.
+ */
+@Composable
+private fun AllChannelsCard(sc: IrisScale, count: Int, onClick: () -> Unit) {
+    val theme = LocalIrisTheme.current
+    var focused by remember { mutableStateOf(false) }
+    val p by irisFocusProgress(focused)
+    val shape = RoundedCornerShape(sc.d(14))
+    Column(
+        Modifier.onFocusChanged { focused = it.isFocused }
+            .irisFocusable(onClick)
+            .graphicsLayer { val s = 1f + 0.04f * p; scaleX = s; scaleY = s }
+            .width(sc.d(218)).height(sc.d(196))
+            .irisHalo(theme.accent, { theme.halo * p }, sc.d(14), sc.d(20))
+            .clip(shape)
+            .background(theme.accent.copy(alpha = .10f))
+            .border(sc.d(if (focused) 3f else 1f), if (focused) theme.focusBorder else theme.accent.copy(alpha = .45f), shape)
+            .padding(sc.d(18)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Icon(IrisIcons.ListVideo, null, Modifier.size(sc.d(52)), tint = theme.accent)
+        Spacer(Modifier.height(sc.d(16)))
+        Text(
+            stringResource(R.string.iris_live_all_channels), color = IrisColors.t1, fontFamily = IrisFont,
+            fontSize = sc.s(21), fontWeight = FontWeight.SemiBold, letterSpacing = sc.s(0), maxLines = 1,
+            textAlign = TextAlign.Center
+        )
+        Spacer(Modifier.height(sc.d(4)))
+        Text(
+            stringResource(R.string.iris_live_channel_count, count), color = IrisColors.t3, fontFamily = IrisFont,
+            fontSize = sc.s(17), letterSpacing = sc.s(0), maxLines = 1, textAlign = TextAlign.Center
+        )
     }
 }
 

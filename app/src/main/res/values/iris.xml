@@ -411,6 +411,7 @@
     <string name="iris_live_opening">Opening…</string>
     <string name="iris_live_channels">Live channels</string>
     <string name="iris_live_see_all_channels">See all channels</string>
+    <string name="iris_live_channel_count">%1$d channels</string>
     <string name="iris_live_upcoming">Don\'t miss</string>
     <string name="iris_live_events_none">No live event right now</string>
     <string name="iris_live_events_error">Live events could not be loaded</string>
