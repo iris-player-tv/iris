@@ -160,12 +160,32 @@ private fun epgIdOf(name: String, key: String, item: MetaPreview, epg: IrisEpgDa
 
 private val FAKE_4K = Regex("""(?<![\w+])(4K|UHD|ULTRA)(?![\w+])""", RegexOption.IGNORE_CASE)
 
-/** Le rang d'un flux parmi ceux d'une chaine : la version normale, le secours, la « 4K », l'evenementiel. */
-private fun variantRank(raw: String): Int = when {
-    raw.contains('[') -> 3
-    FAKE_4K.containsMatchIn(raw) -> 2
-    raw.contains("BACKUP", ignoreCase = true) -> 1
-    else -> 0
+private val TAG_FHD = Regex("""(?<![\w+])FHD(?![\w+])""", RegexOption.IGNORE_CASE)
+private val TAG_HD_PLUS = Regex("""(?<![\w+])HD\+""", RegexOption.IGNORE_CASE)
+private val TAG_HD = Regex("""(?<![\w+])HD(?![\w+])""", RegexOption.IGNORE_CASE)
+private val TAG_SD = Regex("""(?<![\w+])SD(?![\w+])""", RegexOption.IGNORE_CASE)
+
+/**
+ * Le rang d'un flux parmi ceux d'une chaine, le plus petit d'abord : la qualite annoncee (FHD, HD+,
+ * HD, sans mention, SD), puis le secours, la « 4K », l'evenementiel. Mesure du 17/12 : la version
+ * sans mention, que la source liste en premier, etait la pire (M6 en 960x540 contre 1280x720 en
+ * FHD ; Arte, 6ter, TF1 refusees en 403) et la FHD donnait le 1080p.
+ */
+internal fun variantRank(raw: String): Int {
+    val quality = when {
+        TAG_FHD.containsMatchIn(raw) -> 0
+        TAG_HD_PLUS.containsMatchIn(raw) -> 1
+        TAG_HD.containsMatchIn(raw) -> 2
+        TAG_SD.containsMatchIn(raw) -> 4
+        else -> 3
+    }
+    val fallback = when {
+        raw.contains('[') -> 30
+        FAKE_4K.containsMatchIn(raw) -> 20
+        raw.contains("BACKUP", ignoreCase = true) -> 10
+        else -> 0
+    }
+    return fallback + quality
 }
 
 /**
