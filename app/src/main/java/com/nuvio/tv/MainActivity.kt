@@ -802,7 +802,8 @@ open class MainActivity : ComponentActivity() {
                 amoledMode = mainUiPrefs.amoledMode,
                 amoledSurfacesMode = mainUiPrefs.amoledSurfacesMode,
                 settingsUiStyle = mainUiPrefs.settingsUiStyle,
-                uiScalePercent = scaleDecision.percent,
+                // Iris : densite d'Arc alignee sur l'echelle d'Iris (voir irisArcDensityPercent).
+                uiScalePercent = com.nuvio.tv.ui.iris.irisArcDensityPercent(canvas, device, scaleDecision, appearance.irisScalePercent),
                 presentation = ResolvedAppearance(device, appearance, scaleDecision, qualityDecision, playbackUiActive)
             ) {
                 SideEffect {

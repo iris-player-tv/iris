@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 /**
  * L'echelle d'Iris : un facteur unique, tire de la largeur reellement disponible et du
@@ -106,4 +107,38 @@ private fun irisUserScale(): Float {
         }
     }
     return (arc * LocalIrisTheme.current.scale).coerceIn(0.6f, 1.2f)
+}
+
+/**
+ * La densite des ecrans d'Arc (reglages, dialogues, sources...), alignee sur celle d'Iris.
+ *
+ * POURQUOI. Trois reglages de taille cohabitaient et ne disaient pas la meme chose :
+ *  - en MANUEL, Arc lit son pourcentage par rapport a « Nuvio d'origine » : sur une box 1080p
+ *    en densite 320, l'automatique cale a 75 %, donc choisir 90 % GROSSISSAIT les ecrans d'Arc
+ *    pendant qu'Iris, qui lit 90 % comme « 90 % de la taille calee », les reduisait ;
+ *  - en AUTOMATIQUE, Arc borne a 72 % : l'ajustement fin -10 n'y donnait que -4 %, alors qu'Iris
+ *    descendait bien de 10 % ;
+ *  - la « Taille » de l'apparence Iris ne touchait que les ecrans d'Iris.
+ * Ici, un seul sens pour tout le monde : (taille calee sur l'ecran) x (souhait) x (taille Iris).
+ * La decision d'Arc reste intacte pour le reste (affiches, diagnostics) ; seule la densite change.
+ */
+fun irisArcDensityPercent(
+    canvas: com.nuvio.tv.ui.v2.diagnostics.UiCanvasSnapshot,
+    device: com.nuvio.tv.domain.model.DeviceUiPreferences,
+    decision: com.nuvio.tv.ui.v2.scale.UiScaleDecision,
+    irisScalePercent: Int
+): Int {
+    val manual = device.uiScaleMode == com.nuvio.tv.domain.model.UiScaleMode.MANUAL
+    val calibration = if (manual) {
+        com.nuvio.tv.ui.v2.scale.UiScaleResolver().resolve(
+            canvas,
+            device.copy(uiScaleMode = com.nuvio.tv.domain.model.UiScaleMode.AUTOMATIC, autoScaleFineTunePercent = 0)
+        ).calibrationPercent
+    } else {
+        decision.calibrationPercent.takeIf { it > 0 } ?: decision.percent
+    }
+    val wish = if (manual) decision.percent / 100f
+    else 1f + device.autoScaleFineTunePercent.coerceIn(-10, 10) / 100f
+    val iris = irisScalePercent.coerceIn(70, 110) / 100f
+    return (calibration * wish * iris).roundToInt().coerceIn(50, 130)
 }
