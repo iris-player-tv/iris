@@ -241,16 +241,18 @@ class IrisLiveViewModel @Inject constructor(
         }
     }
 
-    /** Les images des matchs : photos des deux equipes pour celui du haut, visuel pour les autres. */
+    /** Les images des matchs : couleurs, ecussons et competition pour les premiers, visuel pour les autres. */
     private fun fetchArt(items: List<MetaPreview>) {
         artJob?.cancel()
         artJob = viewModelScope.launch {
             val sorted = sortEvents(items)
             val hero = sorted.maxByOrNull(::heroScore)
             val order = listOfNotNull(hero) + sorted.filter { it !== hero }
-            order.filter { liveTeams(it.name) != null }.take(ART_EVENTS_MAX).forEach { event ->
-                val (home, away) = liveTeams(event.name) ?: return@forEach
-                val found = IrisSportsArt.match(home, away, withFanart = event === hero) ?: return@forEach
+            // Les premiers en detail (couleurs, ecussons, competition) : le haut peut changer quand
+            // le guide arrive, un match diffuse sur une chaine francaise passant devant.
+            order.filter { liveTeams(it.name) != null }.take(ART_EVENTS_MAX).forEachIndexed { index, event ->
+                val (home, away) = liveTeams(event.name) ?: return@forEachIndexed
+                val found = IrisSportsArt.match(home, away, withFanart = index < ART_DETAILED_MAX) ?: return@forEachIndexed
                 _art.value = _art.value + (event.id to found)
             }
         }
@@ -286,6 +288,8 @@ class IrisLiveViewModel @Inject constructor(
         const val CHANNEL_PAGE = 100
         const val CHANNEL_PAGES_MAX = 10
         const val ART_EVENTS_MAX = 12
+        /** Recherche + 2 equipes + competition chacun : 4 restent sous la limite gratuite. */
+        const val ART_DETAILED_MAX = 4
         const val CLOCK_STEP_MS = 30_000L
         /** Au-dela, la chaine est sans doute coupee partout : inutile de faire attendre. */
         const val MAX_VARIANT_TRIES = 4

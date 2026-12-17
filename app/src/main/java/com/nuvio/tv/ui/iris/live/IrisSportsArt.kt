@@ -28,8 +28,15 @@ data class IrisMatchArt(
     val awayBadge: String?,
     val homeFanart: String? = null,
     val awayFanart: String? = null,
+    /** Couleurs officielles (`strColour1` / `strColour2`), en #RRGGBB, pour le visuel « VS ». */
+    val homeColors: List<String> = emptyList(),
+    val awayColors: List<String> = emptyList(),
+    /** L'ecusson de la competition (`strBadge` de la ligue). */
+    val leagueBadge: String? = null,
     internal val homeId: String? = null,
-    internal val awayId: String? = null
+    internal val awayId: String? = null,
+    internal val leagueId: String? = null,
+    internal val detailed: Boolean = false
 )
 
 /** Les deux equipes d'un nom d'evenement « A vs B » ; null si ce n'est pas un match. */
@@ -52,7 +59,6 @@ internal object IrisSportsArt {
     private val sent = ArrayDeque<Long>()
     /** Les reponses deja obtenues, absences comprises, pour toute la vie de l'appli. */
     private val matches = HashMap<String, IrisMatchArt?>()
-    private val fanarts = HashMap<String, String?>()
 
     /** Les images d'un match ; `withFanart` ajoute les photos des deux equipes (2 requetes). */
     suspend fun match(home: String, away: String, withFanart: Boolean): IrisMatchArt? = mutex.withLock {
@@ -63,26 +69,82 @@ internal object IrisSportsArt {
             matches[key] = found
             found
         }
-        val base = cached ?: return@withLock null
-        if (!withFanart || (base.homeFanart != null || base.awayFanart != null)) return@withLock base
+        // La rencontre est inconnue (universitaires, petites ligues) : les deux equipes par leur nom.
+        val base = cached ?: if (!withFanart) return@withLock null else {
+            val h = teamByName(home)
+            val a = teamByName(away)
+            if (h == null || a == null) return@withLock null
+            IrisMatchArt(thumb = null, homeBadge = h.badge, awayBadge = a.badge, homeId = h.id, awayId = a.id)
+                .also { matches[key] = it }
+        }
+        if (!withFanart || base.detailed) return@withLock base
+        val h = team(base.homeId)
+        val a = team(base.awayId)
         val withArt = base.copy(
-            homeFanart = fanart(base.homeId),
-            awayFanart = fanart(base.awayId)
+            homeFanart = h?.fanart, awayFanart = a?.fanart,
+            homeColors = h?.colors.orEmpty(), awayColors = a?.colors.orEmpty(),
+            homeBadge = base.homeBadge ?: h?.badge, awayBadge = base.awayBadge ?: a?.badge,
+            leagueBadge = league(base.leagueId ?: h?.leagueId),
+            detailed = true
         )
         matches[key] = withArt
         withArt
     }
 
-    private suspend fun fanart(teamId: String?): String? {
+    private class Team(val id: String?, val badge: String?, val fanart: String?, val colors: List<String>, val leagueId: String?)
+    private val teams = HashMap<String, Team?>()
+    private val leagues = HashMap<String, String?>()
+    private val names = HashMap<String, Team?>()
+
+    private fun teamOf(t: JSONObject?): Team? = t?.let {
+        Team(
+            id = it.optString("idTeam").takeIf { v -> v.isNotBlank() },
+            badge = it.optString("strBadge").takeIf(::isImage),
+            fanart = listOf("strFanart1", "strFanart2", "strFanart3", "strFanart4")
+                .firstNotNullOfOrNull { k -> it.optString(k).takeIf(::isImage) },
+            colors = listOf("strColour1", "strColour2", "strColour3").mapNotNull { k ->
+                it.optString(k).trim().takeIf { c -> Regex("^#?[0-9a-fA-F]{6}$").matches(c) }?.removePrefix("#")
+            },
+            leagueId = it.optString("idLeague").takeIf { v -> v.isNotBlank() }
+        )
+    }
+
+    private suspend fun team(teamId: String?): Team? {
         if (teamId.isNullOrBlank()) return null
-        if (fanarts.containsKey(teamId)) return fanarts[teamId]
+        if (teams.containsKey(teamId)) return teams[teamId]
         if (!allowed()) return null
-        val team = runCatching { get("lookupteam.php", "id", teamId) }.getOrNull()
-            ?.optJSONArray("teams")?.optJSONObject(0)
-        val url = listOf("strFanart1", "strFanart2", "strFanart3", "strFanart4")
-            .firstNotNullOfOrNull { team?.optString(it)?.takeIf(::isImage) }
-        fanarts[teamId] = url
-        return url
+        val found = teamOf(runCatching { get("lookupteam.php", "id", teamId) }.getOrNull()
+            ?.optJSONArray("teams")?.optJSONObject(0))
+        teams[teamId] = found
+        return found
+    }
+
+    /** Une equipe par son nom, seulement si le nom renvoye est bien le meme. */
+    private suspend fun teamByName(name: String): Team? {
+        val key = norm(name)
+        if (names.containsKey(key)) return names[key]
+        if (!allowed()) return null
+        val list = runCatching { get("searchteams.php", "t", name.replace(' ', '_')) }.getOrNull()?.optJSONArray("teams")
+        var found: Team? = null
+        for (i in 0 until (list?.length() ?: 0)) {
+            val t = list?.optJSONObject(i) ?: continue
+            if (norm(t.optString("strTeam")) == key || t.optString("strTeamAlternate").split(',').any { norm(it) == key }) {
+                found = teamOf(t); break
+            }
+        }
+        names[key] = found
+        found?.id?.let { teams[it] = found }
+        return found
+    }
+
+    private suspend fun league(leagueId: String?): String? {
+        if (leagueId.isNullOrBlank()) return null
+        if (leagues.containsKey(leagueId)) return leagues[leagueId]
+        if (!allowed()) return null
+        val l = runCatching { get("lookupleague.php", "id", leagueId) }.getOrNull()?.optJSONArray("leagues")?.optJSONObject(0)
+        val badge = l?.optString("strBadge")?.takeIf(::isImage)
+        leagues[leagueId] = badge
+        return badge
     }
 
     private suspend fun search(home: String, away: String): IrisMatchArt? {
@@ -101,7 +163,8 @@ internal object IrisSportsArt {
                 homeBadge = e.optString(if (straight) "strHomeTeamBadge" else "strAwayTeamBadge").takeIf(::isImage),
                 awayBadge = e.optString(if (straight) "strAwayTeamBadge" else "strHomeTeamBadge").takeIf(::isImage),
                 homeId = e.optString(if (straight) "idHomeTeam" else "idAwayTeam").takeIf { it.isNotBlank() },
-                awayId = e.optString(if (straight) "idAwayTeam" else "idHomeTeam").takeIf { it.isNotBlank() }
+                awayId = e.optString(if (straight) "idAwayTeam" else "idHomeTeam").takeIf { it.isNotBlank() },
+                leagueId = e.optString("idLeague").takeIf { it.isNotBlank() }
             )
         }
         return null

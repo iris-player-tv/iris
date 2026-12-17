@@ -169,7 +169,30 @@ fun IrisLiveScreen(
                     // haut a droite, qui passait sous l'horloge ; et son heure en bas est fondue.
                     // Les photos des deux equipes (TheSportsDB) quand on les a ; sinon l'image de la source.
                     val heroArt = hero?.let { art[it.id] }
-                    val photos = if (guideImage != null) emptyList() else listOfNotNull(heroArt?.homeFanart, heroArt?.awayFanart)
+                    // Sans image du guide : la scene « VS » (maquette C) aux couleurs des deux equipes,
+                    // ou autour du logo de la competition ; l'ancien visuel seulement si on n'a rien.
+                    val heroLeagueLogo = hero?.let { LiveFacts.of(it).leagueLogo }
+                    val heroTeams = hero?.let { liveTeams(it.name) }
+                    val versus = guideImage == null && hero != null && (
+                        heroTeams != null || heroArt?.leagueBadge != null || heroLeagueLogo != null
+                        )
+                    if (versus) {
+                        Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(sc.d(660))) {
+                            IrisLiveVersus(
+                                sc, heroArt, heroTeams?.first, heroTeams?.second, heroLeagueLogo,
+                                Modifier.offset(x = sc.d(640))
+                            )
+                            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                                0f to IrisColors.bg, .33f to IrisColors.bg, .40f to IrisColors.bg.copy(alpha = .85f),
+                                .58f to Color.Transparent
+                            )))
+                            Box(Modifier.fillMaxSize().background(Brush.verticalGradient(
+                                0f to IrisColors.bg.copy(alpha = .6f), .16f to Color.Transparent,
+                                .78f to Color.Transparent, 1f to IrisColors.bg
+                            )))
+                        }
+                    }
+                    val photos = if (guideImage != null || versus) emptyList() else listOfNotNull(heroArt?.homeFanart, heroArt?.awayFanart)
                         .ifEmpty { listOfNotNull(heroImage?.takeIf { it.isNotBlank() }) }
                     if (photos.isNotEmpty()) {
                         Box(Modifier.align(Alignment.TopEnd).padding(top = sc.d(96)).width(sc.d(1000)).height(sc.d(520))) {
