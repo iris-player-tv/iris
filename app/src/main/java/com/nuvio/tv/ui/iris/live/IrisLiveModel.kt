@@ -153,6 +153,12 @@ class IrisLiveViewModel @Inject constructor(
     init {
         // Le zapping CH+ / CH- du lecteur suit la liste du guide et demande ses flux ici.
         IrisZap.attach(this) { channel, onResult -> play(channel.item, onResult) }
+        // Un direct qui tombe (jeton expire) se relance tout seul depuis la meme source.
+        IrisLiveReconnect.attach(this, find = { id ->
+            channelList.value.firstOrNull { it.item.id == id }?.item
+                ?: _state.value.events.items?.firstOrNull { it.id == id }
+                ?: _state.value.channels.items?.firstOrNull { it.id == id }
+        }) { item, onResult -> play(item, onResult) }
         viewModelScope.launch { channelList.collect { IrisZap.update(it) } }
         viewModelScope.launch {
             IrisEpg.cached(context)?.let { _epg.value = it }
@@ -184,6 +190,7 @@ class IrisLiveViewModel @Inject constructor(
 
     override fun onCleared() {
         IrisZap.detach(this)
+        IrisLiveReconnect.detach(this)
         super.onCleared()
     }
 

@@ -1404,6 +1404,11 @@ private fun PlaybackNavHost(
                 }
             )
             com.nuvio.tv.ui.iris.live.IrisZapBanner()
+            com.nuvio.tv.ui.iris.live.IrisLiveWatchdog(irisPlayingId) { ready ->
+                navController.navigate(irisLivePlayerRoute(ready)) {
+                    popUpTo(Screen.Player.route) { inclusive = true }
+                }
+            }
             }
         }
 
