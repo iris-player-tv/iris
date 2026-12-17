@@ -78,9 +78,7 @@ object IrisLogoGuard {
             try {
                 val deps = EntryPointAccessors.fromApplication(app, Deps::class.java)
                 val decision = gate.withPermit { decide(deps, contentId, type, url) } ?: return@launch
-                decisions = (decisions + (url to decision)).let {
-                    if (it.size > MAX_KEPT) it.entries.drop(it.size - MAX_KEPT).associate { e -> e.key to e.value } else it
-                }
+                record(url, decision)
                 saveSoon(app)
             } catch (_: Exception) {
                 // Reseau ou TMDB indisponible : on reessaiera a la prochaine apparition.
@@ -90,9 +88,49 @@ object IrisLogoGuard {
         }
     }
 
-    /** null = pas de reponse (on reessaiera) ; "" = logo bon ; sinon l'adresse du bon logo. */
-    private suspend fun decide(deps: Deps, contentId: String, type: String?, url: String): String? {
-        val file = "/" + url.substringAfterLast('/')
+    /**
+     * PAR FILM, pour les images de La Regie, qui ont le titre DESSINE dedans : leur serveur prend
+     * le logo francais de TMDB, donc il tombe sur le meme logo quebecois. On ne peut pas retoucher
+     * l'image ; on sait seulement dire « ce film a un logo francais faux, voici le bon ». La carte
+     * prend alors le fond du film avec ce logo par-dessus.
+     */
+    fun titleFix(contentId: String?, type: String?): String? =
+        contentId?.let { decisions[titleKey(it, type)] }?.takeIf { it.isNotEmpty() }
+
+    fun checkTitle(context: Context, contentId: String?, type: String?) {
+        if (contentId.isNullOrBlank()) return
+        load(context)
+        val key = titleKey(contentId, type)
+        if (decisions.containsKey(key) || !pending.add(key)) return
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                val deps = EntryPointAccessors.fromApplication(app, Deps::class.java)
+                val decision = gate.withPermit { decide(deps, contentId, type, null) } ?: return@launch
+                record(key, decision)
+                saveSoon(app)
+            } catch (_: Exception) {
+            } finally {
+                pending.remove(key)
+            }
+        }
+    }
+
+    private fun titleKey(id: String, type: String?): String =
+        "title:" + (if (type?.lowercase() in setOf("series", "tv", "show")) "tv" else "movie") + ":" + id
+
+    @Synchronized private fun record(key: String, decision: String) {
+        decisions = (decisions + (key to decision)).let {
+            if (it.size > MAX_KEPT) it.entries.drop(it.size - MAX_KEPT).associate { e -> e.key to e.value } else it
+        }
+    }
+
+    /**
+     * null = pas de reponse (on reessaiera) ; "" = logo bon ; sinon l'adresse du bon logo.
+     * [url] null : on juge le logo francais que TMDB met en tete (celui que prend La Regie).
+     */
+    private suspend fun decide(deps: Deps, contentId: String, type: String?, url: String?): String? {
+        val file = url?.let { "/" + it.substringAfterLast('/') }
         val tv = type?.lowercase() in setOf("series", "tv", "show")
         val media = if (tv) "tv" else "movie"
         val tmdbId = deps.tmdbService().ensureTmdbId(contentId, media)?.toIntOrNull() ?: return ""
@@ -109,7 +147,8 @@ object IrisLogoGuard {
         val logos = (if (tv) api.getTvImages(tmdbId, key, languages) else api.getMovieImages(tmdbId, key, languages))
             .takeIf { it.isSuccessful }?.body()?.logos.orEmpty()
             .filter { !it.filePath.isNullOrBlank() }
-        val shown = logos.firstOrNull { it.filePath == file } ?: return ""
+        val shown = (if (file != null) logos.firstOrNull { it.filePath == file }
+            else logos.firstOrNull { it.iso6391?.lowercase() == "fr" }) ?: return ""
         if (shown.iso6391?.lowercase() != "fr") return ""
         val quebec = shown.iso31661?.uppercase() == "CA"
         if (!keptOriginal && !quebec) return ""
@@ -121,7 +160,7 @@ object IrisLogoGuard {
             ?: logos.firstOrNull { it.iso6391?.lowercase() == "en" }
             ?: logos.firstOrNull { it.iso6391 == null }
             ?: return ""
-        return url.substringBeforeLast('/') + better.filePath
+        return (url?.substringBeforeLast('/') ?: "https://image.tmdb.org/t/p/w500") + better.filePath
     }
 
     private fun norm(s: String): String =

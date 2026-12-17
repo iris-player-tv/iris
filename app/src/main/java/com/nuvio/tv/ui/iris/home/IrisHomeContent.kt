@@ -706,23 +706,32 @@ private fun IrisHomeRow(
                         onCardFocused(index, card)
                     },
                     onClick = { onCardClick(card) }
-                ) else IrisCard(
+                ) else {
+                // Iris : une image de La Regie au logo quebecois devient fond du film + bon logo.
+                val regieItem = (card.ref as? com.nuvio.tv.ui.screens.home.ModernCarouselItem)
+                    ?.takeIf { card.kind == IrisCardKind.LANDSCAPE }
+                val regieFix = (regieItem?.payload as? com.nuvio.tv.ui.screens.home.ModernPayload.Catalog)
+                    ?.let { IrisLogoGuard.titleFix(it.itemId, it.itemType) }
+                val fixedImage = regieFix?.let {
+                    regieItem?.metaPreview?.background?.takeIf { b -> b.isNotBlank() } ?: card.hero.backdrop
+                }
+                IrisCard(
                     sc = sc,
                     width = card.cardWidth,
                     height = card.cardHeight,
-                    image = card.image,
+                    image = fixedImage ?: card.image,
                     title = card.title,
                     subtitle = card.subtitle,
-                    titleLogo = card.titleLogo,
+                    titleLogo = if (fixedImage != null) regieFix else card.titleLogo,
                     progress = card.progress,
                     cornerLabel = card.cornerLabel,
-                    caption = card.kind.caption,
+                    caption = card.kind.caption || fixedImage != null,
                     loading = card.loading,
                     emoji = card.emoji,
                     imageBias = card.imageBias,
                     fit = card.fit,
-                    imageExtras = card.imageExtras,
-                    captionOnFallback = card.kind == IrisCardKind.LANDSCAPE,
+                    imageExtras = if (fixedImage != null) emptyMap() else card.imageExtras,
+                    captionOnFallback = card.kind == IrisCardKind.LANDSCAPE && fixedImage == null,
                     focusGif = card.focusGif,
                     modifier = Modifier.focusRequester(requester),
                     onFocused = {
@@ -733,6 +742,7 @@ private fun IrisHomeRow(
                     onLongClick = { actions.onCardLongClick(latestRow, card) },
                     onClick = { if (!card.loading) onCardClick(card) }
                 )
+                }
             }
             if (row.seeAll) {
                 item(key = "__iris_see_all__") {

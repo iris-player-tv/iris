@@ -452,6 +452,7 @@ private fun ModernCarouselItem.toIrisCard(
     // Iris : les logos de l'accueil passent par le controle des logos quebecois (IrisLogoGuard).
     (payload as? ModernPayload.Catalog)?.takeIf { !placeholder }?.let {
         com.nuvio.tv.ui.iris.IrisLogoGuard.check(context, it.itemId, it.itemType, heroPreview.logo)
+        if (regie && landscape) com.nuvio.tv.ui.iris.IrisLogoGuard.checkTitle(context, it.itemId, it.itemType)
     }
     val kind = when (val p = payload) {
         is ModernPayload.ContinueWatching -> IrisCardKind.RESUME

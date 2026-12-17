@@ -188,7 +188,13 @@ fun MoreLikeThisSection(
                         }
                     }
                     if (iris) {
-                        val regie = item.landscapePoster?.takeIf { it.isNotBlank() }
+                        // Iris : si La Regie a dessine un logo quebecois, fond du film + bon logo (IrisLogoGuard).
+                        val guardContext = androidx.compose.ui.platform.LocalContext.current
+                        androidx.compose.runtime.LaunchedEffect(item.id) {
+                            com.nuvio.tv.ui.iris.IrisLogoGuard.checkTitle(guardContext, item.id, item.apiType)
+                        }
+                        val logoFix = com.nuvio.tv.ui.iris.IrisLogoGuard.titleFix(item.id, item.apiType)
+                        val regie = item.landscapePoster?.takeIf { it.isNotBlank() && logoFix == null }
                         com.nuvio.tv.ui.iris.IrisCard(
                             sc = sc,
                             width = 340,
@@ -196,6 +202,7 @@ fun MoreLikeThisSection(
                             image = regie ?: item.background ?: item.poster,
                             title = item.name,
                             subtitle = item.releaseInfo,
+                            titleLogo = logoFix,
                             caption = regie == null,
                             captionOnFallback = regie != null,
                             cornerLabel = if (isItemWatched(item)) "\u2713" else null,
