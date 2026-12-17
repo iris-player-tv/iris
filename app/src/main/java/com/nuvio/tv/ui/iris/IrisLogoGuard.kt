@@ -116,6 +116,54 @@ object IrisLogoGuard {
         }
     }
 
+    /**
+     * LE LOGO D'UN FILM QUI N'EN A PAS (les films d'une saga arrivent de TMDB sans logo).
+     * Meme regle que le reste : francais de France d'abord, le titre d'origine quand la France
+     * l'a garde, jamais le logo quebecois. Garde sur l'appareil comme les corrections.
+     */
+    fun logoFor(contentId: String?): String? =
+        contentId?.let { decisions["logo:movie:$it"] }?.takeIf { it.isNotEmpty() }
+
+    fun fetchLogo(context: Context, contentId: String?) {
+        if (contentId.isNullOrBlank()) return
+        load(context)
+        val key = "logo:movie:$contentId"
+        if (decisions.containsKey(key) || !pending.add(key)) return
+        val app = context.applicationContext
+        scope.launch {
+            try {
+                val deps = EntryPointAccessors.fromApplication(app, Deps::class.java)
+                val logo = gate.withPermit { pickLogo(deps, contentId) } ?: return@launch
+                record(key, logo)
+                saveSoon(app)
+            } catch (_: Exception) {
+            } finally {
+                pending.remove(key)
+            }
+        }
+    }
+
+    /** null = pas de reponse (on reessaiera) ; "" = aucun logo ; sinon l'adresse du logo. */
+    private suspend fun pickLogo(deps: Deps, contentId: String): String? {
+        val tmdbId = deps.tmdbService().ensureTmdbId(contentId, "movie")?.toIntOrNull() ?: return ""
+        val key = BuildConfig.TMDB_API_KEY
+        val api = deps.tmdbApi()
+        val details = api.getMovieDetails(tmdbId, key, "fr-FR").takeIf { it.isSuccessful }?.body() ?: return null
+        val original = details.originalLanguage?.lowercase() ?: "en"
+        val keptOriginal = original != "fr" && details.title != null && details.originalTitle != null &&
+            norm(details.title!!) == norm(details.originalTitle!!)
+        val languages = listOf("fr", original, "en", "null").distinct().joinToString(",")
+        val logos = api.getMovieImages(tmdbId, key, languages).takeIf { it.isSuccessful }?.body()?.logos.orEmpty()
+            .filter { !it.filePath.isNullOrBlank() }
+        val french = logos.firstOrNull { it.iso6391?.lowercase() == "fr" && it.iso31661?.uppercase() != "CA" }
+        val inOriginal = logos.firstOrNull { it.iso6391?.lowercase() == original }
+        val chosen = (if (keptOriginal) inOriginal ?: french else french ?: inOriginal)
+            ?: logos.firstOrNull { it.iso6391?.lowercase() == "en" }
+            ?: logos.firstOrNull { it.iso6391 == null }
+            ?: return ""
+        return "https://image.tmdb.org/t/p/w500" + chosen.filePath
+    }
+
     private fun titleKey(id: String, type: String?): String =
         "title:" + (if (type?.lowercase() in setOf("series", "tv", "show")) "tv" else "movie") + ":" + id
 

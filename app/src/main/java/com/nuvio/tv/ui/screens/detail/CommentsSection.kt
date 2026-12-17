@@ -95,6 +95,7 @@ import androidx.tv.material3.CardDefaults
 import androidx.tv.material3.ExperimentalTvMaterial3Api
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
+import com.nuvio.tv.ui.iris.s
 import com.nuvio.tv.R
 import com.nuvio.tv.domain.model.TraktCommentReview
 import com.nuvio.tv.domain.model.Video
@@ -254,6 +255,30 @@ fun CommentsSection(
             .fillMaxWidth()
             .padding(top = 20.dp, bottom = NuvioTheme.spacing.sm)
     ) {
+        if (IRIS_DETAIL_ENABLED) {
+            val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
+            Row(
+                modifier = Modifier.padding(start = detailStartInset, end = NuvioTheme.spacing.xxxl),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.spacedBy(irisSc.d(20))
+            ) {
+                Text(
+                    text = stringResource(R.string.iris_comments_title),
+                    color = com.nuvio.tv.ui.iris.IrisColors.t1,
+                    fontFamily = com.nuvio.tv.ui.iris.IrisFont,
+                    fontSize = irisSc.s(30),
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
+                )
+                Text(
+                    text = subtitleText,
+                    color = com.nuvio.tv.ui.iris.IrisColors.t2,
+                    fontFamily = com.nuvio.tv.ui.iris.IrisFont,
+                    fontSize = irisSc.s(20),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        } else {
         Row(
             modifier = Modifier.padding(start = detailStartInset, end = NuvioTheme.spacing.xxxl),
             verticalAlignment = Alignment.CenterVertically,
@@ -281,6 +306,7 @@ fun CommentsSection(
             color = NuvioTheme.colors.TextSecondary,
             modifier = Modifier.padding(start = detailStartInset, end = NuvioTheme.spacing.xxxl)
         )
+        }
         if (canToggleEpisodeComments) {
             Spacer(modifier = Modifier.height(NuvioTheme.spacing.md))
             Row(
@@ -428,8 +454,12 @@ fun CommentsSection(
                         }
                         .focusGroup(),
                     state = listState,
-                    contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+                    contentPadding = if (IRIS_DETAIL_ENABLED) {
+                        PaddingValues(start = detailStartInset, end = detailStartInset, top = 22.dp, bottom = 24.dp)
+                    } else {
+                        PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp)
+                    },
+                    horizontalArrangement = Arrangement.spacedBy(if (IRIS_DETAIL_ENABLED) 28.dp else NuvioTheme.spacing.md)
                 ) {
                     items(comments, key = { it.id }) { review ->
                         val commentFocusRequester = commentFocusRequesters.getOrPut(review.id) { FocusRequester() }
@@ -537,6 +567,21 @@ private fun CommentCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    if (IRIS_DETAIL_ENABLED) {
+        // Iris (maquette validee le 17/12). OK ouvre le lecteur d'avis d'Arc, comme avant.
+        com.nuvio.tv.ui.iris.detail.IrisCommentCard(
+            sc = com.nuvio.tv.ui.iris.rememberIrisScale(),
+            author = review.authorDisplayName,
+            createdAt = review.createdAt ?: review.updatedAt,
+            rating = review.rating,
+            text = review.comment,
+            spoiler = review.hasSpoilerContent,
+            review = review.review,
+            modifier = modifier,
+            onClick = onClick
+        )
+        return
+    }
     val bodyText = if (review.hasSpoilerContent) {
         stringResource(R.string.detail_comments_spoiler_hidden)
     } else {

@@ -446,4 +446,19 @@
     <string name="iris_sources_info_addon_text">Text sent by the addon</string>
     <string name="iris_sources_info_debrid">Debrid</string>
     <string name="iris_sources_info_cache">Cache</string>
+    <string name="iris_trailer_kind_trailer">Trailer</string>
+    <string name="iris_trailer_kind_teaser">Teaser</string>
+    <string name="iris_trailer_kind_clip">Clip</string>
+    <string name="iris_trailer_kind_featurette">Behind the scenes</string>
+    <string name="iris_comment_spoiler">⚠ Contains spoilers · OK to read</string>
+    <string name="iris_comments_title">Reviews</string>
+    <string name="iris_ago_today">today</string>
+    <plurals name="iris_ago_days"><item quantity="one">%d day ago</item><item quantity="other">%d days ago</item></plurals>
+    <plurals name="iris_ago_weeks"><item quantity="one">%d week ago</item><item quantity="other">%d weeks ago</item></plurals>
+    <plurals name="iris_ago_months"><item quantity="one">%d month ago</item><item quantity="other">%d months ago</item></plurals>
+    <plurals name="iris_ago_years"><item quantity="one">%d year ago</item><item quantity="other">%d years ago</item></plurals>
+    <string name="iris_saga_count">%1$d films · %2$d seen</string>
+    <string name="iris_saga_this_film">THIS FILM</string>
+    <string name="iris_cast_crew">Crew</string>
+    <string name="iris_cast_with">Starring</string>
 </resources>

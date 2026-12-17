@@ -21,6 +21,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -78,7 +79,13 @@ fun TrailerSection(
         } else {
             trailers.sortedByDescending { it.ytId.isNullOrBlank() && !it.url.isNullOrBlank() }
         }
-        orderedTrailers.mapNotNull { trailer ->
+        // Iris : VF d'abord, VOST ensuite, le reste apres (tri stable : l'ordre de TMDB tient dans chaque groupe).
+        val irisOrdered = if (IRIS_DETAIL_ENABLED) {
+            orderedTrailers.sortedBy { com.nuvio.tv.ui.iris.detail.irisTrailerOrder(it) }
+        } else {
+            orderedTrailers
+        }
+        irisOrdered.mapNotNull { trailer ->
             val key = trailer.playbackKey ?: return@mapNotNull null
             val ytId = trailer.ytId?.trim()?.takeIf { it.isNotBlank() }
             val title = trailer.name?.takeIf { it.isNotBlank() }
@@ -173,6 +180,8 @@ fun TrailerSection(
         )
     })
 
+    val iris = IRIS_DETAIL_ENABLED
+    val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -190,8 +199,12 @@ fun TrailerSection(
                     }
                 }
                 .focusGroup(),
-            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(NuvioTheme.spacing.md)
+            contentPadding = if (iris) {
+                PaddingValues(start = detailStartInset, end = detailStartInset, top = irisSc.d(22), bottom = irisSc.d(24))
+            } else {
+                PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp)
+            },
+            horizontalArrangement = Arrangement.spacedBy(if (iris) irisSc.d(28) else NuvioTheme.spacing.md)
         ) {
             itemsIndexed(
                 items = trailerItems,
@@ -220,6 +233,32 @@ fun TrailerSection(
                         }
                     )
                 ) {
+                    val onIrisFocused = {
+                        onLastFocusedTrailerIdChange(item.preview.id)
+                        onTrailerFocused(item.trailer)
+                        if (isRestoreTarget && restoreFocusToken > 0) {
+                            restorePending = false
+                            onRestoreFocusHandled()
+                        }
+                    }
+                    if (iris) {
+                        com.nuvio.tv.ui.iris.detail.IrisTrailerCard(
+                            sc = irisSc,
+                            title = com.nuvio.tv.ui.iris.detail.irisTrailerTitle(item.preview.name),
+                            language = com.nuvio.tv.ui.iris.detail.irisTrailerLanguage(item.trailer),
+                            kind = com.nuvio.tv.ui.iris.detail.irisTrailerKind(item.trailer.type),
+                            image = item.preview.poster,
+                            youtube = !item.trailer.ytId.isNullOrBlank(),
+                            modifier = Modifier
+                                .focusRequester(focusRequester)
+                                .focusProperties {
+                                    if (upFocusRequester != null) up = upFocusRequester
+                                    if (downFocusRequester != null) down = downFocusRequester
+                                },
+                            onFocused = onIrisFocused,
+                            onClick = { onTrailerClick(item.trailer) }
+                        )
+                    } else {
                     GridContentCard(
                         item = item.preview,
                         onClick = { onTrailerClick(item.trailer) },
@@ -240,8 +279,9 @@ fun TrailerSection(
                         }
                     )
 
+                    }
                     val subtitle = item.preview.releaseInfo
-                    if (!subtitle.isNullOrBlank()) {
+                    if (!iris && !subtitle.isNullOrBlank()) {
                         Text(
                             text = subtitle,
                             style = MaterialTheme.typography.bodySmall,

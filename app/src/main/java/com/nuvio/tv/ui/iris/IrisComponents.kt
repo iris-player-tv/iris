@@ -264,6 +264,10 @@ fun IrisCard(
     imageExtras: Map<String, String> = emptyMap(),
     captionOnFallback: Boolean = false,
     focusGif: String? = null,
+    /** Le numero en haut a gauche (l'ordre d'une saga, maquette 17). */
+    indexLabel: String? = null,
+    /** L'etiquette d'angle en or (« CE FILM ») au lieu du gris. */
+    cornerAccent: Boolean = false,
     onFocused: () -> Unit = {},
     onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
@@ -374,13 +378,24 @@ fun IrisCard(
             Box(
                 Modifier.align(Alignment.TopEnd).padding(sc.d(10)).height(sc.d(28)).clip(badge)
                     .background(Color.Black.copy(alpha = .75f))
-                    .border(sc.d(1), Color.White.copy(alpha = .3f), badge)
+                    .border(sc.d(if (cornerAccent) 1.5f else 1f), if (cornerAccent) theme.accent else Color.White.copy(alpha = .3f), badge)
                     .padding(horizontal = sc.d(8)),
                 contentAlignment = Alignment.Center
             ) {
-                Text(cornerLabel, color = IrisColors.t1, fontFamily = IrisFont,
+                Text(cornerLabel, color = if (cornerAccent) theme.accent else IrisColors.t1, fontFamily = IrisFont,
                     fontSize = sc.s(16), fontWeight = FontWeight.SemiBold, letterSpacing = sc.s(0.1f),
                     maxLines = 1, softWrap = false)
+            }
+        }
+        if (!indexLabel.isNullOrBlank() && !loading) {
+            val badge = RoundedCornerShape(sc.d(9))
+            Box(
+                Modifier.align(Alignment.TopStart).padding(sc.d(12)).size(sc.d(34)).clip(badge)
+                    .background(Color.Black.copy(alpha = .78f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(indexLabel, color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(19),
+                    fontWeight = FontWeight.Bold, letterSpacing = sc.s(0), maxLines = 1, softWrap = false)
             }
         }
     }

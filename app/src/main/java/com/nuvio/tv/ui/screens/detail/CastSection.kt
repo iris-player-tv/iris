@@ -215,6 +215,10 @@ fun CastSection(
 
     val itemWidth = 150.dp
     val cardSize = CastCardSize
+    // Iris (maquette validee le 17/12) : portraits arrondis, rubriques « Equipe » / « Avec ».
+    val irisSc = com.nuvio.tv.ui.iris.rememberIrisScale()
+    val irisCrewLabel = stringResource(R.string.iris_cast_crew)
+    val irisWithLabel = stringResource(R.string.iris_cast_with)
     val hasTitle = title.isNotBlank()
     val currentUpFocusRequester by rememberUpdatedState(upFocusRequester)
     val currentDownFocusRequester by rememberUpdatedState(downFocusRequester)
@@ -273,10 +277,10 @@ fun CastSection(
                 }
                 .focusGroup(),
             state = listState,
-            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = 6.dp, bottom = 6.dp),
+            contentPadding = PaddingValues(start = detailStartInset, end = NuvioTheme.spacing.xxxl, top = if (IRIS_DETAIL_ENABLED) irisSc.d(8) else 6.dp, bottom = if (IRIS_DETAIL_ENABLED) irisSc.d(24) else 6.dp),
             horizontalArrangement = Arrangement.Start
         ) {
-            val standardGap = NuvioTheme.spacing.sm
+            val standardGap = if (IRIS_DETAIL_ENABLED) irisSc.d(22) else NuvioTheme.spacing.sm
             val deadSpace = itemWidth - cardSize
 
             if (leadingCast.isNotEmpty()) {
@@ -298,6 +302,7 @@ fun CastSection(
                     Box(modifier = restoreItemModifier.padding(end = endPadding)) {
                         CastMemberItem(
                             member = member,
+                            irisLabel = if (index == 0) irisCrewLabel else null,
                             modifier = Modifier
                                 .focusRequester(focusRequester)
                                 .then(itemFocusPropertiesModifier),
@@ -318,6 +323,11 @@ fun CastSection(
 
             if (leadingCast.isNotEmpty() && cast.isNotEmpty()) {
                 item(key = CAST_ROLE_DIVIDER_ID) {
+                    if (IRIS_DETAIL_ENABLED) {
+                        Box(Modifier.padding(start = irisSc.d(10), end = irisSc.d(32))) {
+                            com.nuvio.tv.ui.iris.detail.IrisPersonDivider(irisSc)
+                        }
+                    } else
                     Box(
                         modifier = Modifier.height(cardSize),
                         contentAlignment = Alignment.Center
@@ -349,6 +359,7 @@ fun CastSection(
                 Box(modifier = restoreItemModifier.padding(end = standardGap)) {
                     CastMemberItem(
                         member = member,
+                        irisLabel = if (index == 0) irisWithLabel else null,
                         modifier = Modifier
                             .focusRequester(focusRequester)
                             .then(itemFocusPropertiesModifier),
@@ -446,9 +457,30 @@ private fun CastMemberItem(
     modifier: Modifier = Modifier,
     itemWidth: Dp = 150.dp,
     cardSize: Dp = CastCardSize,
+    irisLabel: String? = null,
     onFocused: () -> Unit = {},
     onClick: () -> Unit = {}
 ) {
+    if (IRIS_DETAIL_ENABLED) {
+        val character = member.character
+        com.nuvio.tv.ui.iris.detail.IrisPersonCard(
+            sc = com.nuvio.tv.ui.iris.rememberIrisScale(),
+            name = member.name,
+            role = when {
+                character.isNullOrBlank() -> null
+                character.equals("Creator", ignoreCase = true) -> stringResource(R.string.cast_role_creator)
+                character.equals("Director", ignoreCase = true) -> stringResource(R.string.cast_role_director)
+                character.equals("Writer", ignoreCase = true) -> stringResource(R.string.cast_role_writer)
+                else -> character
+            },
+            photo = member.photo,
+            groupLabel = irisLabel,
+            modifier = modifier,
+            onFocused = onFocused,
+            onClick = onClick
+        )
+        return
+    }
     val context = LocalContext.current
     val density = LocalDensity.current
     val cardSizePx = remember(cardSize, density) {

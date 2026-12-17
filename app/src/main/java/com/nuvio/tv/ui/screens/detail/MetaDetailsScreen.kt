@@ -3705,7 +3705,11 @@ private fun MetaDetailsContent(
                                         windowResetKey = meta.id,
                                         onItemLongPress = { item ->
                                             onPosterLongPress(item)
-                                        }
+                                        },
+                                        irisSagaName = collectionName,
+                                        irisCurrentId = meta.id,
+                                        irisCurrentName = meta.name,
+                                        irisCurrentYear = meta.releaseInfo
                                     )
                                 }
 
@@ -3777,7 +3781,11 @@ private fun MetaDetailsContent(
                             windowResetKey = meta.id,
                             onItemLongPress = { item ->
                                 onPosterLongPress(item)
-                            }
+                            },
+                            irisSagaName = collectionName,
+                            irisCurrentId = meta.id,
+                            irisCurrentName = meta.name,
+                            irisCurrentYear = meta.releaseInfo
                         )
                     }
                 }

@@ -161,7 +161,7 @@
     <!-- Bas de fiche (maquettes 07 / 08) -->
     <plurals name="iris_detail_episode_count">
         <item quantity="one">%1$d épisode</item>
-        <item quantity="many">%1$d épisodes</item>
+        
         <item quantity="other">%1$d épisodes</item>
     </plurals>
     <string name="iris_detail_episodes_progress">%1$d / %2$d épisodes</string>
@@ -446,4 +446,19 @@
     <string name="iris_sources_info_addon_text">Texte envoyé par l’addon</string>
     <string name="iris_sources_info_debrid">Débrideur</string>
     <string name="iris_sources_info_cache">Cache</string>
+    <string name="iris_trailer_kind_trailer">Bande-annonce</string>
+    <string name="iris_trailer_kind_teaser">Teaser</string>
+    <string name="iris_trailer_kind_clip">Extrait</string>
+    <string name="iris_trailer_kind_featurette">Coulisses</string>
+    <string name="iris_comment_spoiler">⚠ Contient des révélations · OK pour lire</string>
+    <string name="iris_comments_title">Avis</string>
+    <string name="iris_ago_today">aujourd’hui</string>
+    <plurals name="iris_ago_days"><item quantity="one">il y a %d jour</item><item quantity="other">il y a %d jours</item></plurals>
+    <plurals name="iris_ago_weeks"><item quantity="one">il y a %d semaine</item><item quantity="other">il y a %d semaines</item></plurals>
+    <plurals name="iris_ago_months"><item quantity="one">il y a %d mois</item><item quantity="other">il y a %d mois</item></plurals>
+    <plurals name="iris_ago_years"><item quantity="one">il y a %d an</item><item quantity="other">il y a %d ans</item></plurals>
+    <string name="iris_saga_count">%1$d films · %2$d vus</string>
+    <string name="iris_saga_this_film">CE FILM</string>
+    <string name="iris_cast_crew">Équipe</string>
+    <string name="iris_cast_with">Avec</string>
 </resources>
