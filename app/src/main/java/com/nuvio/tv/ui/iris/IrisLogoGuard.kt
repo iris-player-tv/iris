@@ -15,8 +15,12 @@ import java.text.Normalizer
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import org.json.JSONObject
 
 /**
@@ -54,6 +58,9 @@ object IrisLogoGuard {
     private val pending = ConcurrentHashMap.newKeySet<String>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     @Volatile private var loaded = false
+    /** Deux verifications a la fois : une rangee inconnue ne lance pas 60 requetes d'un coup. */
+    private val gate = Semaphore(2)
+    @Volatile private var saveJob: Job? = null
 
     /** Le logo a afficher : la correction si on la connait, sinon le logo tel quel. */
     fun corrected(url: String?): String? {
@@ -70,11 +77,11 @@ object IrisLogoGuard {
         scope.launch {
             try {
                 val deps = EntryPointAccessors.fromApplication(app, Deps::class.java)
-                val decision = decide(deps, contentId, type, url) ?: return@launch
+                val decision = gate.withPermit { decide(deps, contentId, type, url) } ?: return@launch
                 decisions = (decisions + (url to decision)).let {
                     if (it.size > MAX_KEPT) it.entries.drop(it.size - MAX_KEPT).associate { e -> e.key to e.value } else it
                 }
-                save(app)
+                saveSoon(app)
             } catch (_: Exception) {
                 // Reseau ou TMDB indisponible : on reessaiera a la prochaine apparition.
             } finally {
@@ -128,6 +135,12 @@ object IrisLogoGuard {
             val o = JSONObject(raw)
             decisions = o.keys().asSequence().associateWith { o.getString(it) } + decisions
         }
+    }
+
+    /** Une seule ecriture groupee, pas une reecriture complete du fichier a chaque logo. */
+    @Synchronized private fun saveSoon(context: Context) {
+        if (saveJob?.isActive == true) return
+        saveJob = scope.launch { delay(5_000); save(context) }
     }
 
     private fun save(context: Context) {
