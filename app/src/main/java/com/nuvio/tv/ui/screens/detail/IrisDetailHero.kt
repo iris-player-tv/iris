@@ -541,7 +541,7 @@ internal fun IrisDetailHero(
                     )
                 }
 
-                if (trailerAvailable && meta.trailers.none { !it.ytId.isNullOrBlank() }) {
+                if (trailerAvailable) {
                     IrisIconAction(
                         sc = sc,
                         icon = IrisIcons.SquarePlay,
