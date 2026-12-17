@@ -127,6 +127,15 @@ import kotlinx.coroutines.launch
 private const val HERO_SETTLE_MS = 400L
 
 /**
+ * FLUIDITE (17/12). Le zoom lent du hero dure 18 s et repartait a chaque changement de titre :
+ * pendant la navigation il tournait donc sans arret, et l'ecran entier se redessinait a chaque
+ * image, meme telecommande posee (banc « Cadence » : 120 images en 20 s au repos). Arc n'a pas
+ * de zoom et ne redessine rien au repos -- d'ou l'ecart ressenti sur une box TV, a profil
+ * identique. Le zoom n'attend plus que le titre reste a l'ecran : il ne part qu'apres ce delai.
+ */
+private const val HERO_ZOOM_IDLE_MS = 4_000L
+
+/**
  * Le texte du hero est ANCRE EN BAS, juste au-dessus des boutons : logo, ligne d'infos,
  * pastilles, synopsis s'empilent vers le haut a partir de la. Avant, le bloc partait du haut
  * avec une hauteur fixe : sans pastilles (le cas courant), il laissait 90 px de vide entre le
@@ -298,7 +307,12 @@ fun IrisHomeContent(
                         onCardFocused = { index, card ->
                             focusedRowKey = row.key
                             focusedCardKey = card.key
-                            scope.launch { columnState.animateScrollToItem(rowIndex) }
+                            // Gauche / droite dans une rangee deja calee : rien a faire defiler.
+                            // Avant, chaque carte relancait aussi ce defilement vertical, en plus
+                            // de celui de sa rangee : deux animations par appui au lieu d'une.
+                            val inPlace = columnState.firstVisibleItemIndex == rowIndex &&
+                                columnState.firstVisibleItemScrollOffset == 0
+                            if (!inPlace) scope.launch { columnState.animateScrollToItem(rowIndex) }
                             latestActions.onCardFocused(row, index, card)
                             if (row.hasMore && index >= row.cards.size - 4) latestActions.onRowNearEnd(row)
                         },
@@ -369,7 +383,10 @@ private fun HeroBackdrop(sc: IrisScale, url: String?) {
         for (layer in listOfNotNull(base, incoming).distinct()) {
             key(layer) {
                 val zoom = remember { Animatable(1f) }
-                LaunchedEffect(Unit) { zoom.animateTo(1.04f, tween(18_000, easing = LinearEasing)) }
+                LaunchedEffect(Unit) {
+                    delay(HERO_ZOOM_IDLE_MS)
+                    zoom.animateTo(1.04f, tween(18_000, easing = LinearEasing))
+                }
                 AsyncImage(
                     model = layer,
                     contentDescription = null,
