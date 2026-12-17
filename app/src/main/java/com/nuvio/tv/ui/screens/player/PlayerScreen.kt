@@ -2189,7 +2189,10 @@ fun PlayerScreen(
                 SeekThumbnailProgressHint(
                     uiState = uiState,
                     modifier = Modifier.zIndex(2.65f),
-                    covered = shouldConfirmNextEpisodeOnEnd || postPlayRecommendationState.isVisible ||
+                    // Iris : la pastille « Miniatures x % » restait sur le film en pause ; on la cache,
+                    // sans couper ce qu'elle fait d'autre (l'ecran reste allume pendant la generation).
+                    covered = com.nuvio.tv.ui.iris.player.IRIS_PLAYER_ENABLED ||
+                        shouldConfirmNextEpisodeOnEnd || postPlayRecommendationState.isVisible ||
                         postPlayRecommendationState.isLoadingRecommendation
                 )
             }

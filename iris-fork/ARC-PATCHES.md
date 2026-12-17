@@ -79,6 +79,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `app/build.gradle.kts` | 9 | ajout | **17/12** : `-PirisMinify=true` passe la version debug d'Iris par R8 (règles de la release d'Arc) : fluidité de l'accueil | — |
 | `ui/screens/settings/AboutScreen.kt` | 1 | branchement | **17/12** : la ligne de crédits d'« À propos » lit `iris_about_credits` (merci Nuvio et Arc, fait par Le J) | non |
 | `app/src/full/…/updater/ApkInstaller.kt` | 4 | ajout | **17/12** : la session d'installation reçoit le nom et l'icône de l'appli (`setAppLabel`/`setAppIcon`, dans des `runCatching`) → plus de « com.nuvio.tv.NuvioApplication » sur l'écran « Application installée » | non |
+| `ui/screens/player/PlayerScreen.kt` (pastille miniatures) | 3 | aiguillage | **17/12** : `SeekThumbnailProgressHint` reçoit `covered = IRIS_PLAYER_ENABLED || …` → la pastille « Miniatures x % » ne s'affiche plus, l'écran reste allumé pendant la génération en pause | oui, si Arc retouche cet appel |
 
 Les tests d'Arc ajustés : `AppRootRoutesTest`, `LayoutProfileDefaultsTest`, `LandscapePosterScopeTest`,
 `ForkUpdateRepositoryTest`, `ScoutStoreGenreRowsTest`. Ils suivent les fichiers ci-dessus.
