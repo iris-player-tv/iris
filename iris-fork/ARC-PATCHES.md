@@ -32,7 +32,7 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 
 | fichier (sous `app/src/main/java/com/nuvio/tv/`) | lignes | type | pourquoi | conflit au 15/12 |
 |---|---|---|---|---|
-| `ui/screens/detail/MetaDetailsScreen.kt` | 458 | **réécriture** + aiguillage | Fiche : premier écran Iris, onglets, épisodes, voiles (maquette 02) | **oui** |
+| `ui/screens/detail/MetaDetailsScreen.kt` | 458 | **réécriture** + aiguillage | Fiche : premier écran Iris, onglets, épisodes, voiles (maquette 02) ; **hero épinglé** (`LocalPinnableContainer.pin()`) pour ne plus le recomposer en remontant des épisodes (17/12) | **oui** |
 | `ui/v2/navigation/V2TopNavigation.kt` | 371 | **réécriture** | Barre du haut redessinée (logo, onglets, échelle) ; Bibliothèque en plein écran | non |
 | `ui/screens/stream/StreamScreen.kt` | 143 | aiguillage + réécriture | Page Sources Iris (maquettes 09 et 10), mode Cinéma / Précision mémorisé ; lignes d'un autre titre signalées | non |
 | `MainActivity.kt` | 76 | branchement | Intro, pack d'apparence, extras de l'émulateur (`irisPlayerUrl`, `irisPauseOverlay`) ; **densité d'Arc alignée sur l'échelle d'Iris** (`irisArcDensityPercent` : le manuel ne grossit plus sous 100 %, plus de plancher à 72 %, la Taille Iris s'applique aussi aux écrans d'Arc, 17/12) | **oui** |

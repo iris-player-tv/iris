@@ -3072,6 +3072,15 @@ private fun MetaDetailsContent(
         ) {
             // Hero as first item in the lazy column
             item(key = "hero", contentType = "hero") {
+                // Iris : le hero reste compose quand on descend dans les episodes. Sinon la liste le
+                // detruit hors de l'ecran et le reconstruit en entier (logo, notes, boutons, halos)
+                // pendant l'animation de remontee : c'etait le lag en revenant vers le hero.
+                // Sans risque ici : la cle « hero » est toujours a l'index 0 et ne quitte jamais la liste.
+                val heroPin = androidx.compose.ui.layout.LocalPinnableContainer.current
+                androidx.compose.runtime.DisposableEffect(heroPin) {
+                    val handle = if (IRIS_DETAIL_ENABLED) heroPin?.pin() else null
+                    onDispose { handle?.release() }
+                }
                 Box(modifier = Modifier.bringIntoViewResponder(heroNoScrollResponder).drawWithContent {
                     drawContent()
                     onHeroDrawn()
