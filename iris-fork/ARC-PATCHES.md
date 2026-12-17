@@ -103,7 +103,7 @@ Le paquet `com.nuvio.tv.test.iris` ne demande **aucune** modification de code : 
 | quoi | pourquoi | conflit au 15/12 |
 |---|---|---|
 | Nom « Iris » dans les 42 langues : **superposition** `app/src/full/res/values*/iris_identite.xml`, générée par `iris-fork/identite/genere.py` (6 125 textes) | Identité | **jamais** : les `values*/*.xml` d'Arc sont intacts depuis le 16/12 |
-| Logos et bannière : **superposition** `app/src/full/res/drawable-nodpi/` et `mipmap-*/` (mêmes noms que ceux d'Arc) | Identité | **jamais** : les images d'Arc sont intactes |
+| Logos et bannière : **superposition** `app/src/full/res/drawable-nodpi/` et `mipmap-*/` (mêmes noms que ceux d'Arc). **17/12** : les 16 couleurs d'icône d'Arc = l'œil IRIS recoloré (avant-plans, icônes anciennes, bannières) ; les looks carte / lettrage reprennent la bannière classique | Identité | **jamais** : les images d'Arc sont intactes |
 | `values/iris.xml`, `values-fr/iris.xml`, `drawable-nodpi/iris_*` | Nouveaux, à nous | jamais |
 
 Chantier 1 fait le 16/12/2026 : une fusion d'Arc passe de **94 conflits à 13** (que du Kotlin). Rendu vérifié identique au caractère près sur 234 285 textes.
