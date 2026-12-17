@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -67,7 +68,7 @@ private fun IrisFocusBox(
     modifier: Modifier,
     onFocused: () -> Unit,
     onClick: () -> Unit,
-    content: @Composable (focused: Boolean) -> Unit
+    content: @Composable BoxScope.(focused: Boolean) -> Unit
 ) {
     val theme = LocalIrisTheme.current
     var focused by remember { mutableStateOf(false) }
