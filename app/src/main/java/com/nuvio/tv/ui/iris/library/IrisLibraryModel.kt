@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
@@ -157,6 +158,35 @@ class IrisLibraryViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Les logos des titres (la « typo » du film) pour les cartes qui n'en ont pas : d'abord la fiche
+     * deja en cache, sinon une seule demande par titre aux addons de metadonnees, comme une fiche.
+     * Une carte sans logo garde son titre en texte.
+     */
+    private val _logos = MutableStateFlow<Map<String, String>>(emptyMap())
+    val logos: StateFlow<Map<String, String>> = _logos
+    private val logoRequested = HashSet<String>()
+
+    fun requestLogos(items: List<Pair<String, String>>) {
+        val todo = synchronized(logoRequested) {
+            items.distinctBy { it.first }.filter { logoRequested.add(it.first) }.take(LOGO_FETCH_MAX)
+        }
+        if (todo.isEmpty()) return
+        viewModelScope.launch(Dispatchers.IO) {
+            todo.forEach { (id, rawType) ->
+                val type = if (rawType.equals("movie", ignoreCase = true)) "movie" else "series"
+                val logo = runCatching { metaRepository.getCachedMeta(type, id) }.getOrNull()?.logo
+                    ?.takeIf { it.isNotBlank() }
+                    ?: withTimeoutOrNull(POSTER_TIMEOUT_MS) {
+                        runCatching {
+                            metaRepository.getMetaFromAllAddons(type, id).first { it !is NetworkResult.Loading }
+                        }.getOrNull()
+                    }?.let { (it as? NetworkResult.Success)?.data?.logo }?.takeIf { it.isNotBlank() }
+                if (logo != null) _logos.update { it + (id to logo) }
+            }
+        }
+    }
+
     val series: StateFlow<List<IrisFollowedSeries>?> = combine(
         progressRepository.allProgress,
         libraryRepository.libraryItems
@@ -218,5 +248,6 @@ class IrisLibraryViewModel @Inject constructor(
         const val POSTER_FETCH_MAX = 40
         const val POSTER_TIMEOUT_MS = 8_000L
         const val SERIES_MAX = 40
+        const val LOGO_FETCH_MAX = 120
     }
 }

@@ -101,6 +101,16 @@ fun IrisLibraryScreen(
     val imdb by universes.imdb.collectAsStateWithLifecycle()
     val watched by universes.watched.collectAsStateWithLifecycle()
     val started by universes.started.collectAsStateWithLifecycle()
+    val titleLogos by viewModel.logos.collectAsStateWithLifecycle()
+    val sagaLogos by universes.logos.collectAsStateWithLifecycle()
+    // La « typo » des titres sur toutes les cartes : on demande les logos qui manquent.
+    LaunchedEffect(resume, saved, series) {
+        viewModel.requestLogos(
+            resume.orEmpty().filter { it.logo.isNullOrBlank() }.map { it.contentId to it.contentType } +
+                series.orEmpty().filter { it.logo.isNullOrBlank() }.map { it.id to it.type } +
+                saved.orEmpty().filter { it.logo.isNullOrBlank() }.map { it.id to it.type }
+        )
+    }
     val today = remember { irisToday() }
     var tabName by rememberSaveable { mutableStateOf(LibraryTab.ALL.name) }
     val tab = LibraryTab.valueOf(tabName)
@@ -140,6 +150,7 @@ fun IrisLibraryScreen(
     // Une saga affichee sans infos les demande ; le magasin les garde ensuite.
     LaunchedEffect(orderedSagas.map { it.key }) {
         orderedSagas.take(SAGA_REQUEST_MAX).forEach { if (infos[it.key] == null) universes.request(it) }
+        universes.requestLogos(orderedSagas.take(SAGA_REQUEST_MAX))
     }
 
     val isMovie: (String) -> Boolean = { it.equals("movie", ignoreCase = true) }
@@ -236,7 +247,7 @@ fun IrisLibraryScreen(
                                     onFocused = { setBackdrop(p.backdrop ?: p.poster) },
                                     image = p.backdrop ?: p.poster,
                                     title = p.name,
-                                    titleLogo = null,
+                                    titleLogo = p.logo?.takeIf { it.isNotBlank() } ?: titleLogos[p.contentId],
                                     subtitle = resumeLine(p),
                                     progress = p.progressPercentage.coerceIn(0f, 1f),
                                     caption = true,
@@ -251,7 +262,7 @@ fun IrisLibraryScreen(
                 if (showSaved && savedShown.isNotEmpty()) {
                     item(key = "saved") {
                         LabeledRow(sc, IrisIcons.Bookmark, stringResource(R.string.iris_library_saved), stringResource(R.string.iris_library_saved_sub)) {
-                            items(savedShown, key = { "s:" + it.type + ":" + it.id }) { e -> SavedCard(sc, e, onOpenDetail, setBackdrop) }
+                            items(savedShown, key = { "s:" + it.type + ":" + it.id }) { e -> SavedCard(sc, e, titleLogos[e.id], onOpenDetail, setBackdrop) }
                         }
                     }
                 }
@@ -263,8 +274,8 @@ fun IrisLibraryScreen(
                             items(seriesShown, key = { "f:" + it.id }) { s ->
                                 IrisCard(
                                     sc = sc, width = 300, height = 160,
-                                    // Le nom en texte, comme la maquette 12 et la rangee Reprendre.
-                                    image = s.image, title = s.name, titleLogo = null,
+                                    image = s.image, title = s.name,
+                                    titleLogo = s.logo?.takeIf { it.isNotBlank() } ?: titleLogos[s.id],
                                     onFocused = { setBackdrop(s.image) },
                                     subtitle = seriesLine(s),
                                     progress = if (s.watched != null && s.total != null) s.watched.toFloat() / s.total else null,
@@ -290,6 +301,7 @@ fun IrisLibraryScreen(
                                     IrisSagaCard(
                                         sc = sc, saga = saga, info = infos[saga.key], progress = progress[saga.key],
                                         today = today, width = 300, height = 168,
+                                        logo = sagaLogos[saga.key]?.url?.takeIf { it.isNotEmpty() },
                                         onFocused = { setBackdrop(infos[saga.key]?.backdrop) },
                                         onClick = { onOpenSaga(saga.key) }
                                     )
@@ -307,7 +319,7 @@ fun IrisLibraryScreen(
                                 if (index == 0) stringResource(R.string.iris_library_saved) else null,
                                 if (index == 0) stringResource(R.string.iris_library_saved_sub) else null
                             ) {
-                                items(chunk, key = { "sa:" + it.type + ":" + it.id }) { e -> SavedCard(sc, e, onOpenDetail, setBackdrop) }
+                                items(chunk, key = { "sa:" + it.type + ":" + it.id }) { e -> SavedCard(sc, e, titleLogos[e.id], onOpenDetail, setBackdrop) }
                             }
                         }
                     }
@@ -418,12 +430,12 @@ private fun LabeledRow(
 }
 
 @Composable
-private fun SavedCard(sc: IrisScale, e: LibraryEntry, onOpenDetail: (String, String) -> Unit, onBackdrop: (String?) -> Unit) {
+private fun SavedCard(sc: IrisScale, e: LibraryEntry, fetchedLogo: String?, onOpenDetail: (String, String) -> Unit, onBackdrop: (String?) -> Unit) {
     IrisCard(
         sc = sc, width = 178, height = 156,
         onFocused = { onBackdrop(e.background ?: e.landscapePoster) },
         image = e.background ?: e.landscapePoster ?: e.poster,
-        title = e.name, titleLogo = e.logo,
+        title = e.name, titleLogo = e.logo?.takeIf { it.isNotBlank() } ?: fetchedLogo,
         caption = true,
         onClick = { onOpenDetail(e.id, e.type) }
     )
