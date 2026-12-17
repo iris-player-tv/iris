@@ -179,6 +179,15 @@ jobs:
             sleep 2
             adb shell screencap -p /sdcard/06b-sources-bas.png
             adb pull /sdcard/06b-sources-bas.png . || true
+            # Le bouton ⓘ de la ligne (Droite), son panneau (OK), puis Retour : le focus revient sur le ⓘ.
+            adb shell input keyevent 22; sleep 2
+            adb shell screencap -p /sdcard/06k-info-bouton.png; adb pull /sdcard/06k-info-bouton.png . || true
+            adb shell input keyevent 23; sleep 3
+            adb shell screencap -p /sdcard/06l-info-panneau.png; adb pull /sdcard/06l-info-panneau.png . || true
+            adb shell input keyevent 4; sleep 2
+            adb shell screencap -p /sdcard/06m-info-retour.png; adb pull /sdcard/06m-info-retour.png . || true
+            # Gauche : retour sur la ligne, la suite du parcours repart de la.
+            adb shell input keyevent 21; sleep 1
             adb shell input keyevent 19
             sleep 1
             adb shell input keyevent 19
@@ -255,6 +264,34 @@ jobs:
             sleep 3
             adb shell screencap -p /sdcard/07e-sous-onglets.png
             adb pull /sdcard/07e-sous-onglets.png . || true
+
+            # Les onglets du bas de fiche (maquettes du 17/12) sur un film de saga : Dune, deuxieme partie.
+            # Les onglets sont vises par leur nom ; chacun est capture, puis sa rangee (Bas).
+            adb shell am start -a android.intent.action.VIEW -d "nuvio://movie/tt15239678" com.nuvio.tv.test.iris
+            sleep 35
+            for i in 1 2 3; do adb shell input keyevent 20; sleep 3; done
+            adb shell screencap -p /sdcard/08a-dune-bas.png; adb pull /sdcard/08a-dune-bas.png . || true
+            n=0
+            for motif in "Créateur et distribution|Distribution|Cast.*" "Collections?|Dune.*|Saga.*" "Bande-annonce|Trailer.*"; do
+              n=$((n+1))
+              adb shell uiautomator dump /sdcard/vues-onglets.xml || true; adb pull /sdcard/vues-onglets.xml . || true
+              if pos=$(python3 .github/ci/centre_vue.py vues-onglets.xml --texte "$motif"); then
+                adb shell input tap $pos; sleep 4
+                adb shell screencap -p /sdcard/08b-onglet-$n.png; adb pull /sdcard/08b-onglet-$n.png . || true
+                adb shell input keyevent 20; sleep 4
+                adb shell screencap -p /sdcard/08c-onglet-$n-rangee.png; adb pull /sdcard/08c-onglet-$n-rangee.png . || true
+                adb shell input keyevent 22; sleep 2
+                adb shell screencap -p /sdcard/08d-onglet-$n-droite.png; adb pull /sdcard/08d-onglet-$n-droite.png . || true
+                adb shell input keyevent 19; sleep 2
+              else
+                echo "::warning::onglet introuvable : $motif"
+              fi
+            done
+            # Plus bas : les avis.
+            for i in 1 2 3 4; do adb shell input keyevent 20; sleep 3; done
+            adb shell screencap -p /sdcard/08e-avis.png; adb pull /sdcard/08e-avis.png . || true
+            adb shell input keyevent 20; sleep 3
+            adb shell screencap -p /sdcard/08f-avis-bas.png; adb pull /sdcard/08f-avis-bas.png . || true
 
             # Le lecteur (maquette 11), sur une video de test servie par le runner, habillee en Mentalist S1E12.
             adb shell am force-stop com.nuvio.tv.test.iris
