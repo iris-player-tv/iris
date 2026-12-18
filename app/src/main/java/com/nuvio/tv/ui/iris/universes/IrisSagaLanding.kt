@@ -299,7 +299,7 @@ internal fun IrisSagaLanding(
         // --- Les films ----------------------------------------------------------------------
         LazyRow(
             state = rowState,
-            modifier = Modifier.offset(y = sc.d(478)).width(sc.d(1488)).height(sc.d(400))
+            modifier = Modifier.offset(y = sc.d(478)).width(sc.d(sagaPanelX(sc) - 24)).height(sc.d(400))
                 .onPreviewKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     when (e.key) {
@@ -351,11 +351,20 @@ internal fun IrisSagaLanding(
                 siblings = siblings,
                 onOpenSaga = onOpenSaga,
                 onDown = onDown,
-                modifier = Modifier.offset(x = sc.d(1512), y = sc.d(300)).width(sc.d(340))
+                modifier = Modifier.offset(x = sc.d(sagaPanelX(sc)), y = sc.d(300)).width(sc.d(SAGA_PANEL_WIDTH))
             )
         }
     }
 }
+
+/**
+ * Le panneau du chapitre est cale sur le BORD DROIT (marge 68), pas a 1512 depuis la gauche :
+ * avec une echelle d'interface reduite, l'ecran fait plus de 1920 pixels de maquette et le
+ * panneau restait au milieu, laissant un vide a droite (vu sur la tele le 18/12). La rangee des
+ * films s'arrete 24 avant lui et montre donc plus de films.
+ */
+private const val SAGA_PANEL_WIDTH = 340
+private fun sagaPanelX(sc: IrisScale): Float = sc.w - 68f - SAGA_PANEL_WIDTH
 
 /** « 5 films • 2003 – 2017 • la saga entière : 12 h 10 » (la duree en gras, si on l'a). */
 @Composable
