@@ -3395,6 +3395,15 @@ private fun navigateToDrawerRoute(
         }
         return
     }
+    // Iris : un onglet ouvre TOUJOURS sa page racine. Depuis une fiche ouverte depuis l'accueil,
+    // « Accueil » restaurait la pile sauvegardee de l'accueil... fiche comprise : rien ne bougeait,
+    // il fallait faire Retour autant de fois que de fiches (vu sur la tele le 18/12).
+    if (com.nuvio.tv.ui.iris.IRIS_HOME_ENABLED &&
+        runCatching { navController.getBackStackEntry(targetRoute) }.isSuccess
+    ) {
+        navController.popBackStack(targetRoute, inclusive = false)
+        return
+    }
     try {
         navController.navigate(targetRoute) {
             popUpTo(navController.graph.startDestinationId) {
@@ -3402,6 +3411,11 @@ private fun navigateToDrawerRoute(
             }
             launchSingleTop = true
             restoreState = true
+        }
+        // Iris : la page racine de l'onglet garde son etat (defilement, filtres), mais les fiches
+        // ouvertes depuis elle la derniere fois ne reviennent pas par-dessus.
+        if (com.nuvio.tv.ui.iris.IRIS_HOME_ENABLED) {
+            runCatching { navController.popBackStack(targetRoute, inclusive = false) }
         }
     } catch (e: IllegalArgumentException) {
         Log.w("NuvioNavigation", "Route not found in nav graph: $targetRoute", e)
