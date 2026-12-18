@@ -462,4 +462,8 @@
     <string name="iris_cast_crew">Équipe</string>
     <string name="iris_cast_with">Avec</string>
     <string name="iris_parental_source">d\'après IMDb</string>
+    <string name="iris_comment_translate">OK : traduire en français</string>
+    <string name="iris_comment_translating">Traduction…</string>
+    <string name="iris_comment_translated">Traduit par IA · OK : texte original</string>
+    <string name="iris_comment_translate_failed">Traduction impossible · OK pour réessayer</string>
 </resources>

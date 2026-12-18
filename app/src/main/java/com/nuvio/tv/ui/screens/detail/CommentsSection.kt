@@ -953,8 +953,19 @@ private fun CommentOverlayContent(
     val commentScrollState = rememberScrollState()
     val coroutineScope = rememberCoroutineScope()
     var isSpoilerRevealed by rememberSaveable(review.id) { mutableStateOf(!review.hasSpoilerContent) }
+    // Iris : OK traduit l'avis en francais avec la cle d'IA des sous-titres, puis bascule
+    // traduction / original. Pas propose pour un avis deja en francais ni sans cle.
+    val irisContext = androidx.compose.ui.platform.LocalContext.current
+    val irisCanTranslate = IRIS_DETAIL_ENABLED && !review.language.equals("fr", ignoreCase = true) &&
+        remember { com.nuvio.tv.core.iris.IrisCommentTranslator.isAvailable(irisContext) }
+    var irisTranslated by remember(review.id) { mutableStateOf(com.nuvio.tv.core.iris.IrisCommentTranslator.cached(review.id)) }
+    var irisShowTranslation by rememberSaveable(review.id) { mutableStateOf(false) }
+    var irisTranslating by remember(review.id) { mutableStateOf(false) }
+    var irisTranslateFailed by remember(review.id) { mutableStateOf(false) }
     val commentText = if (review.hasSpoilerContent && !isSpoilerRevealed) {
         stringResource(R.string.detail_comments_spoiler_hidden)
+    } else if (irisShowTranslation && irisTranslated != null) {
+        irisTranslated!!
     } else {
         review.comment
     }
@@ -1055,6 +1066,30 @@ private fun CommentOverlayContent(
                                 isSpoilerRevealed = true
                                 true
                             }
+                            irisCanTranslate && (
+                                event.key == Key.DirectionCenter ||
+                                    event.key == Key.Enter ||
+                                    event.key == Key.NumPadEnter
+                                ) -> {
+                                when {
+                                    irisTranslating -> Unit
+                                    irisTranslated != null -> irisShowTranslation = !irisShowTranslation
+                                    else -> {
+                                        irisTranslating = true
+                                        irisTranslateFailed = false
+                                        coroutineScope.launch {
+                                            val done = com.nuvio.tv.core.iris.IrisCommentTranslator
+                                                .translate(irisContext, review.id, review.comment, null)
+                                            irisTranslating = false
+                                            if (done != null) {
+                                                irisTranslated = done
+                                                irisShowTranslation = true
+                                            } else irisTranslateFailed = true
+                                        }
+                                    }
+                                }
+                                true
+                            }
                             else -> false
                         }
                     },
@@ -1079,6 +1114,20 @@ private fun CommentOverlayContent(
                 if (review.hasSpoilerContent && !isSpoilerRevealed) {
                     Text(
                         text = stringResource(R.string.detail_comments_reveal_spoiler_hint),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Color.White.copy(alpha = 0.62f)
+                    )
+                }
+                if (irisCanTranslate && isSpoilerRevealed) {
+                    Text(
+                        text = stringResource(
+                            when {
+                                irisTranslating -> R.string.iris_comment_translating
+                                irisTranslateFailed -> R.string.iris_comment_translate_failed
+                                irisShowTranslation && irisTranslated != null -> R.string.iris_comment_translated
+                                else -> R.string.iris_comment_translate
+                            }
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White.copy(alpha = 0.62f)
                     )

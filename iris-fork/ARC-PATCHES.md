@@ -40,7 +40,10 @@ Tests d'Arc qui échoueraient désormais sur nos défauts, hors de la sélection
 | `ui/screens/detail/CastSection.kt` | 36 | aiguillage | Distribution : portraits arrondis + rubriques « Équipe » / « Avec » (`IrisPersonCard`, maquette validée le 17/12) ; focus et retours d'Arc intacts | non |
 | `ui/screens/detail/CollectionSection.kt` | 133 | aiguillage | Saga : en-tête nom + « n films · n vus » + barre, cartes paysage numérotées, ✓, « CE FILM », logo TMDB (`IrisLogoGuard.fetchLogo`) — maquette validée le 17/12 | non |
 | `ui/screens/detail/TrailerSection.kt` | 48 | aiguillage | Bandes-annonces : VF puis VOST, vignette 16:9 + ▶ doré, pastille de langue (`IrisTrailerCard`, maquette validée le 17/12) | non |
-| `ui/screens/detail/CommentsSection.kt` | 49 | aiguillage | Avis : en-tête « Avis » + cartes IRIS (`IrisCommentCard`), révélations masquées ; le lecteur d'avis reste celui d'Arc (17/12) | non |
+| `ui/screens/detail/CommentsSection.kt` | 49 | aiguillage | Avis : en-tête « Avis » + cartes IRIS (`IrisCommentCard`), révélations masquées ; le lecteur d'avis reste celui d'Arc (17/12) ; dans le lecteur, OK traduit l'avis en français via la clé d'IA des sous-titres (`IrisCommentTranslator`, 18/12) | non |
+| `data/repository/TraktCommentsService.kt` | 60 | aiguillage | Avis en français d'abord (`?language=fr`, `IRIS_COMMENTS_FRENCH_FIRST`) ; requête factorisée dans `requestComments` (18/12) | non |
+| `data/remote/api/TraktApi.kt` | 6 | ajout | Paramètre `language` optionnel sur les 3 appels d'avis (18/12) | non |
+| `data/remote/dto/trakt/TraktCommentsDtos.kt` · `domain/model/TraktCommentReview.kt` | 4 | ajout | Champ `language` de l'avis (18/12) | non |
 | `ui/screens/detail/ParentalGuideSection.kt` | 30 | aiguillage | Guide parental : cartes à jauge 3 crans (`IrisParentalCard`), rubrique en capitales or (17/12) | non |
 | `ui/screens/detail/CompanyLogosSection.kt` | 29 | aiguillage | Production / Chaîne : tuiles claires IRIS, logo d'origine, nom dessous (`IrisCompanyTile`) ; focus et retours d'Arc conservés (17/12) | non |
 | `ui/screens/player/PlayerScreen.kt` | 67 | aiguillage | Contrôles Iris, écran de pause Iris, Retour des menus, style de la barre ; bloc fréquence / résolution du coin haut droit masqué sauf avertissement (16/12) | non |

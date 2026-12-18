@@ -221,7 +221,9 @@ interface TraktApi {
         @Path("id") id: String,
         @Path("sort") sort: String = "likes",
         @Query("page") page: Int = 1,
-        @Query("limit") limit: Int = 10
+        @Query("limit") limit: Int = 10,
+        /** Iris : les avis dans une langue (« fr »), null = toutes. */
+        @Query("language") language: String? = null
     ): Response<List<TraktCommentDto>>
 
     @GET("shows/{id}/comments/{sort}")
@@ -230,7 +232,9 @@ interface TraktApi {
         @Path("id") id: String,
         @Path("sort") sort: String = "likes",
         @Query("page") page: Int = 1,
-        @Query("limit") limit: Int = 10
+        @Query("limit") limit: Int = 10,
+        /** Iris : les avis dans une langue (« fr »), null = toutes. */
+        @Query("language") language: String? = null
     ): Response<List<TraktCommentDto>>
 
     @GET("shows/{id}/seasons/{season}/episodes/{episode}/comments/{sort}")
@@ -241,7 +245,9 @@ interface TraktApi {
         @Path("episode") episode: Int,
         @Path("sort") sort: String = "likes",
         @Query("page") page: Int = 1,
-        @Query("limit") limit: Int = 10
+        @Query("limit") limit: Int = 10,
+        /** Iris : les avis dans une langue (« fr »), null = toutes. */
+        @Query("language") language: String? = null
     ): Response<List<TraktCommentDto>>
 
     @GET("movies/{id}/related")

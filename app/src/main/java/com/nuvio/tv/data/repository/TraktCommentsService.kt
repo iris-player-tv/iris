@@ -108,37 +108,8 @@ class TraktCommentsService @Inject constructor(
             }
         }
 
-        val response = traktAuthService.executeAuthorizedRequest { authHeader ->
-            when (target.type) {
-                TraktCommentsType.MOVIE -> traktApi.getMovieComments(
-                    authorization = authHeader,
-                    id = target.pathId,
-                    sort = COMMENTS_SORT,
-                    page = page,
-                    limit = COMMENTS_LIMIT
-                )
-
-                TraktCommentsType.SHOW -> traktApi.getShowComments(
-                    authorization = authHeader,
-                    id = target.pathId,
-                    sort = COMMENTS_SORT,
-                    page = page,
-                    limit = COMMENTS_LIMIT
-                )
-
-                TraktCommentsType.EPISODE -> traktApi.getEpisodeComments(
-                    authorization = authHeader,
-                    id = target.pathId,
-                    season = target.season
-                        ?: throw IllegalStateException("Missing episode season for Trakt comments"),
-                    episode = target.episode
-                        ?: throw IllegalStateException("Missing episode number for Trakt comments"),
-                    sort = COMMENTS_SORT,
-                    page = page,
-                    limit = COMMENTS_LIMIT
-                )
-            }
-        } ?: throw IllegalStateException(appContext.getString(com.nuvio.tv.R.string.trakt_comments_error_request_failed))
+        val response = requestComments(target, page, COMMENTS_LIMIT, language = null)
+            ?: throw IllegalStateException(appContext.getString(com.nuvio.tv.R.string.trakt_comments_error_request_failed))
 
         val comments = when {
             response.code() == 404 -> emptyList()
@@ -149,6 +120,7 @@ class TraktCommentsService @Inject constructor(
         val pageCount = response.headers()["X-Pagination-Page-Count"]?.toIntOrNull() ?: page
         val itemCount = response.headers()["X-Pagination-Item-Count"]?.toIntOrNull() ?: comments.size
         val selected = filterDisplayableComments(comments).map { toReviewModel(it, appContext) }
+            .let { if (com.nuvio.tv.core.iris.IRIS_COMMENTS_FRENCH_FIRST) irisFrenchFirst(target, cacheKey, page, it) else it }
 
         cacheMutex.withLock {
             val cached = cache[cacheKey]
@@ -166,6 +138,70 @@ class TraktCommentsService @Inject constructor(
             pageCount = pageCount,
             itemCount = itemCount
         )
+    }
+
+    private suspend fun requestComments(
+        target: ResolvedCommentsTarget,
+        page: Int,
+        limit: Int,
+        language: String?
+    ) = traktAuthService.executeAuthorizedRequest { authHeader ->
+            when (target.type) {
+                TraktCommentsType.MOVIE -> traktApi.getMovieComments(
+                    authorization = authHeader,
+                    id = target.pathId,
+                    sort = COMMENTS_SORT,
+                    page = page,
+                    limit = limit,
+                    language = language
+                )
+
+                TraktCommentsType.SHOW -> traktApi.getShowComments(
+                    authorization = authHeader,
+                    id = target.pathId,
+                    sort = COMMENTS_SORT,
+                    page = page,
+                    limit = limit,
+                    language = language
+                )
+
+                TraktCommentsType.EPISODE -> traktApi.getEpisodeComments(
+                    authorization = authHeader,
+                    id = target.pathId,
+                    season = target.season
+                        ?: throw IllegalStateException("Missing episode season for Trakt comments"),
+                    episode = target.episode
+                        ?: throw IllegalStateException("Missing episode number for Trakt comments"),
+                    sort = COMMENTS_SORT,
+                    page = page,
+                    limit = limit,
+                    language = language
+                )
+            }
+        }
+
+    // Iris : les avis en francais d'abord. Trakt les filtre lui-meme (?language=fr) ; ils ouvrent la
+    // premiere page, et ne sont plus repetes dans les suivantes.
+    private val irisFrenchIds = java.util.concurrent.ConcurrentHashMap<String, Set<Long>>()
+
+    private suspend fun irisFrenchFirst(
+        target: ResolvedCommentsTarget,
+        cacheKey: String,
+        page: Int,
+        items: List<TraktCommentReview>
+    ): List<TraktCommentReview> {
+        if (page == 1) {
+            val french = runCatching {
+                requestComments(target, 1, COMMENTS_LIMIT, language = "fr")
+                    ?.takeIf { it.isSuccessful }?.body().orEmpty()
+            }.getOrElse { if (it is kotlin.coroutines.cancellation.CancellationException) throw it else emptyList() }
+                .let(::filterDisplayableComments)
+                .map { toReviewModel(it, appContext).copy(language = it.language ?: "fr") }
+            irisFrenchIds[cacheKey] = french.mapTo(HashSet()) { it.id }
+            return french + items.filter { it.id !in irisFrenchIds.getValue(cacheKey) }
+        }
+        val known = irisFrenchIds[cacheKey].orEmpty()
+        return items.filter { it.id !in known }
     }
 
     private suspend fun resolveCommentsTarget(
@@ -307,6 +343,7 @@ private fun toReviewModel(dto: TraktCommentDto, appContext: android.content.Cont
         likes = dto.likes ?: 0,
         rating = dto.userStats?.rating,
         createdAt = dto.createdAt,
-        updatedAt = dto.updatedAt
+        updatedAt = dto.updatedAt,
+        language = dto.language?.takeIf { it.isNotBlank() }
     )
 }

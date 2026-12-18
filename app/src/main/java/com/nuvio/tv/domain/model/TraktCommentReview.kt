@@ -14,7 +14,9 @@ data class TraktCommentReview(
     val likes: Int = 0,
     val rating: Int? = null,
     val createdAt: String? = null,
-    val updatedAt: String? = null
+    val updatedAt: String? = null,
+    /** Iris : la langue de l'avis selon Trakt (« fr », « en »…), null si Trakt ne la donne pas. */
+    val language: String? = null
 ) {
     val hasSpoilerContent: Boolean
         get() = spoiler || containsInlineSpoilers

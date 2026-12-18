@@ -462,4 +462,8 @@
     <string name="iris_cast_crew">Crew</string>
     <string name="iris_cast_with">Starring</string>
     <string name="iris_parental_source">from IMDb</string>
+    <string name="iris_comment_translate">OK: translate</string>
+    <string name="iris_comment_translating">Translating…</string>
+    <string name="iris_comment_translated">AI translation · OK: original text</string>
+    <string name="iris_comment_translate_failed">Translation failed · OK to try again</string>
 </resources>

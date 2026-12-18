@@ -12,6 +12,7 @@ data class TraktCommentDto(
     @Json(name = "spoiler") val spoiler: Boolean? = null,
     @Json(name = "review") val review: Boolean? = null,
     @Json(name = "likes") val likes: Int? = null,
+    @Json(name = "language") val language: String? = null,
     @Json(name = "user_stats") val userStats: TraktCommentUserStatsDto? = null,
     @Json(name = "user") val user: TraktCommentUserDto? = null
 )
