@@ -2410,6 +2410,9 @@ private fun MetaDetailsContent(
     )
     val strTabTrailer = stringResource(R.string.detail_tab_trailer)
     val strTabCollection = stringResource(R.string.tmdb_collections_title)
+    val irisSagaTabLabel = collectionName?.takeIf { it.isNotBlank() }?.let {
+        stringResource(R.string.iris_detail_tab_saga, com.nuvio.tv.ui.iris.universes.irisSagaName(it))
+    }
     val moreLikeThisSourceLabel = when (moreLikeThisSource) {
         MoreLikeThisSource.TMDB -> stringResource(R.string.detail_more_like_this_powered_by_tmdb)
         MoreLikeThisSource.TRAKT -> stringResource(R.string.detail_more_like_this_powered_by_trakt)
@@ -2459,6 +2462,16 @@ private fun MetaDetailsContent(
                     )
                 )
             }
+            // Iris (maquette validee le 17/12) : la saga avant la bande-annonce, « Saga Dune ».
+            if (IRIS_DETAIL_ENABLED && collection.isNotEmpty()) {
+                add(
+                    PeopleTabItem(
+                        tab = PeopleSectionTab.COLLECTION,
+                        label = irisSagaTabLabel ?: strTabCollection,
+                        focusRequester = collectionTabFocusRequester
+                    )
+                )
+            }
             if (hasTrailerSection) {
                 add(
                     PeopleTabItem(
@@ -2468,7 +2481,7 @@ private fun MetaDetailsContent(
                     )
                 )
             }
-            if (collection.isNotEmpty()) {
+            if (!IRIS_DETAIL_ENABLED && collection.isNotEmpty()) {
                 add(
                     PeopleTabItem(
                         tab = PeopleSectionTab.COLLECTION,

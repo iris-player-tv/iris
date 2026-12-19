@@ -332,7 +332,9 @@ fun IrisSagaHeader(sc: IrisScale, name: String, total: Int, seen: Int, modifier:
     Column(modifier) {
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(sc.d(22))) {
             IrisLine(sc, name, 30, IrisColors.t1, FontWeight.SemiBold)
-            IrisLine(sc, stringResource(R.string.iris_saga_count, total, seen), 21, IrisColors.t2)
+            val films = androidx.compose.ui.res.pluralStringResource(R.plurals.iris_saga_films, total, total)
+            val seenText = androidx.compose.ui.res.pluralStringResource(R.plurals.iris_saga_count_seen, seen, seen)
+            IrisLine(sc, "$films · $seenText", 21, IrisColors.t2)
         }
         Spacer(Modifier.height(sc.d(14)))
         Box(Modifier.width(sc.d(540)).height(sc.d(6)).clip(RoundedCornerShape(sc.d(4))).background(Color.White.copy(alpha = .16f))) {

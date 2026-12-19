@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.focus.focusProperties
 import com.nuvio.tv.ui.iris.s
+import com.nuvio.tv.ui.iris.universes.irisSagaName as irisCleanSagaName
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -136,7 +137,7 @@ fun CollectionSection(
             .padding(top = if (title.isNullOrBlank()) NuvioTheme.spacing.sm else 20.dp, bottom = NuvioTheme.spacing.sm)
     ) {
         if (iris) {
-            val sagaName = irisSagaTitle(irisSagaName ?: title)
+            val sagaName = (irisSagaName ?: title)?.let(::irisCleanSagaName)
             if (!sagaName.isNullOrBlank()) {
                 com.nuvio.tv.ui.iris.detail.IrisSagaHeader(
                     sc = irisSc,
@@ -295,13 +296,6 @@ fun CollectionSection(
         }
     }
 }
-
-/** « Dune - Saga » -> « Dune », « Harry Potter Collection » -> « Harry Potter ». */
-private fun irisSagaTitle(raw: String?): String? = raw
-    ?.replace(Regex("""\s*[-–:]?\s*(saga|collection)\s*$""", RegexOption.IGNORE_CASE), "")
-    ?.replace(Regex("""^(saga|collection)\s+""", RegexOption.IGNORE_CASE), "")
-    ?.trim()
-    ?.ifBlank { raw }
 
 /** Le film de la fiche ouverte : meme identifiant, ou meme titre (les ids d'une saga sont tmdb:, la fiche souvent tt). */
 private fun irisIsCurrent(item: MetaPreview, id: String?, name: String?, year: String?): Boolean {

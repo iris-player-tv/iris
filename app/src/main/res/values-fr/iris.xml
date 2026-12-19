@@ -457,7 +457,8 @@
     <plurals name="iris_ago_weeks"><item quantity="one">il y a %d semaine</item><item quantity="other">il y a %d semaines</item></plurals>
     <plurals name="iris_ago_months"><item quantity="one">il y a %d mois</item><item quantity="other">il y a %d mois</item></plurals>
     <plurals name="iris_ago_years"><item quantity="one">il y a %d an</item><item quantity="other">il y a %d ans</item></plurals>
-    <string name="iris_saga_count">%1$d films · %2$d vus</string>
+    <plurals name="iris_saga_count_seen"><item quantity="one">%1$d vu</item><item quantity="other">%1$d vus</item></plurals>
+    <string name="iris_detail_tab_saga">Saga %1$s</string>
     <string name="iris_saga_this_film">CE FILM</string>
     <string name="iris_cast_crew">Équipe</string>
     <string name="iris_cast_with">Avec</string>

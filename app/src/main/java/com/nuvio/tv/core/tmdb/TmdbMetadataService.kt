@@ -2,6 +2,7 @@ package com.nuvio.tv.core.tmdb
 
 import android.util.Log
 import com.nuvio.tv.BuildConfig
+import com.nuvio.tv.core.iris.irisTextlessBackdrop
 import com.nuvio.tv.data.remote.api.TmdbAggregateCreditsResponse
 import com.nuvio.tv.data.remote.api.TmdbApi
 import com.nuvio.tv.data.remote.api.TmdbCastMember
@@ -24,6 +25,7 @@ import com.nuvio.tv.domain.model.MetaPreview
 import com.nuvio.tv.domain.model.MetaTrailer
 import com.nuvio.tv.domain.model.PersonDetail
 import com.nuvio.tv.domain.model.PosterShape
+import com.nuvio.tv.ui.screens.detail.IRIS_DETAIL_ENABLED
 import java.time.LocalDate
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -992,10 +994,15 @@ class TmdbMetadataService(
                         val localizedBackdropPath = runCatching {
                             tmdbApi.getMovieImages(part.id, TMDB_API_KEY, includeImageLanguage).body()
                         }.getOrNull()?.let { images ->
-                            selectBestLocalizedImagePath(
-                                images = images.backdrops.orEmpty(),
-                                normalizedLanguage = normalizedLanguage
-                            )
+                            if (IRIS_DETAIL_ENABLED) {
+                                // Iris pose le logo du film sur la carte : image sans titre, sinon il est en double.
+                                irisTextlessBackdrop(images.backdrops.orEmpty(), part.backdropPath)
+                            } else {
+                                selectBestLocalizedImagePath(
+                                    images = images.backdrops.orEmpty(),
+                                    normalizedLanguage = normalizedLanguage
+                                )
+                            }
                         }
 
                         val backdrop = buildImageUrl(localizedBackdropPath ?: part.backdropPath, size = TmdbImageSizes.backdrop)
