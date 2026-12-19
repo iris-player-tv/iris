@@ -9,6 +9,8 @@ if not exist "%ADB%" (
   echo ADB introuvable : termine l'installation du SDK dans Android Studio.
   goto :fin
 )
+rem Gradle 8.13 ne tourne pas sous Java 25 (celui d'Android Studio recent) : chercher un 21 ou un 17.
+if not defined JAVA_HOME for /d %%j in ("%USERPROFILE%\.jdks\*21*" "%USERPROFILE%\.jdks\*17*" "%ProgramFiles%\Java\jdk-21*" "%ProgramFiles%\Java\jdk-17*" "%ProgramFiles%\Eclipse Adoptium\jdk-21*" "%ProgramFiles%\Eclipse Adoptium\jdk-17*") do if not defined JAVA_HOME if exist "%%~j\bin\java.exe" set "JAVA_HOME=%%~j"
 if not defined JAVA_HOME if exist "%ProgramFiles%\Android\Android Studio\jbr\bin\java.exe" set "JAVA_HOME=%ProgramFiles%\Android\Android Studio\jbr"
 if not defined JAVA_HOME (
   echo Java introuvable : installe Android Studio dans son dossier par defaut.
