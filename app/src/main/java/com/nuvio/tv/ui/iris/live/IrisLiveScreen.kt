@@ -129,8 +129,9 @@ fun IrisLiveScreen(
         BoxWithConstraints(Modifier.fillMaxSize().background(IrisColors.bg)) {
             val sc = rememberIrisScale(maxWidth.value, maxHeight.value)
             when {
-                !state.ready -> Unit
-                state.addon == null -> NoSource(sc, onManage)
+                // Avant que les addons soient connus, on montre deja les chaines gardees sur la box.
+                !state.ready && channelList.isEmpty() -> Unit
+                state.ready && state.addon == null -> NoSource(sc, onManage)
                 showGuide && channelList.isNotEmpty() -> Box(Modifier.fillMaxSize()) {
                     IrisChannelsGuide(sc, channelList, guide, now, playing, onPlay = play, onBack = { showGuide = false })
                     failed?.let { name -> FailedToast(sc, name, Modifier.align(Alignment.BottomCenter)) }

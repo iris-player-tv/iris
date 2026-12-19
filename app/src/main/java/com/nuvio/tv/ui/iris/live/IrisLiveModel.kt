@@ -31,6 +31,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Les deux catalogues du Live (specification 14) : evenements en cours, chaines 24/7. */
@@ -125,10 +126,19 @@ class IrisLiveViewModel @Inject constructor(
     val clock: StateFlow<Long> = _clock.asStateFlow()
 
     /** Les chaines rangees : une par nom, la TNT par numero, puis les autres par theme. */
+    /** Les chaines gardees sur la box (IrisChannelsDisk), lues une fois a l'ouverture. */
+    private val _diskChannels = MutableStateFlow<List<MetaPreview>?>(null)
+
     val channelList: StateFlow<List<IrisChannel>> =
-        combine(_state.map { it.channels.items }.distinctUntilChanged(), _epg) { items, epg ->
-            // Tant que la source n'a pas repondu : la liste de la derniere ouverture, tout de suite.
-            if (items == null) lastChannels else buildChannels(items, epg).also { lastChannels = it }
+        combine(_state.map { it.channels.items }.distinctUntilChanged(), _epg, _diskChannels) { items, epg, disk ->
+            // Tant que la source n'a pas repondu : la liste de la derniere ouverture, tout de suite,
+            // de la memoire si l'appli n'a pas ete quittee, sinon du fichier.
+            when {
+                items != null -> buildChannels(items, epg).also { lastChannels = it }
+                lastChannels.isNotEmpty() -> lastChannels
+                disk != null -> buildChannels(disk, epg)
+                else -> emptyList()
+            }
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, lastChannels)
 
     /** L'emission en cours et la suivante, par identifiant de chaine. */
@@ -161,6 +171,9 @@ class IrisLiveViewModel @Inject constructor(
                 ?: _state.value.channels.items?.firstOrNull { it.id == id }
         }) { item, onResult -> play(item, onResult) }
         viewModelScope.launch { channelList.collect { IrisZap.update(it) } }
+        if (lastChannels.isEmpty()) viewModelScope.launch(Dispatchers.IO) {
+            _diskChannels.value = IrisChannelsDisk.read(context)
+        }
         viewModelScope.launch {
             IrisEpg.cached(context)?.let { _epg.value = it }
             IrisEpg.fresh(context)?.let { _epg.value = it }
@@ -256,6 +269,7 @@ class IrisLiveViewModel @Inject constructor(
         if (all.isEmpty() && _state.value.channels.items == null) {
             _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList()))
         }
+        if (all.isNotEmpty()) withContext(Dispatchers.IO) { IrisChannelsDisk.write(context, all.values.toList()) }
     }
 
     /** Les images des matchs : couleurs, ecussons et competition pour les premiers, visuel pour les autres. */
@@ -322,6 +336,16 @@ class IrisLiveViewModel @Inject constructor(
      * autres orthographes de la source), dans l'ordre.
      */
     fun play(item: MetaPreview, onResult: (IrisLivePlay) -> Unit) {
+        // Une chaine gardee sur la box peut etre choisie avant que les addons soient connus.
+        if (!_state.value.ready) {
+            playJob?.cancel()
+            _playing.value = item.id
+            playJob = viewModelScope.launch {
+                _state.first { it.ready }
+                play(item, onResult)
+            }
+            return
+        }
         // Le flux se demande a l'addon de la rangee d'ou vient la carte.
         val current = _state.value
         val channel = channelList.value.firstOrNull { it.item.id == item.id }
