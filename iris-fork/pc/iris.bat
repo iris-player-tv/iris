@@ -9,6 +9,11 @@ if not exist "%ADB%" (
   echo ADB introuvable : termine l'installation du SDK dans Android Studio.
   goto :fin
 )
+if not defined JAVA_HOME if exist "%ProgramFiles%\Android\Android Studio\jbr\bin\java.exe" set "JAVA_HOME=%ProgramFiles%\Android\Android Studio\jbr"
+if not defined JAVA_HOME (
+  echo Java introuvable : installe Android Studio dans son dossier par defaut.
+  goto :fin
+)
 set "BOXFILE=%USERPROFILE%\.iris-box"
 if not exist "%BOXFILE%" (
   set /p "BOX=Adresse IP de la box (ex. 192.168.1.42) : "
