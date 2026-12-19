@@ -3,7 +3,8 @@
 IRIS est un **fork maintenable de Nuvio Arc**, pas un moteur de streaming indépendant.
 Chaîne : Nuvio TV → Nuvio Arc (ysosrs123) → IRIS (iris-player-tv).
 
-Avant toute modification, lire `iris-fork/MAINTENANCE.md`. L'essentiel :
+Avant toute modification, lire `iris-fork/MAINTENANCE.md` **et `iris-fork/DECISIONS.md`** (choix déjà
+tranchés, refus, pièges, publication : ne rien reproposer qui y est écarté). L'essentiel de la maintenance :
 
 - Construire **à côté** d'Arc : nos écrans dans `ui/iris/…`, notre logique dans `core/iris/…`, posés
   sur les données et les actions d'Arc. Dans un fichier d'Arc, seulement un **aiguillage**
