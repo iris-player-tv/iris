@@ -39,6 +39,7 @@ jobs:
           TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
           TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
           FANART_API_KEY: ${{ secrets.FANART_API_KEY }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
         run: |
           if [ -n "$LOCAL_PROPERTIES_BASE64" ]; then
             printf '%s' "$LOCAL_PROPERTIES_BASE64" | base64 --decode > local.properties
@@ -68,6 +69,15 @@ jobs:
             echo "TRAKT_CLIENT_ID=$TRAKT_CLIENT_ID" >> local.properties
             echo "TRAKT_CLIENT_SECRET=" >> local.properties
             echo "Identifiant Trakt fourni."
+          fi
+
+          # Simkl : correspondance IMDb -> MAL, sans elle aucun anime n'a de temps
+          # AniSkip / Anime-Skip (bouton de generique absent).
+          if [ -n "$SIMKL_CLIENT_ID" ]; then
+            echo "SIMKL_CLIENT_ID=$SIMKL_CLIENT_ID" >> local.properties
+            echo "Identifiant Simkl fourni."
+          else
+            echo "::warning::Pas d'identifiant Simkl : pas de saut de generique pour les animes."
           fi
 
           # Scout : decouverte personnalisee, 16 607 lignes deja ecrites, mais
