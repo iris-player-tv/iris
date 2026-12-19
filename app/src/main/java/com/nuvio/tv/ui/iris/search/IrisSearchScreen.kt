@@ -145,9 +145,14 @@ fun IrisSearchScreen(
     val folded = irisFold(query.trim())
     val active = query.trim().length >= MIN_QUERY
 
-    val hits = remember(state.catalogRows) {
+    val hits = remember(state.catalogRows, query) {
         val seen = HashSet<String>()
-        state.catalogRows.flatMap { row ->
+        // Une phrase qui decrit un film : seule la recherche IA de Catalogue FR, des qu'elle a repondu ;
+        // les autres addons n'y trouvent que des titres aux mots communs. Un titre : tout le monde.
+        val ai = state.catalogRows.filter { it.catalogId in com.nuvio.tv.core.iris.IrisSearchPhrase.AI_CATALOGS }
+        val rows = if (com.nuvio.tv.core.iris.IrisSearchPhrase.isDescription(query) && ai.any { it.items.isNotEmpty() }) ai
+            else state.catalogRows
+        rows.flatMap { row ->
             row.items.mapNotNull { item ->
                 if (!seen.add(item.id)) null else Hit(item, row.addonBaseUrl, kindOf(item, row))
             }
