@@ -366,8 +366,11 @@ internal fun IrisDetailHero(
                         synopsisTruncated = it
                         onTruncationChanged(it)
                     },
-                    maxLines = 4,
-                    // Maquette 02 : 23 px sur 31 d'interligne, blanc casse, 4 lignes.
+                    // Maquette 02 : 4 lignes sur 620. Retour du proprietaire sur la tele (19/12) : le haut
+                    // gauche restait vide et le resume coupe trop tot. 6 lignes sur 740 : le bloc, ancre
+                    // en bas, remonte d'autant, sans toucher aux boutons.
+                    maxLines = 6,
+                    // Maquette 02 : 23 px sur 31 d'interligne, blanc casse.
                     textStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = IrisFont, fontSize = sc.s(23), lineHeight = sc.s(31),
                         fontWeight = FontWeight.Normal, letterSpacing = sc.s(0)
@@ -376,7 +379,7 @@ internal fun IrisDetailHero(
                     readMoreStyle = androidx.compose.ui.text.TextStyle(
                         fontFamily = IrisFont, fontSize = sc.s(18), fontWeight = FontWeight.Medium
                     ),
-                    modifier = Modifier.width(sc.d(620)).padding(bottom = sc.d(20))
+                    modifier = Modifier.width(sc.d(740)).padding(bottom = sc.d(20))
                 )
             }
 
