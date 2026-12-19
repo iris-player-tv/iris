@@ -57,11 +57,24 @@ object AutoPlaySelection {
         inputs: Inputs,
         debridStreamPreferences: DebridStreamPreferences?,
         bingeGroupOnly: Boolean = false
-    ): Stream? = StreamAutoPlaySelector.selectAutoPlayStream(
+    ): Stream? {
         // Iris : la preference de langue reduit d'abord les candidats a la meilleure version
         // disponible. Ce point de passage etant unique, tout le monde choisit pareil.
         // Avant elle, l'identite : un lien qui designe un autre titre n'est pas un candidat.
-        streams = com.nuvio.tv.core.iris.IrisLanguagePreferences.narrow(inputs.irisIdentity?.filter(streams) ?: streams),
+        // Une version sans aucun lien lisible laisse la place a la suivante (IrisAutoPlay).
+        val own = inputs.irisIdentity?.filter(streams) ?: streams
+        val narrow = com.nuvio.tv.core.iris.IrisLanguagePreferences::narrow
+        val choose = { kept: List<Stream> -> choose(kept, inputs, debridStreamPreferences, bingeGroupOnly) }
+        return if (bingeGroupOnly) choose(narrow(own)) else com.nuvio.tv.core.iris.IrisAutoPlay.pick(own, narrow, choose)
+    }
+
+    private fun choose(
+        streams: List<Stream>,
+        inputs: Inputs,
+        debridStreamPreferences: DebridStreamPreferences?,
+        bingeGroupOnly: Boolean
+    ): Stream? = StreamAutoPlaySelector.selectAutoPlayStream(
+        streams = streams,
         mode = inputs.mode,
         regexPattern = inputs.regexPattern,
         source = inputs.source,

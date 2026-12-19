@@ -127,8 +127,9 @@ class IrisLiveViewModel @Inject constructor(
     /** Les chaines rangees : une par nom, la TNT par numero, puis les autres par theme. */
     val channelList: StateFlow<List<IrisChannel>> =
         combine(_state.map { it.channels.items }.distinctUntilChanged(), _epg) { items, epg ->
-            buildChannels(items.orEmpty(), epg)
-        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            // Tant que la source n'a pas repondu : la liste de la derniere ouverture, tout de suite.
+            if (items == null) lastChannels else buildChannels(items, epg).also { lastChannels = it }
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, lastChannels)
 
     /** L'emission en cours et la suivante, par identifiant de chaine. */
     val guide: StateFlow<Map<String, IrisNowNext>> =
@@ -301,6 +302,8 @@ class IrisLiveViewModel @Inject constructor(
         }
 
     private companion object {
+        /** Les chaines deja rangees, gardees d'une ouverture du Live a l'autre. */
+        @Volatile var lastChannels: List<IrisChannel> = emptyList()
         const val CHANNEL_PAGE = 100
         const val CHANNEL_PAGES_MAX = 10
         const val ART_EVENTS_MAX = 12

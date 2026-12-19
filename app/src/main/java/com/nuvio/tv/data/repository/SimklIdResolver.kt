@@ -51,6 +51,7 @@ class SimklIdResolver @Inject constructor(
 
     private val idsCache = ConcurrentHashMap<String, ResolvedIds?>()
     private val episodeCache = ConcurrentHashMap<Long, List<EpisodeMapping>>()
+    private val irisRelatedCache = ConcurrentHashMap<Long, List<Long>>()
     private val animeSeasonCache = ConcurrentHashMap<String, List<AnimeSeasonEntry>>()
 
     suspend fun resolveIds(source: String, id: String, contentTypeHint: String? = null): ResolvedIds? {
@@ -132,6 +133,7 @@ class SimklIdResolver @Inject constructor(
         // If the parent entry already owns this season, no sibling lookup needed.
         val baseSeason = base.tvdbSeason
         if (baseSeason != null && baseSeason == season) return base
+        if (com.nuvio.tv.ui.iris.IRIS_SIMKL_SEASONS_BY_EPISODE) return irisSeasonEntry(base, season, episode)
 
         // Fetch the parent with full_anime_seasons to discover per-season entries.
         val seasonSimklId = resolveSeasonSimklId(base.simklId, base.type, season)
@@ -141,6 +143,40 @@ class SimklIdResolver @Inject constructor(
         }
 
         return base
+    }
+
+    /**
+     * Iris : la fiche Simkl de cette saison. Simkl ne donne plus ses saisons en objets (une liste de
+     * numeros, le 19/12) : la lecture ci-dessous echouait et toute saison prenait les temps de la
+     * premiere. On cherche l'episode dans la fiche de base, puis dans celles qui lui sont liees (les
+     * suites) ; leur table d'episodes separe aussi une saison en deux parties. Introuvable = null :
+     * pas de bouton plutot que les temps d'un autre episode.
+     */
+    private suspend fun irisSeasonEntry(base: ResolvedIds, season: Int, episode: Int): ResolvedIds? {
+        suspend fun holds(simklId: Long) =
+            getEpisodeMapping(simklId, base.type).any { it.tvdbSeason == season && it.tvdbEpisode == episode }
+        if (holds(base.simklId)) return base
+        for (id in irisRelated(base)) if (holds(id)) return resolveIdsBySimklId(id, base.type)
+        // Sans table d'episodes, rien ne contredit la fiche de base.
+        return base.takeIf { season == 1 && getEpisodeMapping(base.simklId, base.type).isEmpty() }
+    }
+
+    private suspend fun irisRelated(base: ResolvedIds): List<Long> {
+        irisRelatedCache[base.simklId]?.let { return it }
+        return try {
+            val body = httpGet("$baseUrl/${base.type}/${base.simklId}?extended=full&${commonParams()}") ?: return emptyList()
+            val relations = JSONObject(body).optJSONArray("relations") ?: JSONArray()
+            (0 until relations.length()).mapNotNull { relations.optJSONObject(it) }
+                .sortedBy { if (it.optString("relation_type") == "sequel") 0 else 1 }
+                .mapNotNull { relation -> relation.optJSONObject("ids")?.optLong("simkl", -1L)?.takeIf { it > 0 } }
+                .distinct().take(IRIS_RELATED_MAX)
+                .also { irisRelatedCache[base.simklId] = it }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.d(TAG, "irisRelated ${base.simklId} failed: ${e.message}")
+            emptyList()
+        }
     }
 
     private suspend fun resolveSeasonSimklId(parentSimklId: Long, type: String, tvdbSeason: Int): Long? {
@@ -237,6 +273,7 @@ class SimklIdResolver @Inject constructor(
 
     companion object {
         private const val TAG = "SimklIdResolver"
+        private const val IRIS_RELATED_MAX = 8
     }
 }
 

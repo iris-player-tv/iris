@@ -115,6 +115,16 @@ fun IrisLiveScreen(
         }
     }
 
+    // La commande vocale (« Mets TF1 ») : la chaine part des que la liste est la.
+    val asked by com.nuvio.tv.ui.iris.voice.IrisVoice.pendingChannel.collectAsStateWithLifecycle()
+    LaunchedEffect(asked, channelList, state.channelsSource) {
+        val id = asked ?: return@LaunchedEffect
+        if (state.channelsSource == null) return@LaunchedEffect
+        val channel = channelList.firstOrNull { c -> c.variants.any { it.id == id } } ?: return@LaunchedEffect
+        com.nuvio.tv.ui.iris.voice.IrisVoice.pendingChannel.value = null
+        play(channel.item)
+    }
+
     IrisText {
         BoxWithConstraints(Modifier.fillMaxSize().background(IrisColors.bg)) {
             val sc = rememberIrisScale(maxWidth.value, maxHeight.value)
@@ -255,7 +265,8 @@ fun IrisLiveScreen(
                         val loaded = state.channels.items
                         val channels = channelList
                         when {
-                            loaded == null -> Spacer(Modifier.height(sc.d(216)))
+                            // Pas encore la, ou en train d'etre rangees : rien, surtout pas « aucune chaine ».
+                            channels.isEmpty() && (loaded == null || loaded.isNotEmpty()) -> Spacer(Modifier.height(sc.d(216)))
                             channels.isEmpty() -> Box(Modifier.height(sc.d(216)).padding(start = sc.d(80))) {
                                 Message(
                                     sc,

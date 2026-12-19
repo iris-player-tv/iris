@@ -194,7 +194,10 @@ internal fun variantRank(raw: String): Int {
  * les autres par theme, dans l'ordre de la source.
  */
 internal fun buildChannels(items: List<MetaPreview>, epg: IrisEpgData?): List<IrisChannel> {
-    val preferred = items.withIndex().sortedWith(compareBy({ variantRank(it.value.name) }, { it.index })).map { it.value }
+    // Le rang est calcule UNE fois par flux : dans la comparaison, il l'etait a chaque paire (740 flux,
+    // des dizaines de milliers de calculs), et le Live mettait des secondes a montrer ses chaines.
+    // Le tri garde l'ordre de la source a rang egal.
+    val preferred = items.map { it to variantRank(it.name) }.sortedBy { it.second }.map { it.first }
     val groups = LinkedHashMap<String, Pair<String, MutableList<MetaPreview>>>()
     for (item in preferred) {
         val name = channelBaseName(item.name).ifEmpty { liveName(item.name) }

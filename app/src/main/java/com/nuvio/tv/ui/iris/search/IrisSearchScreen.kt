@@ -179,6 +179,14 @@ fun IrisSearchScreen(
             viewModel.onEvent(SearchEvent.SubmitSearch)
         }
     }
+    // La commande vocale ouvre la page avec ses mots.
+    val asked by com.nuvio.tv.ui.iris.voice.IrisVoice.pendingSearch.collectAsStateWithLifecycle()
+    LaunchedEffect(asked) {
+        val words = asked ?: return@LaunchedEffect
+        com.nuvio.tv.ui.iris.voice.IrisVoice.pendingSearch.value = null
+        viewModel.onEvent(SearchEvent.QueryChanged(words))
+        viewModel.onEvent(SearchEvent.SubmitSearch)
+    }
     val startVoice = {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)

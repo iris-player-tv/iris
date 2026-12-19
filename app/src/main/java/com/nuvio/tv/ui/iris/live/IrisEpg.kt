@@ -78,11 +78,16 @@ class IrisEpgData(
 
 /** « beIN SPORTS 1 » -> « beinsports1 » ; « Canal+ Cinéma » -> « canalpluscinema ». */
 internal fun epgKey(name: String): String {
-    val plain = Normalizer.normalize(name.lowercase(Locale.ROOT), Normalizer.Form.NFD)
-        .replace(Regex("\\p{M}+"), "")
-        .replace("+", "plus")
-        .replace("&", "et")
-    return plain.replace(Regex("[^a-z0-9]"), "")
+    // Appelee des milliers de fois a l'ouverture du Live : lettre a lettre, sans expression reguliere.
+    val lower = name.lowercase(Locale.ROOT)
+    val plain = if (lower.all { it.code < 128 }) lower else Normalizer.normalize(lower, Normalizer.Form.NFD)
+    return buildString(plain.length + 4) {
+        for (c in plain) when {
+            c in 'a'..'z' || c in '0'..'9' -> append(c)
+            c == '+' -> append("plus")
+            c == '&' -> append("et")
+        }
+    }
 }
 
 internal object IrisEpg {

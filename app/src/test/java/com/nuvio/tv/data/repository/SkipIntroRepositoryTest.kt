@@ -82,6 +82,15 @@ class SkipIntroRepositoryTest {
         } catch (_: CancellationException) { }
     }
 
+    @Test fun `AniSkip is asked for the file length and not before it is known`() = runTest {
+        assertTrue(repository.getSkipIntervals("tt123", 2, 1, SkipIntroRepository.LENGTH_UNKNOWN).none { it.provider == "aniskip" })
+        coVerify(exactly = 0) { aniSkip.getSkipTimes(any(), any(), any(), any()) }
+        assertEquals("aniskip", repository.getSkipIntervals("tt123", 2, 1, 1420).first().provider)
+        repository.getSkipIntervalsForMal("20", 1, episodeLength = 1384)
+        coVerify(exactly = 1) { aniSkip.getSkipTimes("20", 1, any(), 1420) }
+        coVerify(exactly = 1) { aniSkip.getSkipTimes("20", 1, any(), 1384) }
+    }
+
     @Test fun `disabled Anime-Skip never sends the client credential`() = runTest {
         snapshot = snapshot.copy(enabled = false)
         repository.getSkipIntervalsForMal("20", 1)

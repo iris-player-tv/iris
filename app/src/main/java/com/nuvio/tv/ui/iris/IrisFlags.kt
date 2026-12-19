@@ -27,3 +27,21 @@ const val IRIS_SCOUT_EXTRAS_DEFAULT = false
  * lecture des REMUX en souffre. Echappatoire sans build : Miniatures de navigation = « Jusqu'a 1080p ».
  */
 const val IRIS_THUMBS_STRONG_32BIT_4GB = true
+
+/**
+ * Les chaines partent tout de suite. Arc retenait la lecture pour chercher la frequence d'image :
+ * 5,5 s d'image figee sur TF1 le 19/12, sans rien trouver. A false, l'attente d'Arc revient.
+ */
+const val IRIS_LIVE_STARTS_AT_ONCE = true
+
+/**
+ * Les temps du generique (AniSkip) sont demandes pour la duree du fichier, et redemandes quand elle
+ * est connue. A false, Arc les demande sans duree et peut recevoir ceux d'une autre version.
+ */
+const val IRIS_SKIP_TIMES_BY_LENGTH = true
+
+/**
+ * La saison d'un anime retrouvee par la table d'episodes de Simkl. A false, Arc lit une liste que
+ * Simkl n'envoie plus sous cette forme, et chaque saison prend les temps de la premiere.
+ */
+const val IRIS_SIMKL_SEASONS_BY_EPISODE = true

@@ -76,6 +76,8 @@ internal fun PlayerRuntimeController.maybeRunTrackAfrForUndeclaredRate(format: F
     if (!needsProbeForUndeclaredRate(format.frameRate, format.containerMimeType)) return
     // A live TS gives its sample times in real time, so the wait would hold every channel start back.
     if (format.containerMimeType == MimeTypes.VIDEO_MP2T && (_exoPlayer?.duration ?: C.TIME_UNSET) == C.TIME_UNSET) return
+    // Iris : un direct HLS annonce une duree (sa fenetre), il passait donc au travers du test ci-dessus.
+    if (com.nuvio.tv.ui.iris.IRIS_LIVE_STARTS_AT_ONCE && _exoPlayer?.isCurrentMediaItemLive == true) return
     if (trackAfrAttemptedForCurrentStream || afrModeAppliedPreStart) return
     if (_uiState.value.frameRateMatchingMode == FrameRateMatchingMode.OFF || com.nuvio.tv.core.formatcheck.FormatCheckSession.active) return
     if (_uiState.value.afrProbeRunning) return

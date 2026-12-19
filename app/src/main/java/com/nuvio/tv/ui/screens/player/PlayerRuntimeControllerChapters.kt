@@ -171,6 +171,7 @@ private fun PlayerRuntimeController.tryComputeChapterSkipIntervals(): Boolean {
  */
 internal fun PlayerRuntimeController.recomputeChapterSkipIntervalsIfNeeded() {
     if (!skipIntroEnabled) return
+    irisRefreshSkipTimes() // Iris : les temps du generique pour la duree de ce fichier
     if (skipChaptersComputedForDuration > 0L) return // already computed for this stream
     tryComputeChapterSkipIntervals()
 }

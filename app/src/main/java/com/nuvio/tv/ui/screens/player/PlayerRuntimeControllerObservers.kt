@@ -806,13 +806,14 @@ internal fun PlayerRuntimeController.fetchSkipIntervals(id: String?, season: Int
         val parts = effectiveId.split(":")
         val malId = parts.getOrNull(1) ?: return
         val malEpisode = parts.getOrNull(2)?.toIntOrNull() ?: episode ?: return
-        val key = "mal:$malId:$malEpisode"
+        val length = irisEpisodeLengthSec()
+        val key = irisSkipKey("mal:$malId:$malEpisode", length)
         if (skipIntroFetchedKey == key) return
         skipIntroFetchedKey = key
         val imdbId = id?.takeIf { it.startsWith("tt") } ?: metaImdbId
         scope.launch {
             val fetchedIntervals = withTimeoutOrNull(15_000L) {
-                skipIntroRepository.getSkipIntervalsForMal(malId, malEpisode, imdbId = imdbId, imdbSeason = season, imdbEpisode = episode)
+                skipIntroRepository.getSkipIntervalsForMal(malId, malEpisode, imdbId = imdbId, imdbSeason = season, imdbEpisode = episode, episodeLength = length)
             } ?: emptyList()
             if (skipIntroEnabled && skipIntroFetchedKey == key && currentVideoId == requestedVideoId) {
                 providerSkipIntervals = fetchedIntervals
@@ -827,13 +828,14 @@ internal fun PlayerRuntimeController.fetchSkipIntervals(id: String?, season: Int
         val parts = effectiveId.split(":")
         val kitsuId = parts.getOrNull(1) ?: return
         val kitsuEpisode = parts.getOrNull(2)?.toIntOrNull() ?: episode ?: return
-        val key = "kitsu:$kitsuId:$kitsuEpisode"
+        val length = irisEpisodeLengthSec()
+        val key = irisSkipKey("kitsu:$kitsuId:$kitsuEpisode", length)
         if (skipIntroFetchedKey == key) return
         skipIntroFetchedKey = key
         val imdbId = id?.takeIf { it.startsWith("tt") } ?: metaImdbId
         scope.launch {
             val fetchedIntervals = withTimeoutOrNull(15_000L) {
-                skipIntroRepository.getSkipIntervalsForKitsu(kitsuId, kitsuEpisode, imdbId = imdbId, imdbSeason = season, imdbEpisode = episode)
+                skipIntroRepository.getSkipIntervalsForKitsu(kitsuId, kitsuEpisode, imdbId = imdbId, imdbSeason = season, imdbEpisode = episode, episodeLength = length)
             } ?: emptyList()
             if (skipIntroEnabled && skipIntroFetchedKey == key && currentVideoId == requestedVideoId) {
                 providerSkipIntervals = fetchedIntervals
@@ -846,14 +848,15 @@ internal fun PlayerRuntimeController.fetchSkipIntervals(id: String?, season: Int
     val imdbId = effectiveId.split(":").firstOrNull()?.takeIf { it.startsWith("tt") } ?: return
     if (season == null || episode == null) return
 
-    val key = "$imdbId:$season:$episode"
+    val length = irisEpisodeLengthSec()
+    val key = irisSkipKey("$imdbId:$season:$episode", length)
     if (skipIntroFetchedKey == key) return
     skipIntroFetchedKey = key
 
     scope.launch {
         val fetchT0 = android.os.SystemClock.elapsedRealtime()
         val fetchedIntervals = withTimeoutOrNull(15_000L) {
-            skipIntroRepository.getSkipIntervals(imdbId, season, episode)
+            skipIntroRepository.getSkipIntervals(imdbId, season, episode, length)
         } ?: emptyList()
         if (!skipIntroEnabled || skipIntroFetchedKey != key || currentVideoId != requestedVideoId) return@launch
         providerSkipIntervals = fetchedIntervals

@@ -88,10 +88,10 @@ class SkipIntroRepository @Inject constructor(
     /**
      * Standard path for IMDB-identified content.
      */
-    suspend fun getSkipIntervals(imdbId: String?, season: Int, episode: Int): List<SkipInterval> = coroutineScope {
+    suspend fun getSkipIntervals(imdbId: String?, season: Int, episode: Int, episodeLength: Int = 0): List<SkipInterval> = coroutineScope {
         if (imdbId == null) return@coroutineScope emptyList()
         val settings = animeSkipSettingsDataStore.snapshot()
-        val cacheKey = CacheKey("imdb:$imdbId:$season:$episode", settings)
+        val cacheKey = CacheKey("imdb:$imdbId:$season:$episode:$episodeLength", settings)
         cache[cacheKey]?.let { return@coroutineScope it }
 
         val introDbDeferred = async {
@@ -114,12 +114,17 @@ class SkipIntroRepository @Inject constructor(
         } else episode
 
         val aniSkipDeferred = async {
-            if (malId != null) fetchFromAniSkip(malId, animeEpisode) else emptyList()
+            if (malId != null) fetchFromAniSkip(malId, animeEpisode, episodeLength) else emptyList()
         }
         val animeSkipDeferred = async {
             if (anilistId != null) fetchFromAnimeSkip(anilistId, animeEpisode, season = null, settings = settings) else emptyList()
         }
 
+        // Iris : d'ou vient un bouton absent, correspondance ratee ou bases vides (adb logcat -s SkipIntro).
+        irisLogSkip(
+            "$imdbId S${season}E$episode -> simkl=${simklIds?.simklId} mal=$malId anilist=$anilistId ep=$animeEpisode len=$episodeLength" +
+                " introdb=${introDbDeferred.await().size} aniskip=${aniSkipDeferred.await().size} animeskip=${animeSkipDeferred.await().size}"
+        )
         return@coroutineScope mergeByPriority(
             introDbDeferred.await(),
             aniSkipDeferred.await(),
@@ -132,13 +137,14 @@ class SkipIntroRepository @Inject constructor(
         episode: Int,
         imdbId: String? = null,
         imdbSeason: Int? = null,
-        imdbEpisode: Int? = null
+        imdbEpisode: Int? = null,
+        episodeLength: Int = 0
     ): List<SkipInterval> = coroutineScope {
         val settings = animeSkipSettingsDataStore.snapshot()
-        val cacheKey = CacheKey("mal:$malId:$episode:$imdbId:$imdbSeason:$imdbEpisode", settings)
+        val cacheKey = CacheKey("mal:$malId:$episode:$imdbId:$imdbSeason:$imdbEpisode:$episodeLength", settings)
         cache[cacheKey]?.let { return@coroutineScope it }
 
-        val aniSkipDeferred = async { fetchFromAniSkip(malId, episode) }
+        val aniSkipDeferred = async { fetchFromAniSkip(malId, episode, episodeLength) }
 
         val simklIdsDeferred = async { simklResolver.resolveIds("mal", malId) }
         val simklIds = simklIdsDeferred.await()
@@ -175,10 +181,11 @@ class SkipIntroRepository @Inject constructor(
         episode: Int,
         imdbId: String? = null,
         imdbSeason: Int? = null,
-        imdbEpisode: Int? = null
+        imdbEpisode: Int? = null,
+        episodeLength: Int = 0
     ): List<SkipInterval> = coroutineScope {
         val settings = animeSkipSettingsDataStore.snapshot()
-        val cacheKey = CacheKey("kitsu:$kitsuId:$episode:$imdbId:$imdbSeason:$imdbEpisode", settings)
+        val cacheKey = CacheKey("kitsu:$kitsuId:$episode:$imdbId:$imdbSeason:$imdbEpisode:$episodeLength", settings)
         cache[cacheKey]?.let { return@coroutineScope it }
 
         // Resolve all IDs via Simkl
@@ -188,7 +195,7 @@ class SkipIntroRepository @Inject constructor(
         val resolvedImdbId = imdbId ?: simklIds?.imdb
 
         val aniSkipDeferred = async {
-            if (malIdStr != null) fetchFromAniSkip(malIdStr, episode) else emptyList()
+            if (malIdStr != null) fetchFromAniSkip(malIdStr, episode, episodeLength) else emptyList()
         }
 
         val tvdbDeferred = async {
@@ -253,10 +260,12 @@ class SkipIntroRepository @Inject constructor(
         }
     }
 
-    private suspend fun fetchFromAniSkip(malId: String, episode: Int): List<SkipInterval> {
+    private suspend fun fetchFromAniSkip(malId: String, episode: Int, episodeLength: Int): List<SkipInterval> {
+        // Iris : sans la duree du fichier, AniSkip melange les versions ; on attend de la connaitre.
+        if (episodeLength == LENGTH_UNKNOWN) return emptyList()
         return try {
             val types = listOf("op", "ed", "recap", "mixed-op", "mixed-ed")
-            val response = aniSkipApi.getSkipTimes(malId, episode, types)
+            val response = aniSkipApi.getSkipTimes(malId, episode, types, episodeLength)
             if (response.isSuccessful && response.body()?.found == true) {
                 response.body()!!.results?.map { result ->
                     SkipInterval(
@@ -323,6 +332,15 @@ class SkipIntroRepository @Inject constructor(
         val showIds = response.body()?.data?.findShowsByExternalId?.map { it.id } ?: return emptyList()
         animeSkipShowIdCache[cacheKey] = showIds
         return showIds
+    }
+
+    private fun irisLogSkip(text: String) {
+        runCatching { Log.i("SkipIntro", text) }
+    }
+
+    companion object {
+        /** Iris : la duree du fichier n'est pas encore connue. 0 = pas de filtre, comme Arc. */
+        const val LENGTH_UNKNOWN = -1
     }
 }
 

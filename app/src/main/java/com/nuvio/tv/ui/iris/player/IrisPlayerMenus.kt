@@ -93,7 +93,7 @@ import java.util.Locale
  * style et synchro des sous-titres) ouvrent en revanche l'ecran d'Arc, tel quel.
  */
 
-internal enum class IrisPanel { MENU, AUDIO, VIDEO, SUBTITLES, ASPECT, INFO, SOURCES, SETTINGS, SPEED }
+internal enum class IrisPanel { MENU, AUDIO, VIDEO, SUBTITLES, MORE_SUBTITLES, ASPECT, INFO, SOURCES, SETTINGS, SPEED }
 
 internal class IrisMenuRow(
     val label: String,
@@ -207,24 +207,21 @@ internal fun IrisPanelHost(
             val addon = state.selectedAddonSubtitle
             val noneSelected = addon == null && tracks.none { it.isSelected || it.index == state.selectedSubtitleTrackIndex }
             val loadingLabel = stringResource(R.string.iris_player_subs_loading)
+            val insideLabel = stringResource(R.string.iris_player_subs_inside)
+            val moreLabel = stringResource(R.string.iris_player_subs_more, state.addonSubtitles.size)
+            val tucked = irisSubtitlesTuckedAway(tracks.map { it.language }, state.addonSubtitles)
             rows = buildList {
                 add(IrisMenuRow(stringResource(R.string.iris_player_subs_off), checked = noneSelected) {
                     select(PlayerEvent.OnDisableSubtitlesQuietly)
                 })
                 tracks.forEach { t ->
-                    add(IrisMenuRow(t.name, sub = trackDetail(t),
+                    add(IrisMenuRow(t.name, sub = listOfNotNull(insideLabel.takeIf { tucked }, trackDetail(t)).joinToString("  ·  ").ifBlank { null },
                         checked = addon == null && (t.isSelected || t.index == state.selectedSubtitleTrackIndex)) {
                         select(PlayerEvent.OnSelectSubtitleTrack(t.index, openPanel = false))
                     })
                 }
-                state.addonSubtitles.forEach { sub ->
-                    add(IrisMenuRow(sub.getDisplayLanguage(),
-                        sub = listOfNotNull(sub.label?.takeIf { it.isNotBlank() }, sub.addonName.takeIf { it.isNotBlank() })
-                            .joinToString("  ·  ").ifBlank { null },
-                        checked = addon != null && addon.id == sub.id && addon.url == sub.url) {
-                        select(PlayerEvent.OnSelectAddonSubtitle(sub, openPanel = false))
-                    })
-                }
+                if (tucked) add(IrisMenuRow(moreLabel, value = addon?.getDisplayLanguage(), chevron = true) { nav.push(IrisPanel.MORE_SUBTITLES) })
+                else state.addonSubtitles.forEach { sub -> add(internetSubtitleRow(sub, addon, select)) }
                 if (state.isLoadingAddonSubtitles) add(IrisMenuRow(loadingLabel, enabled = false))
                 add(IrisMenuRow(stringResource(R.string.iris_player_subs_style), IrisIcons.Palette) {
                     nav.arcEvent(PlayerEvent.OnOpenSubtitleStylePanel)
@@ -233,6 +230,10 @@ internal fun IrisPanelHost(
                     nav.arcEvent(PlayerEvent.OnShowSubtitleTimingDialog)
                 })
             }
+        }
+        IrisPanel.MORE_SUBTITLES -> {
+            title = stringResource(R.string.iris_player_subs_more, state.addonSubtitles.size)
+            rows = state.addonSubtitles.map { sub -> internetSubtitleRow(sub, state.selectedAddonSubtitle, select) }
         }
         IrisPanel.ASPECT -> {
             title = stringResource(R.string.iris_player_menu_aspect)
@@ -322,12 +323,24 @@ internal fun IrisPanelHost(
             }
         }
     }
+    val moreLabel = stringResource(R.string.iris_player_subs_more, state.addonSubtitles.size)
     val initial = when {
         panel == IrisPanel.MENU && returnTo != null -> rows.indexOfFirst { it.label == menuLabelOf(returnTo) }
+        panel == IrisPanel.SUBTITLES && returnTo == IrisPanel.MORE_SUBTITLES -> rows.indexOfFirst { it.label == moreLabel }
         else -> rows.indexOfFirst { it.checked }
     }.coerceAtLeast(0)
     IrisMenuPanel(sc, title, rows, initial, nav.interaction, onFocusIndex, modifier)
 }
+
+private fun internetSubtitleRow(
+    sub: com.nuvio.tv.domain.model.Subtitle,
+    selected: com.nuvio.tv.domain.model.Subtitle?,
+    select: (PlayerEvent) -> Unit
+) = IrisMenuRow(
+    sub.getDisplayLanguage(),
+    sub = listOfNotNull(sub.label?.takeIf { it.isNotBlank() }, sub.addonName.takeIf { it.isNotBlank() }).joinToString("  ·  ").ifBlank { null },
+    checked = selected != null && selected.id == sub.id && selected.url == sub.url
+) { select(PlayerEvent.OnSelectAddonSubtitle(sub, openPanel = false)) }
 
 @Composable
 private fun menuLabelOf(panel: IrisPanel): String? = when (panel) {

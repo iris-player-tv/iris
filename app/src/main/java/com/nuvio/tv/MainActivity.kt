@@ -1857,6 +1857,10 @@ open class MainActivity : ComponentActivity() {
                              * `MainAppContent.kt` at the same level.
                              */
                             RewatchPromptOverlay(repository = rewatchConsentRepository)
+                            // Iris : le panneau de la commande vocale, au-dessus des pages.
+                            com.nuvio.tv.ui.iris.voice.IrisVoiceHost(onGo = { go ->
+                                if (go.tab) navigateToDrawerRoute(navController, currentRoute, go.route) else navController.navigate(go.route)
+                            })
                             AmbientModeHost(
                                 controller = ambientIdleController,
                                 allowed = !playbackUiActive &&
@@ -2051,6 +2055,8 @@ open class MainActivity : ComponentActivity() {
                 return true
             }
         }
+        // Iris : la commande vocale (Favoris, Guide ou Bleu), hors du lecteur.
+        if (searchKeyOpensSearch && com.nuvio.tv.ui.iris.voice.IrisVoice.takesKey(event)) return true
         if (event.keyCode == KeyEvent.KEYCODE_SEARCH && searchKeyOpensSearch) {
             if (event.action == KeyEvent.ACTION_DOWN && event.repeatCount == 0) searchKeyPresses.intValue++
             return true
