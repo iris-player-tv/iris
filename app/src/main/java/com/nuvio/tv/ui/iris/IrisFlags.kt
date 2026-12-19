@@ -1,7 +1,7 @@
 package com.nuvio.tv.ui.iris
 
 /**
- * Les interrupteurs d'Iris, a regrouper ici au fil des retouches (voir iris-fork/MAINTENANCE.md).
+ * Les interrupteurs d'Iris, a regrouper ici au fil des retouches (notes de maintenance hors depot).
  * Role : le DIAGNOSTIC. Passer un interrupteur a false rend l'ecran d'Arc tel qu'Arc le livre,
  * pour trancher « c'est Iris ou c'est Arc ? ». Ce n'est pas une seconde interface entretenue.
  */
