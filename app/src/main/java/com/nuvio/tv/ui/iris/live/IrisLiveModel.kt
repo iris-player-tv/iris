@@ -107,6 +107,8 @@ class IrisLiveViewModel @Inject constructor(
     private val catalogRepository: CatalogRepository,
     private val streamRepository: StreamRepository
 ) : ViewModel() {
+    /** Chronologie de l'ouverture du Live (adb logcat -s IrisLive), en ms depuis la creation. */
+    private val bornAt = android.os.SystemClock.elapsedRealtime()
     private val _state = MutableStateFlow(IrisLiveState())
     val state: StateFlow<IrisLiveState> = _state.asStateFlow()
     private val _playing = MutableStateFlow<String?>(null)
@@ -171,8 +173,15 @@ class IrisLiveViewModel @Inject constructor(
                 ?: _state.value.channels.items?.firstOrNull { it.id == id }
         }) { item, onResult -> play(item, onResult) }
         viewModelScope.launch { channelList.collect { IrisZap.update(it) } }
+        viewModelScope.launch {
+            irisTrace("ouverture, chaines en memoire : ${lastChannels.size}")
+            channelList.first { it.isNotEmpty() }
+            irisTrace("premieres chaines a l'ecran : ${channelList.value.size}")
+        }
         if (lastChannels.isEmpty()) viewModelScope.launch(Dispatchers.IO) {
-            _diskChannels.value = IrisChannelsDisk.read(context)
+            val disk = IrisChannelsDisk.read(context)
+            irisTrace("chaines gardees lues : ${disk?.size ?: 0}")
+            _diskChannels.value = disk
         }
         viewModelScope.launch {
             IrisEpg.cached(context)?.let { _epg.value = it }
@@ -196,6 +205,7 @@ class IrisLiveViewModel @Inject constructor(
                 }
                 .collect { (eventsFrom, channelsFrom) ->
                     loadJobs.forEach { it.cancel() }
+                    irisTrace("addons connus, source des chaines : ${channelsFrom != null}")
                     _state.value = IrisLiveState(ready = true, eventsSource = eventsFrom, channelsSource = channelsFrom)
                     load(eventsFrom, channelsFrom)
                 }
@@ -260,6 +270,7 @@ class IrisLiveViewModel @Inject constructor(
                 if (all.isEmpty()) _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList(), failed = true))
                 break
             }
+            irisTrace("page ${page + 1} : ${items.size} chaines")
             val before = all.size
             items.forEach { all.putIfAbsent(it.id, it) }
             _state.value = _state.value.copy(channels = IrisLiveRow(items = all.values.toList()))
@@ -269,7 +280,9 @@ class IrisLiveViewModel @Inject constructor(
         if (all.isEmpty() && _state.value.channels.items == null) {
             _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList()))
         }
+        irisTrace("chaines de la source : ${all.size}")
         if (all.isNotEmpty()) withContext(Dispatchers.IO) { IrisChannelsDisk.write(context, all.values.toList()) }
+        irisTrace("chaines gardees ecrites")
     }
 
     /** Les images des matchs : couleurs, ecussons et competition pour les premiers, visuel pour les autres. */
@@ -314,6 +327,10 @@ class IrisLiveViewModel @Inject constructor(
                 }
             }
         }
+
+    private fun irisTrace(text: String) {
+        runCatching { android.util.Log.i("IrisLive", "+${android.os.SystemClock.elapsedRealtime() - bornAt} ms $text") }
+    }
 
     private companion object {
         /** Les chaines deja rangees, gardees d'une ouverture du Live a l'autre. */
