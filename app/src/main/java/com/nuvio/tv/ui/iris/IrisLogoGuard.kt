@@ -165,7 +165,7 @@ object IrisLogoGuard {
     }
 
     private fun titleKey(id: String, type: String?): String =
-        "title:" + (if (type?.lowercase() in setOf("series", "tv", "show")) "tv" else "movie") + ":" + id
+        "title2:" + (if (type?.lowercase() in setOf("series", "tv", "show")) "tv" else "movie") + ":" + id
 
     @Synchronized private fun record(key: String, decision: String) {
         decisions = (decisions + (key to decision)).let {
@@ -199,6 +199,11 @@ object IrisLogoGuard {
             else logos.firstOrNull { it.iso6391?.lowercase() == "fr" }) ?: return ""
         if (shown.iso6391?.lowercase() != "fr") return ""
         val quebec = shown.iso31661?.uppercase() == "CA"
+        // Carte de La Regie (url null) : la remplacer lui fait perdre ses badges (4K, DV, VFF, note)
+        // dessines dans l'image. On ne le fait donc que pour un logo MARQUE quebecois. Le cas « la France
+        // a garde le titre original » frappait tous les blockbusters au titre identique (Spider-Man…),
+        // dont le logo « fr » est simplement l'affiche francaise : retire le 19/12.
+        if (url == null && !quebec) return ""
         if (!keptOriginal && !quebec) return ""
         val otherFrench = if (keptOriginal) null else logos.firstOrNull {
             it.iso6391?.lowercase() == "fr" && it.iso31661?.uppercase() != "CA" && it.filePath != file
