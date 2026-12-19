@@ -1,0 +1,46 @@
+@echo off
+setlocal EnableDelayedExpansion
+rem IRIS sur PC : recuperer le code, compiler (avec R8), installer sur la box. Double-clic.
+rem Prerequis : Android Studio (SDK), Git, local.properties rempli, cle de signature en place,
+rem debogage ADB active sur la box. L'adresse de la box est demandee une fois puis gardee.
+cd /d "%~dp0..\.."
+set "ADB=%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe"
+if not exist "%ADB%" (
+  echo ADB introuvable : termine l'installation du SDK dans Android Studio.
+  goto :fin
+)
+set "BOXFILE=%USERPROFILE%\.iris-box"
+if not exist "%BOXFILE%" (
+  set /p "BOX=Adresse IP de la box (ex. 192.168.1.42) : "
+  >"%BOXFILE%" echo !BOX!
+)
+set /p BOX=<"%BOXFILE%"
+
+echo [1/4] Recuperation du code...
+git pull --ff-only || goto :erreur
+
+echo [2/4] Numero de version...
+set "N="
+for /f "delims=" %%v in ('powershell -NoProfile -Command "try { (Invoke-RestMethod https://api.github.com/repos/iris-player-tv/iris/releases/latest).tag_name -replace '.*iris\.','' } catch { '' }"') do set "N=%%v"
+if "%N%"=="" (
+  echo Impossible de lire la derniere version sur GitHub.
+  goto :erreur
+)
+set /a CODE=1568+N
+
+echo [3/4] Compilation de la 1.1.1-iris.%N%-pc ...
+call gradlew.bat :app:assembleFullDebug -PnuvioAppIdSuffix=.iris -PirisMinify=true -ParcVersionCode=%CODE% -ParcVersionName=1.1.1-iris.%N%-pc || goto :erreur
+
+echo [4/4] Installation sur la box %BOX% ...
+"%ADB%" connect %BOX%:5555
+"%ADB%" -s %BOX%:5555 install -r "app\build\outputs\apk\full\debug\app-full-armeabi-v7a-debug.apk" || goto :erreur
+echo.
+echo C'est installe. Relance IRIS sur la box.
+goto :fin
+
+:erreur
+echo.
+echo ECHEC : copie tout ce qui est au-dessus et envoie-le.
+
+:fin
+pause
