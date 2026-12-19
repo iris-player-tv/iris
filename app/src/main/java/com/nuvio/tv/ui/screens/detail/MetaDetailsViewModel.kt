@@ -1985,6 +1985,26 @@ class MetaDetailsViewModel @Inject constructor(
         return simklAuthRepository.state.value.isAuthenticated
     }
 
+    // IRIS : l'onglet Saga ne depend pas de l'enrichissement TMDB, coupe expres sur le compte
+    // (les mentions VFF/VFQ du bandeau viennent alors de l'addon de metadonnees). On ne touche
+    // a rien d'autre de la fiche : seule la collection TMDB du film est chargee, en arriere-plan.
+    private fun irisLoadSagaWithoutEnrichment(meta: Meta, settings: TmdbSettings) {
+        if (isSeriesLikeType(meta.apiType)) return
+        viewModelScope.launch {
+            val tmdbContentType = resolveTmdbContentType(meta)
+            val tmdbId = tmdbService.ensureTmdbId(meta.id, tmdbContentType.toApiString(), fallbackImdbId = meta.imdbId)
+                ?: tmdbService.ensureTmdbId(itemId, itemType, fallbackImdbId = meta.imdbId)
+                ?: return@launch
+            val enrichment = runCatching {
+                withContext(Dispatchers.IO) {
+                    tmdbMetadataService.fetchEnrichment(tmdbId = tmdbId, contentType = tmdbContentType, language = settings.language)
+                }
+            }.getOrNull()
+            val collectionId = enrichment?.collectionId ?: return@launch
+            loadCollectionAsync(collectionId, enrichment.collectionName, settings.copy(enabled = true, useCollections = true))
+        }
+    }
+
     private fun loadCollectionAsync(collectionId: Int, collectionName: String?, settings: TmdbSettings) {
         collectionJob?.cancel()
         collectionJob = viewModelScope.launch {
@@ -2184,7 +2204,10 @@ class MetaDetailsViewModel @Inject constructor(
 
     private suspend fun enrichMeta(meta: Meta): Meta {
         val settings = tmdbSettingsDataStore.settings.first()
-        if (!settings.enabled) return meta
+        if (!settings.enabled) {
+            if (IRIS_DETAIL_ENABLED) irisLoadSagaWithoutEnrichment(meta, settings)
+            return meta
+        }
 
         val tmdbContentType = resolveTmdbContentType(meta)
         val tmdbLookupType = tmdbContentType.toApiString()
