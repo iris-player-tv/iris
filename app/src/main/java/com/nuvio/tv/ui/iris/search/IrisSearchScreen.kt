@@ -375,12 +375,18 @@ private fun IrisSearchField(
     val theme = LocalIrisTheme.current
     var focused by remember { mutableStateOf(false) }
     var swallowOkRelease by remember { mutableStateOf(false) }
+    // Le clavier ne s'ouvre plus au simple passage du curseur (demande du proprietaire, 19/12) : le
+    // champ reste en lecture seule tant qu'on n'a pas appuye sur OK, et le redevient en le quittant.
+    var editing by remember { mutableStateOf(false) }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(editing) { if (editing) keyboard?.show() }
     val shape = RoundedCornerShape(sc.d(38))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(sc.d(14))) {
         BasicTextField(
             value = query,
             onValueChange = onQueryChanged,
             singleLine = true,
+            readOnly = !editing,
             textStyle = TextStyle(color = IrisColors.t1, fontFamily = IrisFont, fontSize = sc.s(30), fontWeight = FontWeight.Medium),
             cursorBrush = SolidColor(theme.accent),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search, autoCorrectEnabled = false),
@@ -389,7 +395,10 @@ private fun IrisSearchField(
                 .weight(1f)
                 .height(sc.d(76))
                 .focusRequester(focusRequester)
-                .onFocusChanged { focused = it.isFocused }
+                .onFocusChanged {
+                    focused = it.isFocused
+                    if (!it.isFocused) editing = false
+                }
                 .onPreInterceptKeyBeforeSoftKeyboard { e ->
                     val n = e.nativeKeyEvent
                     if (n.keyCode != KeyEvent.KEYCODE_DPAD_CENTER) return@onPreInterceptKeyBeforeSoftKeyboard false
@@ -406,7 +415,10 @@ private fun IrisSearchField(
                     when (n.keyCode) {
                         KeyEvent.KEYCODE_DPAD_CENTER -> {
                             if (n.action == KeyEvent.ACTION_DOWN && n.repeatCount == 0) swallowOkRelease = true
-                            false
+                            if (!editing && n.action == KeyEvent.ACTION_DOWN) {
+                                editing = true
+                                true
+                            } else false
                         }
                         KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_NUMPAD_ENTER -> {
                             if (n.action == KeyEvent.ACTION_DOWN) onSubmit()
