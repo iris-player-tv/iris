@@ -23,6 +23,15 @@ if not exist "%BOXFILE%" (
 )
 set /p BOX=<"%BOXFILE%"
 
+rem Signature : la cle de release d'IRIS (CN=IRIS), sinon la box refuse la mise a jour.
+set "IRIS_DEBUG_KEYSTORE=%USERPROFILE%\.android\iris-release.p12"
+if not exist "%IRIS_DEBUG_KEYSTORE%" (
+  echo Cle IRIS introuvable : %IRIS_DEBUG_KEYSTORE%
+  goto :fin
+)
+set /p IRIS_KEYSTORE_PASSWORD=<"%USERPROFILE%\.android\iris-keystore.pass"
+set "IRIS_KEY_ALIAS=iris"
+
 echo [1/4] Recuperation du code...
 git pull --ff-only || goto :erreur
 
