@@ -123,8 +123,13 @@ class IrisVoiceResolver @Inject constructor(
         return target(one, command.episode)
     }
 
+    /**
+     * Aucun titre a ce nom : la phrase part dans la Recherche, qui interroge aussi la recherche IA de
+     * Catalogue FR (« le film du mec bloque dans une cabine telephonique » -> Phone Game). Avant, le
+     * panneau disait « Je n'ai pas trouve ce titre » et il fallait appuyer sur « Ouvrir la recherche ».
+     */
     private fun several(titles: List<IrisVoiceTitle>, heard: String): IrisVoiceAnswer =
-        if (titles.isEmpty()) IrisVoiceAnswer.NotFound(heard) else IrisVoiceAnswer.Several(titles.take(MAX_CHOICES))
+        if (titles.isEmpty()) IrisVoiceAnswer.Search(heard) else IrisVoiceAnswer.Several(titles.take(MAX_CHOICES))
 
     /** Un seul titre possible, ou null s'il faut demander. */
     private fun choose(titles: List<IrisVoiceTitle>): IrisVoiceTitle? =
