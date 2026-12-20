@@ -333,7 +333,7 @@
         <item quantity="other">%1$d collections</item>
     </plurals>
     <string name="iris_search_ask_scout">Demande à Scout : « %1$s »</string>
-    <string name="iris_search_ask_episode">Trouver l'épisode avec l'IA</string>
+    <string name="iris_search_ask_episode">Trouver l\'épisode avec l\'IA</string>
     <string name="iris_scale_title">Taille de l\'interface</string>
     <string name="iris_scale_hint">Taille de tout Iris : 100 % = la maquette, moins = plus de choses à l\'écran</string>
     <string name="iris_prefs_title">Mes préférences</string>
