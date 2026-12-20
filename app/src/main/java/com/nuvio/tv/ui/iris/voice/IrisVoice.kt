@@ -40,6 +40,12 @@ object IrisVoice {
     /** La recherche a ouvrir deja remplie, lue par la page Recherche. */
     val pendingSearch = MutableStateFlow<String?>(null)
 
+    /**
+     * Une phrase TAPEE dans la Recherche qui decrit un episode : le panneau de la commande vocale la traite
+     * comme si on l'avait dite, et montre l'episode trouve avec la meme carte.
+     */
+    val typed = MutableStateFlow<String?>(null)
+
     /** La chaine a lancer (identifiant de carte), lue par le Live des qu'il a sa liste. */
     val pendingChannel = MutableStateFlow<String?>(null)
 }

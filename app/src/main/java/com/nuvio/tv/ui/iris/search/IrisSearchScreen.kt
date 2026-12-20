@@ -237,6 +237,10 @@ fun IrisSearchScreen(
                     onSubmit = {
                         viewModel.onEvent(SearchEvent.SubmitSearch)
                         keyboard?.hide()
+                        // « l'episode ou… » : la carte d'episode de la commande vocale, la meme que pour le bouton Bleu.
+                        if (com.nuvio.tv.core.iris.voice.IrisVoiceParser.parse(query) is com.nuvio.tv.core.iris.voice.IrisVoiceCommand.Scene) {
+                            com.nuvio.tv.ui.iris.voice.IrisVoice.typed.value = query
+                        }
                     },
                     onMoveDown = {
                         keyboard?.hide()

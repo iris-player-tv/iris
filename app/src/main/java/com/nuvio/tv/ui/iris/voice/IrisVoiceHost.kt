@@ -96,6 +96,12 @@ fun IrisVoiceHost(onGo: (IrisVoiceGo) -> Unit, viewModel: IrisVoiceViewModel = h
         val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         if (granted) hear() else askMic.launch(Manifest.permission.RECORD_AUDIO)
     }
+    val typed by IrisVoice.typed.collectAsStateWithLifecycle()
+    LaunchedEffect(typed) {
+        val phrase = typed ?: return@LaunchedEffect
+        IrisVoice.typed.value = null
+        viewModel.heard(phrase)
+    }
     LaunchedEffect(request) {
         if (request != served) {
             served = request
