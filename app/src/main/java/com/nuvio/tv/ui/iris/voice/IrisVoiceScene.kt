@@ -37,7 +37,8 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
         if (candidates.isEmpty()) return null
         val lines = candidates.mapIndexed { i, v ->
             val number = "S${v.season}E${v.episode}"
-            val overview = v.overview?.replace(Regex("\\s+"), " ")?.take(OVERVIEW_MAX).orEmpty()
+            val overview = v.overview?.replace(Regex("\\s+"), " ")
+                ?.take(if (candidates.size > 40) OVERVIEW_SHORT else OVERVIEW_MAX).orEmpty()
             "${i + 1}. $number « ${v.title} » $overview".trim()
         }
         val user = "Series: $series\nDescription: $description\nEpisodes:\n" + lines.joinToString("\n")
@@ -49,9 +50,11 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
 
     internal companion object {
         const val TAG = "IrisVoice"
-        private const val WINDOW = 6
-        private const val CANDIDATES_MAX = 24
+        private const val WINDOW = 25
+        private const val CANDIDATES_MAX = 60
+        private const val ALL_MAX = 220
         private const val OVERVIEW_MAX = 260
+        private const val OVERVIEW_SHORT = 110
 
         private const val GUESS_SYSTEM =
             "You identify ONE episode of a TV series or anime from a viewer's description (often in French). " +
@@ -72,6 +75,10 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
             val ordered = videos.filter { (it.season ?: 0) > 0 && it.episode != null }
                 .sortedWith(compareBy({ it.season }, { it.episode }))
             if (ordered.isEmpty()) return emptyList()
+            // Une serie de taille normale part en entier : les sources ne numerotent pas pareil (Hunter x Hunter
+            // 2011 : 136 episodes chez Catalogue FR, 148 chez AIOMetadata, saisons coupees ailleurs), et un
+            // numero devine tombe alors a cote de la fenetre. Les titres et un debut de resume suffisent.
+            if (ordered.size <= ALL_MAX) return ordered
             val centers = buildList {
                 if (guess.season != null && guess.episode != null) {
                     ordered.indexOfFirst { it.season == guess.season && it.episode == guess.episode }.takeIf { it >= 0 }?.let(::add)

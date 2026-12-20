@@ -139,7 +139,10 @@ class IrisVoiceResolver @Inject constructor(
         if (!scene.available()) return fallback
         val guess = withTimeoutOrNull(SCENE_TIMEOUT_MS) { scene.guess(description) } ?: return fallback
         val found = titles(guess.series, Kind.SERIES)
-        val title = found.firstOrNull { t -> guess.year != null && t.year == guess.year.toString() }
+        // A annee egale, l'identifiant IMDb d'abord : sa fiche (AIOMetadata) a tous les episodes, celle en
+        // tmdb: de Catalogue FR en perd (136 sur 148 pour Hunter x Hunter 2011).
+        val title = found.filter { t -> guess.year != null && t.year == guess.year.toString() }
+            .sortedByDescending { it.id.startsWith("tt") }.firstOrNull()
             ?: found.firstOrNull { it.score >= IrisVoiceMatch.SURE } ?: found.firstOrNull() ?: return fallback
         val meta = withTimeoutOrNull(META_TIMEOUT_MS) { meta(title) } ?: return fallback
         val video = withTimeoutOrNull(SCENE_TIMEOUT_MS) { scene.confirm(description, meta.name.ifBlank { title.name }, meta.videos, guess) }
