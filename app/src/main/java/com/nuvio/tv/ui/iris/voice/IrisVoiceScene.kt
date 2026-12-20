@@ -38,7 +38,7 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
         val lines = candidates.mapIndexed { i, v ->
             val number = "S${v.season}E${v.episode}"
             val overview = v.overview?.replace(Regex("\\s+"), " ")
-                ?.take(if (candidates.size > 40) OVERVIEW_SHORT else OVERVIEW_MAX).orEmpty()
+                ?.take(OVERVIEW_MAX).orEmpty()
             "${i + 1}. $number « ${v.title} » $overview".trim()
         }
         val user = "Series: $series\nDescription: $description\nEpisodes:\n" + lines.joinToString("\n")
@@ -50,11 +50,11 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
 
     internal companion object {
         const val TAG = "IrisVoice"
-        private const val WINDOW = 25
-        private const val CANDIDATES_MAX = 60
-        private const val ALL_MAX = 220
-        private const val OVERVIEW_MAX = 260
-        private const val OVERVIEW_SHORT = 110
+        // ~15 episodes autour du numero devine, resumes complets : petite demande (cle gratuite) et l'IA lit
+        // tout le resume (le 20/12, 150 episodes a 110 caracteres l'ont fait tomber 9 episodes a cote).
+        private const val WINDOW = 7
+        private const val CANDIDATES_MAX = 30
+        private const val OVERVIEW_MAX = 700
 
         private const val GUESS_SYSTEM =
             "You identify ONE episode of a TV series or anime from a viewer's description (often in French). " +
@@ -75,10 +75,8 @@ class IrisVoiceScene @Inject constructor(private val ask: dagger.Lazy<AskService
             val ordered = videos.filter { (it.season ?: 0) > 0 && it.episode != null }
                 .sortedWith(compareBy({ it.season }, { it.episode }))
             if (ordered.isEmpty()) return emptyList()
-            // Une serie de taille normale part en entier : les sources ne numerotent pas pareil (Hunter x Hunter
-            // 2011 : 136 episodes chez Catalogue FR, 148 chez AIOMetadata, saisons coupees ailleurs), et un
-            // numero devine tombe alors a cote de la fenetre. Les titres et un debut de resume suffisent.
-            if (ordered.size <= ALL_MAX) return ordered
+            // Les sources ne numerotent pas pareil (saisons coupees ou non) : on centre a la fois sur S/E et
+            // sur le numero absolu ; les fenetres qui se recouvrent ne comptent qu'une fois.
             val centers = buildList {
                 if (guess.season != null && guess.episode != null) {
                     ordered.indexOfFirst { it.season == guess.season && it.episode == guess.episode }.takeIf { it >= 0 }?.let(::add)

@@ -33,4 +33,15 @@ class IrisVoiceSceneTest {
         assertTrue(c.any { it.season == 3 && it.episode == 31 })
         assertTrue(c.none { it.season == 0 })
     }
+
+    // Hunter x Hunter 2011 chez Cinemeta/AIOMetadata : 58 + 92 episodes, l'episode 131 est S2E73.
+    @Test fun aboutFifteenAroundTheGuess() {
+        val videos = (1..58).map { ep(1, it) } + (1..92).map { ep(2, it) }
+        val exact = IrisVoiceScene.candidates(videos, IrisVoiceScene.Guess("HxH", 2011, 2, 73, 131))
+        assertTrue(exact.size <= 15)
+        assertTrue(exact.any { it.season == 2 && it.episode == 73 })
+        // Devine 6 episodes trop tot (125) : le bon reste dans la liste.
+        val near = IrisVoiceScene.candidates(videos, IrisVoiceScene.Guess("HxH", 2011, null, null, 125))
+        assertTrue(near.any { it.season == 2 && it.episode == 73 })
+    }
 }
