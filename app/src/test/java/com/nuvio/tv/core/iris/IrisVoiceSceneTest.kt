@@ -12,17 +12,10 @@ import org.junit.Test
 class IrisVoiceSceneTest {
     private fun ep(s: Int, e: Int) = Video(id = "x:$s:$e", title = "E$e", released = null, thumbnail = null, season = s, episode = e, overview = null)
 
-    @Test fun sceneIsRecognised() {
-        val c = IrisVoiceParser.parse("l'épisode où Gon se transforme dans Hunter x Hunter")
-        assertTrue(c is IrisVoiceCommand.Scene)
-        val d = IrisVoiceParser.parse("cherche l'épisode où Gon se transforme dans Hunter x Hunter")
-        assertEquals("l'épisode où Gon se transforme dans Hunter x Hunter", (d as IrisVoiceCommand.Scene).description)
-        assertTrue(IrisVoiceParser.parse("l'épisode gun se transforme dans Hunter x Hunter") is IrisVoiceCommand.Scene)
-        assertTrue(IrisVoiceParser.parse("lance l'épisode 3 de Solo Leveling") !is IrisVoiceCommand.Scene)
-        assertTrue(IrisVoiceParser.parse("le prochain épisode de Jujutsu Kaisen") !is IrisVoiceCommand.Scene)
-        assertTrue(IrisVoiceParser.parse("l'épisode suivant de Naruto") !is IrisVoiceCommand.Scene)
-        assertTrue(IrisVoiceParser.parse("Solo Leveling saison 2 épisode 13") !is IrisVoiceCommand.Scene)
-        assertTrue(IrisVoiceParser.parse("le dernier épisode sorti de One Piece") !is IrisVoiceCommand.Scene)
+    // Le bouton Bleu ne devine plus d'episode : seule la Recherche (bouton dedie) demande a l'IA.
+    @Test fun voiceNeverAsksForAScene() {
+        assertTrue(IrisVoiceParser.parse("l'épisode où Gon se transforme dans Hunter x Hunter") !is IrisVoiceCommand.Scene)
+        assertTrue(IrisVoiceParser.parse("cherche l'épisode où Gon se transforme") !is IrisVoiceCommand.Scene)
     }
 
     @Test fun guessIsRead() {

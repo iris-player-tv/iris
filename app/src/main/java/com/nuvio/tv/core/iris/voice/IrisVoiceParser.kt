@@ -48,8 +48,6 @@ object IrisVoiceParser {
     private val PERSON = Regex("""^(?:cherche[rz]?|trouve[rz]?|montre[rz]?|affiche[rz]?|mets|lance|find|search(?: for)?|show)(?:-moi)?\s+(?:moi\s+)?(?:(?:un|une|des|les|le|la|a|the)\s+)?(?:films?|s[ée]ries?|movies?|shows?)\s+(?:avec|de l'acteur|de l'actrice|with|starring)\s+(.+)$""", I)
     private val SEARCH = Regex("""^(?:(?:re)?cherche[rz]?|trouve[rz]?|search(?: for)?|find)(?:-moi)?\s+(?:moi\s+)?(.+)$""", I)
     private val PLAY = Regex("""^(lance[rz]?|relance[rz]?|joue[rz]?|lis|lire|d[ée]marre[rz]?|met(?:s|tre|tez)?|regarde[rz]?|voir|play|watch|start|put on)(?:-moi)?\s+(?:moi\s+)?(.+)$""", I)
-    /** « l'episode ou… », « l'episode dans lequel… », « l'episode quand… » : une scene a retrouver. */
-    private val SCENE = Regex("""(?:^|\s)(?:l'|le\s+|un\s+|the\s+)?(?:[ée]pisode|episode)\s+(?:o[uù]\s+|dans\s+lequel\s+|quand\s+|lorsque\s+|where\s+|when\s+|avec\s+|qui\s+)?(?!(?:\d|de\s|du\s|des\s|d'|suivant|pr[ée]c[ée]dent|d'apr[èe]s|num[ée]ro|n°|final|finale|pilote|sorti|paru|diffus\p{L}*|que\s|qu'|[àa]\s|of\s|after|next|last|[ivxlc]+\b)\b)\p{L}""", I)
     private val MAYBE_CHANNEL = Regex("""^(?:met|regarde|lance|put|watch)""", I)
 
     private val NUMBERS = listOf(
@@ -82,12 +80,6 @@ object IrisVoiceParser {
         RESUME.find(s)?.let { return clean(it.groupValues[1])?.let { t -> IrisVoiceCommand.Resume(t) } }
         CHANNEL.find(s)?.let { return IrisVoiceCommand.Channel(it.groupValues[1].trim()) }
         ZAP.find(s)?.let { return IrisVoiceCommand.Channel(it.groupValues[1].trim()) }
-        // Une scene, avec ou sans verbe devant (« cherche / lance / mets l'episode ou… »).
-        // « l'episode cinq de la saison deux » reste un numero : seulement sans episode precis ni « prochain ».
-        if (SCENE.containsMatchIn(s) && episodeOf(s).second == IrisVoiceCommand.Episode.Unspecified) {
-            val rest = SEARCH.find(s)?.groupValues?.get(1) ?: PLAY.find(s)?.groupValues?.get(2) ?: s
-            return IrisVoiceCommand.Scene(rest.trim())
-        }
         PERSON.find(s)?.let { return IrisVoiceCommand.Person(it.groupValues[1].trim()) }
         SEARCH.find(s)?.let { return IrisVoiceCommand.Search(it.groupValues[1].trim()) }
         OPEN.find(s)?.let { m ->
