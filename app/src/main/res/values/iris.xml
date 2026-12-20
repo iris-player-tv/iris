@@ -332,6 +332,7 @@
         <item quantity="other">%1$d collections</item>
     </plurals>
     <string name="iris_search_ask_scout">Ask Scout: “%1$s”</string>
+    <string name="iris_search_ask_episode">Find the episode with AI</string>
     <string name="iris_scale_title">Interface size</string>
     <string name="iris_scale_hint">Size of everything in Iris: 100% = the design, lower = more fits on screen</string>
     <string name="iris_prefs_title">My preferences</string>

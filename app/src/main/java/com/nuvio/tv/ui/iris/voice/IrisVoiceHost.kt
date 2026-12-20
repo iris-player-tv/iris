@@ -100,7 +100,7 @@ fun IrisVoiceHost(onGo: (IrisVoiceGo) -> Unit, viewModel: IrisVoiceViewModel = h
     LaunchedEffect(typed) {
         val phrase = typed ?: return@LaunchedEffect
         IrisVoice.typed.value = null
-        viewModel.heard(phrase)
+        viewModel.scene(phrase)
     }
     LaunchedEffect(request) {
         if (request != served) {

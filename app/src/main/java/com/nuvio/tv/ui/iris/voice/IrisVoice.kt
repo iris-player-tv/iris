@@ -41,8 +41,8 @@ object IrisVoice {
     val pendingSearch = MutableStateFlow<String?>(null)
 
     /**
-     * Une phrase TAPEE dans la Recherche qui decrit un episode : le panneau de la commande vocale la traite
-     * comme si on l'avait dite, et montre l'episode trouve avec la meme carte.
+     * Le bouton « Trouver l'episode avec l'IA » de la Recherche : le panneau de la commande vocale cherche
+     * l'episode decrit et le montre avec la meme carte.
      */
     val typed = MutableStateFlow<String?>(null)
 

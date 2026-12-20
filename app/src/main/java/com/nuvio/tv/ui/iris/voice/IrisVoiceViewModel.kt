@@ -71,6 +71,13 @@ class IrisVoiceViewModel @Inject constructor(private val resolver: IrisVoiceReso
         answer(phrase) { resolver.answer(understood) }
     }
 
+    /** Le bouton « Trouver l'episode avec l'IA » de la Recherche : la phrase telle quelle, sans deviner la commande. */
+    fun scene(phrase: String) {
+        val asked = IrisVoiceCommand.Scene(phrase)
+        command = asked
+        answer(phrase) { resolver.answer(asked) }
+    }
+
     /** Un choix dans « Lequel veux-tu ? ». */
     fun pick(phrase: String, title: IrisVoiceTitle) {
         val asked = command

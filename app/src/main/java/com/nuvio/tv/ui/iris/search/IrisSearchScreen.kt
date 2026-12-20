@@ -237,10 +237,6 @@ fun IrisSearchScreen(
                     onSubmit = {
                         viewModel.onEvent(SearchEvent.SubmitSearch)
                         keyboard?.hide()
-                        // « l'episode ou… » : la carte d'episode de la commande vocale, la meme que pour le bouton Bleu.
-                        if (com.nuvio.tv.core.iris.voice.IrisVoiceParser.parse(query) is com.nuvio.tv.core.iris.voice.IrisVoiceCommand.Scene) {
-                            com.nuvio.tv.ui.iris.voice.IrisVoice.typed.value = query
-                        }
                     },
                     onMoveDown = {
                         keyboard?.hide()
@@ -299,7 +295,10 @@ fun IrisSearchScreen(
                         val noResults = shownHits.isEmpty() && shownSagas.isEmpty() && !searching
                         if (askKey && askLineWanted(query, noResults)) {
                             item(key = "__ask__", span = { GridItemSpan(maxLineSpan) }) {
-                                Box(Modifier.padding(vertical = sc.d(4))) {
+                                androidx.compose.foundation.layout.Row(
+                                    Modifier.padding(vertical = sc.d(4)),
+                                    horizontalArrangement = Arrangement.spacedBy(sc.d(12))
+                                ) {
                                     IrisFilterChip(
                                         sc = sc,
                                         label = stringResource(R.string.iris_search_ask_scout, query.trim()),
@@ -307,6 +306,16 @@ fun IrisSearchScreen(
                                         selected = false,
                                         icon = IrisIcons.Sparkles,
                                         onClick = { onAskScout(query.trim()) }
+                                    )
+                                    // L'episode decrit : seulement sur demande (une question a l'IA par appui, pas a
+                                    // chaque recherche). Le resultat s'affiche dans la carte de la commande vocale.
+                                    IrisFilterChip(
+                                        sc = sc,
+                                        label = stringResource(R.string.iris_search_ask_episode),
+                                        count = null,
+                                        selected = false,
+                                        icon = IrisIcons.Sparkles,
+                                        onClick = { com.nuvio.tv.ui.iris.voice.IrisVoice.typed.value = query.trim() }
                                     )
                                 }
                             }
