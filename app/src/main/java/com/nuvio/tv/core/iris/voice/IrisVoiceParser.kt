@@ -83,7 +83,8 @@ object IrisVoiceParser {
         CHANNEL.find(s)?.let { return IrisVoiceCommand.Channel(it.groupValues[1].trim()) }
         ZAP.find(s)?.let { return IrisVoiceCommand.Channel(it.groupValues[1].trim()) }
         // Une scene, avec ou sans verbe devant (« cherche / lance / mets l'episode ou… »).
-        if (SCENE.containsMatchIn(s)) {
+        // « l'episode cinq de la saison deux » reste un numero : seulement sans episode precis ni « prochain ».
+        if (SCENE.containsMatchIn(s) && episodeOf(s).second == IrisVoiceCommand.Episode.Unspecified) {
             val rest = SEARCH.find(s)?.groupValues?.get(1) ?: PLAY.find(s)?.groupValues?.get(2) ?: s
             return IrisVoiceCommand.Scene(rest.trim())
         }
