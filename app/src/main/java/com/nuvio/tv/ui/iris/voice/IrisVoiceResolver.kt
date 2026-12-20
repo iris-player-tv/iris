@@ -91,11 +91,13 @@ class IrisVoiceResolver @Inject constructor(
     private val metaRepository: MetaRepository,
     private val watchProgress: WatchProgressRepository,
     private val watchedItems: WatchedItemsPreferences,
-    private val layout: LayoutPreferenceDataStore
+    private val layout: LayoutPreferenceDataStore,
+    private val scene: IrisVoiceScene
 ) {
     suspend fun answer(command: IrisVoiceCommand): IrisVoiceAnswer = withContext(Dispatchers.Default) {
         when (command) {
             is IrisVoiceCommand.Search -> IrisVoiceAnswer.Search(command.query)
+            is IrisVoiceCommand.Scene -> scene(command.description)
             is IrisVoiceCommand.Person -> person(command.name) ?: IrisVoiceAnswer.Search(command.name)
             is IrisVoiceCommand.Channel -> channel(command.name)?.let { IrisVoiceAnswer.Channel(it) }
                 ?: IrisVoiceAnswer.NotFound(command.name)
@@ -128,6 +130,42 @@ class IrisVoiceResolver @Inject constructor(
      * Catalogue FR (« le film du mec bloque dans une cabine telephonique » -> Phone Game). Avant, le
      * panneau disait « Je n'ai pas trouve ce titre » et il fallait appuyer sur « Ouvrir la recherche ».
      */
+    /**
+     * Un episode decrit (IrisVoiceScene) : l'IA donne la serie et un numero, la fiche donne les vrais episodes
+     * autour, l'IA choisit parmi eux. Au moindre doute, la phrase part dans la Recherche, comme avant.
+     */
+    private suspend fun scene(description: String): IrisVoiceAnswer {
+        val fallback = IrisVoiceAnswer.Search(description)
+        if (!scene.available()) return fallback
+        val guess = withTimeoutOrNull(SCENE_TIMEOUT_MS) { scene.guess(description) } ?: return fallback
+        val found = titles(guess.series, Kind.SERIES)
+        val title = found.firstOrNull { t -> guess.year != null && t.year == guess.year.toString() }
+            ?: found.firstOrNull { it.score >= IrisVoiceMatch.SURE } ?: found.firstOrNull() ?: return fallback
+        val meta = withTimeoutOrNull(META_TIMEOUT_MS) { meta(title) } ?: return fallback
+        val video = withTimeoutOrNull(SCENE_TIMEOUT_MS) { scene.confirm(description, meta.name.ifBlank { title.name }, meta.videos, guess) }
+            ?: return fallback
+        val full = title.copy(
+            name = meta.name.ifBlank { title.name },
+            image = meta.background ?: title.image,
+            logo = meta.logo ?: title.logo
+        )
+        val progress = watchProgress.getAllEpisodeProgress(title.id).first()
+        return IrisVoiceAnswer.Found(
+            IrisVoiceTarget(
+                title = full,
+                videoId = video.id,
+                season = video.season,
+                episode = video.episode,
+                episodeName = video.title.takeIf { it.isNotBlank() },
+                image = video.thumbnail ?: full.image,
+                logo = full.logo,
+                minutes = video.runtime,
+                resume = (if (video.season != null && video.episode != null) progress[video.season to video.episode] else null)
+                    ?.takeIf { it.isInProgress() }
+            )
+        )
+    }
+
     private fun several(titles: List<IrisVoiceTitle>, heard: String): IrisVoiceAnswer =
         if (titles.isEmpty()) IrisVoiceAnswer.Search(heard) else IrisVoiceAnswer.Several(titles.take(MAX_CHOICES))
 
@@ -298,6 +336,8 @@ class IrisVoiceResolver @Inject constructor(
         const val MAX_PER_CATALOG = 20
         const val SEARCH_TIMEOUT_MS = 6_000L
         const val META_TIMEOUT_MS = 8_000L
+        /** Une question a l'IA : Gemini repond en 2 a 6 s ; au-dela, la Recherche. */
+        const val SCENE_TIMEOUT_MS = 20_000L
         const val HISTORY_TIMEOUT_MS = 2_000L
         /** Pas « tv » ni « sport » : les chaines et les matchs passent par le Live. */
         val PLAYABLE_TYPES = setOf("movie", "series", "anime")

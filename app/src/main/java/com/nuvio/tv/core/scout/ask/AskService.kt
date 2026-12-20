@@ -252,6 +252,10 @@ internal class AskEngine(
         return matchSorted(parsed, candidates)
     }
 
+    /** Iris : une question a part (l'episode decrit a la voix). Le texte brut, au format de reponse d'Arc. */
+    suspend fun irisFreeText(config: AskConfig, prompt: AskPrompt): String? =
+        (reply(config, prompt) as? AskReply.Text)?.takeIf { !it.cutOff }?.text
+
     suspend fun checkMood(config: AskConfig, mood: String, candidates: List<AskCandidate>): Set<String>? {
         val text = reply(config, buildMoodPrompt(mood, candidates)) as? AskReply.Text ?: return null
         if (text.cutOff) return null
@@ -409,6 +413,14 @@ class AskService @Inject constructor(
         val config = vault.current().activeConfig ?: return null
         return engine.sortPicks(config, candidates, tasteSources.firstOrNull()?.taste() ?: AskTaste(), answerLanguage())
     }
+
+    /** Iris : la phrase dite et, a la seconde question, les episodes candidats (titres et resumes). Rien d'autre. */
+    suspend fun irisFreeText(system: String, user: String): String? {
+        val config = vault.current().activeConfig ?: return null
+        return engine.irisFreeText(config, AskPrompt(system, user))
+    }
+
+    fun irisHasKey(): Boolean = vault.current().activeConfig != null
 
     /** Only the mood and the title names leave the box. */
     suspend fun checkMood(mood: String, candidates: List<AskCandidate>): Set<String>? {
