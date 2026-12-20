@@ -17,7 +17,7 @@ object IrisSearchPhrase {
 
     private val MARKERS = setOf(
         "film", "films", "serie", "series", "anime", "dessin", "mec", "gars", "type", "meuf", "fille", "femme",
-        "homme", "garcon", "histoire", "qui", "ou", "quand", "lequel", "laquelle", "parle", "raconte"
+        "homme", "garcon", "histoire", "episode", "scene", "qui", "ou", "quand", "lequel", "laquelle", "parle", "raconte"
     )
 
     fun isDescription(query: String): Boolean {

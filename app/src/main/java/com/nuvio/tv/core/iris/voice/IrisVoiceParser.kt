@@ -49,7 +49,7 @@ object IrisVoiceParser {
     private val SEARCH = Regex("""^(?:(?:re)?cherche[rz]?|trouve[rz]?|search(?: for)?|find)(?:-moi)?\s+(?:moi\s+)?(.+)$""", I)
     private val PLAY = Regex("""^(lance[rz]?|relance[rz]?|joue[rz]?|lis|lire|d[ée]marre[rz]?|met(?:s|tre|tez)?|regarde[rz]?|voir|play|watch|start|put on)(?:-moi)?\s+(?:moi\s+)?(.+)$""", I)
     /** « l'episode ou… », « l'episode dans lequel… », « l'episode quand… » : une scene a retrouver. */
-    private val SCENE = Regex("""(?:^|\s)(?:l'|le\s+|un\s+|the\s+)?(?:[ée]pisode|episode)\s+(?:o[uù]|dans\s+lequel|quand|lorsque|where|when|with|avec|qui)\s+""", I)
+    private val SCENE = Regex("""(?:^|\s)(?:l'|le\s+|un\s+|the\s+)?(?:[ée]pisode|episode)\s+(?:o[uù]\s+|dans\s+lequel\s+|quand\s+|lorsque\s+|where\s+|when\s+|avec\s+|qui\s+)?(?!(?:\d|de\s|du\s|des\s|d'|suivant|pr[ée]c[ée]dent|d'apr[èe]s|num[ée]ro|n°|final|finale|pilote|sorti|paru|diffus\p{L}*|que\s|qu'|[àa]\s|of\s|after|next|last|[ivxlc]+\b)\b)\p{L}""", I)
     private val MAYBE_CHANNEL = Regex("""^(?:met|regarde|lance|put|watch)""", I)
 
     private val NUMBERS = listOf(
