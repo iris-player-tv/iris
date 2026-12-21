@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+
 package com.nuvio.tv.ui.iris.live
 
 import android.content.Context
@@ -18,6 +20,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -133,13 +138,23 @@ class IrisLiveViewModel @Inject constructor(
 
     val channelList: StateFlow<List<IrisChannel>> =
         combine(_state.map { it.channels.items }.distinctUntilChanged(), _epg, _diskChannels) { items, epg, disk ->
+            Triple(items, epg, disk)
+        }.mapLatest { (items, epg, disk) ->
             // Tant que la source n'a pas repondu : la liste de la derniere ouverture, tout de suite,
-            // de la memoire si l'appli n'a pas ete quittee, sinon du fichier.
+            // de la memoire si l'appli n'a pas ete quittee, sinon du fichier. Un rangement en cours
+            // s'arrete quand une liste plus recente arrive (mapLatest) : avant, les trois passaient
+            // l'un apres l'autre (fichier, source, guide) et les chaines attendaient le dernier.
+            val job = currentCoroutineContext().job
+            val alive = { job.isActive }
+            val from = android.os.SystemClock.elapsedRealtime()
+            val what = if (items != null) "source" else if (lastChannels.isEmpty() && disk != null) "fichier" else null
             when {
-                items != null -> buildChannels(items, epg).also { lastChannels = it }
+                items != null -> buildChannels(items, epg, alive).also { lastChannels = it }
                 lastChannels.isNotEmpty() -> lastChannels
-                disk != null -> buildChannels(disk, epg)
+                disk != null -> buildChannels(disk, epg, alive)
                 else -> emptyList()
+            }.also { list ->
+                if (what != null) irisTrace("rangement ($what, guide ${if (epg != null) "oui" else "non"}) : ${list.size} chaines en ${android.os.SystemClock.elapsedRealtime() - from} ms")
             }
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.Eagerly, lastChannels)
 

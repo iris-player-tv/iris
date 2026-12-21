@@ -193,13 +193,19 @@ internal fun variantRank(raw: String): Int {
  * quand le NOM y mene (deux noms differents pour la meme chaine). Rangee : la TNT par numero, puis
  * les autres par theme, dans l'ordre de la source.
  */
-internal fun buildChannels(items: List<MetaPreview>, epg: IrisEpgData?): List<IrisChannel> {
+internal fun buildChannels(
+    items: List<MetaPreview>,
+    epg: IrisEpgData?,
+    /** Faux = un rangement plus recent a commence : on arrete celui-ci. */
+    alive: () -> Boolean = { true }
+): List<IrisChannel> {
     // Le rang est calcule UNE fois par flux : dans la comparaison, il l'etait a chaque paire (740 flux,
     // des dizaines de milliers de calculs), et le Live mettait des secondes a montrer ses chaines.
     // Le tri garde l'ordre de la source a rang egal.
     val preferred = items.map { it to variantRank(it.name) }.sortedBy { it.second }.map { it.first }
     val groups = LinkedHashMap<String, Pair<String, MutableList<MetaPreview>>>()
     for (item in preferred) {
+        if (!alive()) throw kotlinx.coroutines.CancellationException("rangement remplace")
         val name = channelBaseName(item.name).ifEmpty { liveName(item.name) }
         val key = channelKey(name)
         if (key.isEmpty()) continue
@@ -257,9 +263,11 @@ data class IrisEventOnAir(val channel: IrisChannel, val programme: IrisProgramme
 
 /** Les mots qui designent l'equipe ; les mots communs a beaucoup de clubs ne comptent que seuls. */
 private fun teamWords(team: String): List<String> {
-    val all = team.split(Regex("[^\\p{L}\\p{N}]+")).map(::epgKey).filter { it.length >= 4 }
+    val all = team.split(NOT_WORD).map(::epgKey).filter { it.length >= 4 }
     return all.filterNot { it in COMMON_TEAM_WORDS }.ifEmpty { all }
 }
+
+private val NOT_WORD = Regex("[^\\p{L}\\p{N}]+")
 
 private val COMMON_TEAM_WORDS = setOf(
     "united", "city", "real", "club", "sporting", "athletic", "atletico", "athletico", "olympique", "saint",

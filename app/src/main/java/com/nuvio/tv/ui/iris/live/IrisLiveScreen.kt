@@ -750,7 +750,10 @@ internal fun liveImage(item: MetaPreview): String? =
 
 /** « 🔴 LIVE: Bhutan vs Bahrain » → « Bhutan vs Bahrain » ; « 📺 Canal+ Sport 360 » → « Canal+ Sport 360 ». */
 internal fun liveName(raw: String): String =
-    raw.replace(Regex("^[^\\p{L}\\p{N}]*(LIVE\\s*:\\s*)?", RegexOption.IGNORE_CASE), "").trim().ifEmpty { raw }
+    raw.replace(LIVE_PREFIX, "").trim().ifEmpty { raw }
+
+/** Compilee une fois : liveName est appelee pour chacune des 740 chaines a chaque rangement. */
+private val LIVE_PREFIX = Regex("^[^\\p{L}\\p{N}]*(LIVE\\s*:\\s*)?", RegexOption.IGNORE_CASE)
 
 private fun parseStart(item: MetaPreview): Date? {
     val raw = item.released ?: return null
