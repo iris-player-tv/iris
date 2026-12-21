@@ -270,6 +270,11 @@ class IrisLiveViewModel @Inject constructor(
         }
         val all = LinkedHashMap<String, MetaPreview>()
         var skip = 0
+        var cut = false
+        // Une liste d'une ouverture precedente est deja la : elle reste a l'ecran jusqu'a la liste
+        // complete, sinon la rangee tomberait a 100 chaines puis regrossirait page apres page.
+        val inMemory = lastChannels.isNotEmpty()
+        fun kept() = inMemory || !_diskChannels.value.isNullOrEmpty()
         for (page in 0 until CHANNEL_PAGES_MAX) {
             val result = runCatching {
                 catalogRepository.getCatalog(
@@ -286,21 +291,21 @@ class IrisLiveViewModel @Inject constructor(
             }.getOrNull()
             val items = (result as? NetworkResult.Success)?.data?.items
             if (items == null) {
-                if (all.isEmpty()) _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList(), failed = true))
+                cut = true
                 break
             }
             irisTrace("page ${page + 1} : ${items.size} chaines")
             val before = all.size
             items.forEach { all.putIfAbsent(it.id, it) }
-            _state.value = _state.value.copy(channels = IrisLiveRow(items = all.values.toList()))
+            if (!kept()) _state.value = _state.value.copy(channels = IrisLiveRow(items = all.values.toList()))
             if (items.size < CHANNEL_PAGE || all.size == before) break
             skip += items.size
         }
-        if (all.isEmpty() && _state.value.channels.items == null) {
-            _state.value = _state.value.copy(channels = IrisLiveRow(items = emptyList()))
-        }
-        irisTrace("chaines de la source : ${all.size}")
-        if (all.isNotEmpty()) withContext(Dispatchers.IO) { IrisChannelsDisk.write(context, all.values.toList()) }
+        irisTrace("chaines de la source : ${all.size}${if (cut) " (coupee)" else ""}")
+        // Source muette ou coupee en route : la liste gardee vaut mieux qu'un morceau, on n'y touche pas.
+        if ((cut || all.isEmpty()) && kept()) return@launch
+        _state.value = _state.value.copy(channels = IrisLiveRow(items = all.values.toList(), failed = cut && all.isEmpty()))
+        if (!cut && all.isNotEmpty()) withContext(Dispatchers.IO) { IrisChannelsDisk.write(context, all.values.toList()) }
         irisTrace("chaines gardees ecrites")
     }
 

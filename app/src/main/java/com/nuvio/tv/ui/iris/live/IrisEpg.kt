@@ -15,7 +15,10 @@ import java.text.Normalizer
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -108,12 +111,20 @@ internal object IrisEpg {
     private const val FILE_AFTER_MS = 7 * 24 * HOUR
     /** Charge en memoire : de quoi remplir le Live et son guide. */
     private const val MEMORY_AFTER_MS = 36 * HOUR
+    /** La fenetre en memoire est refaite depuis le fichier au-dela : il reste toujours 24 h devant soi. */
+    private const val WINDOW_MAX_AGE_MS = 12 * HOUR
     private const val DESCRIPTION_MAX = 420
 
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).build()
     private val mutex = Mutex()
     @Volatile private var memory: IrisEpgData? = null
+    /** Quand la fenetre en memoire a ete decoupee. L'appli reste des jours en veille sur la box. */
+    @Volatile private var memoryAt = 0L
+    /** Le telechargement ne depend pas de l'ecran : quitter le Live ou les Parametres ne l'arrete pas. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    internal fun windowIsGood(cutAt: Long, now: Long): Boolean = now - cutAt in 0 until WINDOW_MAX_AGE_MS
 
     /** Ce que la page Parametres affiche : date du guide, telechargement en cours, echec. */
     data class Status(val fetchedAt: Long? = null, val busy: Boolean = false, val failed: Boolean = false)
@@ -122,12 +133,21 @@ internal object IrisEpg {
 
     /** Ce qu'on a deja, sans reseau : la memoire, sinon le fichier du cache. */
     suspend fun cached(context: Context): IrisEpgData? = withContext(Dispatchers.IO) {
-        (memory ?: runCatching { read(File(context.cacheDir, FILE), System.currentTimeMillis()) }.getOrNull()?.also { memory = it })
+        val now = System.currentTimeMillis()
+        val have = memory
+        (have?.takeIf { windowIsGood(memoryAt, now) }
+            ?: runCatching { read(File(context.cacheDir, FILE), now) }.getOrNull()?.also { memory = it; memoryAt = now }
+            ?: have)
             ?.also { data -> _status.value = _status.value.copy(fetchedAt = data.fetchedAt) }
     }
 
     /** Le guide a jour : retelecharge s'il a plus de 3 jours ou ne couvre plus le lendemain. */
-    suspend fun fresh(context: Context, force: Boolean = false): IrisEpgData? = mutex.withLock {
+    suspend fun fresh(context: Context, force: Boolean = false): IrisEpgData? {
+        val app = context.applicationContext
+        return scope.async { update(app, force) }.await()
+    }
+
+    private suspend fun update(context: Context, force: Boolean): IrisEpgData? = mutex.withLock {
         val have = cached(context)
         val now = System.currentTimeMillis()
         if (!force && have != null && now - have.fetchedAt < MAX_AGE_MS && have.until - now > MIN_AHEAD_MS) return@withLock have
@@ -149,6 +169,7 @@ internal object IrisEpg {
         // En memoire : la fenetre utile seulement (le fichier garde tout).
         val kept = window(fetched, now)
         memory = kept
+        memoryAt = now
         _status.value = Status(fetchedAt = fetched.fetchedAt)
         kept
     }
