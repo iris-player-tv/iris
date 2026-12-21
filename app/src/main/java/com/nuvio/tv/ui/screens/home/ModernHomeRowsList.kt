@@ -229,6 +229,9 @@ internal fun ModernHomeRowsList(
     // The card a vertical move lands on, and why. The remembered card is only used when there is no column to keep.
     fun columnTarget(row: HeroCarouselRow, centerPx: Int?): Pair<Int, String> {
         val last = (row.items.list.size - 1).coerceAtLeast(0)
+        // IRIS : « Continuer a regarder » se reordonne apres chaque visionnage, la colonne gardee y tombe au milieu.
+        // On y arrive toujours sur la premiere carte (demande du proprietaire, 21/12).
+        if (row.key == MODERN_CONTINUE_WATCHING_ROW_KEY) return 0 to "iris-cw-first"
         val state = rowListStatesMap[row.key]
         val cards = state?.layoutInfo?.visibleItemsInfo.orEmpty().map { RowCardSpan(it.index, it.offset, it.size) }
         if (centerPx != null) {
@@ -561,7 +564,7 @@ internal fun ModernHomeRowsList(
                                     var itemTarget = stableItemFocusRequestersByRow[target.key]?.value?.get(saved)
                                     if (itemTarget == null || rowListStatesMap[target.key]?.layoutInfo?.visibleItemsInfo?.none { it.index == saved } == true) {
                                         // Off screen: bring it in under the column rather than to the row's start.
-                                        val start = column?.let { it - (rowCardWidthPx(target) ?: 0) / 2 }?.coerceAtLeast(0) ?: 0
+                                        val start = if (saved == 0) 0 else column?.let { it - (rowCardWidthPx(target) ?: 0) / 2 }?.coerceAtLeast(0) ?: 0
                                         rowListStatesMap[target.key]?.requestScrollToItem(saved, -start)
                                         repeat(2) { withFrameNanos { } }
                                         itemTarget = stableItemFocusRequestersByRow[target.key]?.value?.get(saved)
