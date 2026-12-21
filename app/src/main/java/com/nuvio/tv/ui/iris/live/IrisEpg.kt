@@ -32,8 +32,10 @@ import org.xmlpull.v1.XmlPullParser
  * image de chaque emission.
  *
  * Le fichier compresse pese une dizaine de Mo. Il est lu AU FIL DE L'EAU, sans jamais etre
- * decompresse en entier, et on n'en garde que la fenetre utile (de 2 h avant maintenant a 36 h
- * apres) dans un petit fichier binaire du cache. Au plus un telechargement toutes les 12 heures.
+ * decompresse en entier. Le cache de la box garde tout ce que la source donne (environ 5 jours) et
+ * n'est retelecharge que tous les 3 jours, ou plus tot s'il ne couvre plus le lendemain (decision
+ * du 21/12). En memoire, seule la fenetre utile (2 h avant maintenant, 36 h apres) est chargee.
+ * Parametres > General > Guide des programmes le retelecharge a la demande.
  */
 data class IrisProgramme(
     val start: Long,
@@ -50,7 +52,9 @@ class IrisEpgData(
     /** Identifiant XMLTV -> noms affiches (« TF1 », « beIN SPORTS 1 »). */
     val channels: Map<String, List<String>>,
     /** Identifiant XMLTV -> programmes, tries par heure de debut. */
-    val programmes: Map<String, List<IrisProgramme>>
+    val programmes: Map<String, List<IrisProgramme>>,
+    /** La fin de la derniere emission gardee (dans le fichier, pas seulement en memoire). */
+    val until: Long = programmes.values.maxOfOrNull { list -> list.lastOrNull()?.stop ?: 0L } ?: 0L
 ) {
     /** Cle normalisee (« beinsports1 ») -> identifiant XMLTV, les chaines « .fr » d'abord. */
     val index: Map<String, String> by lazy {
@@ -95,9 +99,15 @@ internal object IrisEpg {
     private const val URL = "https://xmltvfr.fr/xmltv/xmltv_fr.xml.gz"
     private const val FILE = "iris-epg-v1.bin"
     private const val VERSION = 1
-    private const val MAX_AGE_MS = 12 * 60 * 60 * 1000L
-    private const val BEFORE_MS = 2 * 60 * 60 * 1000L
-    private const val AFTER_MS = 36 * 60 * 60 * 1000L
+    private const val HOUR = 60 * 60 * 1000L
+    private const val MAX_AGE_MS = 72 * HOUR
+    /** Moins que ca devant soi : on retelecharge sans attendre les 3 jours. */
+    private const val MIN_AHEAD_MS = 24 * HOUR
+    private const val BEFORE_MS = 2 * HOUR
+    /** Garde dans le fichier : tout ce que la source donne (elle en donne 5 jours). */
+    private const val FILE_AFTER_MS = 7 * 24 * HOUR
+    /** Charge en memoire : de quoi remplir le Live et son guide. */
+    private const val MEMORY_AFTER_MS = 36 * HOUR
     private const val DESCRIPTION_MAX = 420
 
     private val client = OkHttpClient.Builder()
@@ -105,20 +115,30 @@ internal object IrisEpg {
     private val mutex = Mutex()
     @Volatile private var memory: IrisEpgData? = null
 
+    /** Ce que la page Parametres affiche : date du guide, telechargement en cours, echec. */
+    data class Status(val fetchedAt: Long? = null, val busy: Boolean = false, val failed: Boolean = false)
+    private val _status = kotlinx.coroutines.flow.MutableStateFlow(Status())
+    val status: kotlinx.coroutines.flow.StateFlow<Status> = _status
+
     /** Ce qu'on a deja, sans reseau : la memoire, sinon le fichier du cache. */
     suspend fun cached(context: Context): IrisEpgData? = withContext(Dispatchers.IO) {
-        memory ?: runCatching { read(File(context.cacheDir, FILE)) }.getOrNull()?.also { memory = it }
+        (memory ?: runCatching { read(File(context.cacheDir, FILE), System.currentTimeMillis()) }.getOrNull()?.also { memory = it })
+            ?.also { data -> _status.value = _status.value.copy(fetchedAt = data.fetchedAt) }
     }
 
-    /** Le guide a jour : retelecharge s'il a plus de 12 heures, sinon celui qu'on a. */
-    suspend fun fresh(context: Context): IrisEpgData? = mutex.withLock {
+    /** Le guide a jour : retelecharge s'il a plus de 3 jours ou ne couvre plus le lendemain. */
+    suspend fun fresh(context: Context, force: Boolean = false): IrisEpgData? = mutex.withLock {
         val have = cached(context)
         val now = System.currentTimeMillis()
-        if (have != null && now - have.fetchedAt < MAX_AGE_MS) return@withLock have
+        if (!force && have != null && now - have.fetchedAt < MAX_AGE_MS && have.until - now > MIN_AHEAD_MS) return@withLock have
+        _status.value = _status.value.copy(busy = true, failed = false)
         val fetched = withContext(Dispatchers.IO) {
             runCatching { download(now) }.onFailure { Log.w(TAG, "guide indisponible", it) }.getOrNull()
         }
-        if (fetched == null || fetched.programmes.isEmpty()) return@withLock have
+        if (fetched == null || fetched.programmes.isEmpty()) {
+            _status.value = _status.value.copy(busy = false, failed = true)
+            return@withLock have
+        }
         withContext(Dispatchers.IO) {
             runCatching {
                 val tmp = File(context.cacheDir, "$FILE.tmp")
@@ -126,8 +146,19 @@ internal object IrisEpg {
                 tmp.renameTo(File(context.cacheDir, FILE))
             }.onFailure { Log.w(TAG, "cache du guide non ecrit", it) }
         }
-        memory = fetched
-        fetched
+        // En memoire : la fenetre utile seulement (le fichier garde tout).
+        val kept = window(fetched, now)
+        memory = kept
+        _status.value = Status(fetchedAt = fetched.fetchedAt)
+        kept
+    }
+
+    private fun window(data: IrisEpgData, now: Long): IrisEpgData {
+        val from = now - BEFORE_MS
+        val to = now + MEMORY_AFTER_MS
+        val programmes = data.programmes.mapValues { (_, list) -> list.filter { it.stop > from && it.start < to } }
+            .filterValues { it.isNotEmpty() }
+        return IrisEpgData(data.fetchedAt, data.channels, programmes, data.until)
     }
 
     private fun download(now: Long): IrisEpgData? {
@@ -168,7 +199,7 @@ internal object IrisEpg {
     /** Lecture au fil de l'eau : seules les chaines et la fenetre utile sont gardees. */
     internal fun parse(input: InputStream, now: Long): IrisEpgData {
         val from = now - BEFORE_MS
-        val until = now + AFTER_MS
+        val until = now + FILE_AFTER_MS
         val channels = LinkedHashMap<String, MutableList<String>>()
         val programmes = HashMap<String, MutableList<IrisProgramme>>()
         val parser = Xml.newPullParser()
@@ -286,8 +317,11 @@ internal object IrisEpg {
         }
     }
 
-    private fun read(file: File): IrisEpgData? {
+    private fun read(file: File, now: Long): IrisEpgData? {
         if (!file.exists()) return null
+        val from = now - BEFORE_MS
+        val to = now + MEMORY_AFTER_MS
+        var lastStop = 0L
         DataInputStream(BufferedInputStream(FileInputStream(file), 64 * 1024)).use { input ->
             if (input.readInt() != VERSION) return null
             val fetchedAt = input.readLong()
@@ -299,8 +333,10 @@ internal object IrisEpg {
             val programmes = HashMap<String, List<IrisProgramme>>()
             repeat(input.readInt()) {
                 val id = input.readUTF()
-                programmes[id] = List(input.readInt()) {
-                    IrisProgramme(
+                // Tout est lu (le format n'a pas d'index), seule la fenetre utile est gardee.
+                val kept = ArrayList<IrisProgramme>()
+                repeat(input.readInt()) {
+                    val p = IrisProgramme(
                         start = input.readLong(),
                         stop = input.readLong(),
                         title = input.readUTF(),
@@ -309,9 +345,12 @@ internal object IrisEpg {
                         category = input.readText(),
                         image = input.readText()
                     )
+                    if (p.stop > lastStop) lastStop = p.stop
+                    if (p.stop > from && p.start < to) kept += p
                 }
+                if (kept.isNotEmpty()) programmes[id] = kept
             }
-            return IrisEpgData(fetchedAt, channels, programmes)
+            return IrisEpgData(fetchedAt, channels, programmes, lastStop)
         }
     }
 }

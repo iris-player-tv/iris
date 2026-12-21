@@ -199,8 +199,12 @@ class IrisLiveViewModel @Inject constructor(
             _diskChannels.value = disk
         }
         viewModelScope.launch {
-            IrisEpg.cached(context)?.let { _epg.value = it }
-            IrisEpg.fresh(context)?.let { _epg.value = it }
+            val from = android.os.SystemClock.elapsedRealtime()
+            IrisEpg.cached(context)?.let {
+                irisTrace("guide lu : ${it.programmes.size} chaines en ${android.os.SystemClock.elapsedRealtime() - from} ms")
+                _epg.value = it
+            }
+            IrisEpg.fresh(context)?.let { if (it !== _epg.value) { _epg.value = it; irisTrace("guide telecharge") } }
         }
         viewModelScope.launch {
             while (true) {

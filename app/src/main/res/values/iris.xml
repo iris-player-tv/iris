@@ -500,4 +500,9 @@
     <string name="iris_voice_retry">Try again</string>
     <string name="iris_voice_open_search">Open search</string>
     <string name="iris_voice_close">Close</string>
+    <string name="iris_settings_guide_title">TV guide</string>
+    <string name="iris_settings_guide_date">Updated %1$s · OK to update</string>
+    <string name="iris_settings_guide_none">Not downloaded yet · OK to download</string>
+    <string name="iris_settings_guide_busy">Downloading…</string>
+    <string name="iris_settings_guide_failed">Download failed · OK to try again</string>
 </resources>

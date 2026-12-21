@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -478,7 +479,31 @@ fun IrisSettingsPage(
             handFocus(PaneTarget.Tonight, true)
         }
     )
-    val generalRows = listOf(tonightRow) + GeneralPages.filter { it in visible }.map { category ->
+    // Le guide des programmes du Live : sa date, et OK pour le retelecharger (decision du 21/12).
+    val guideContext = androidx.compose.ui.platform.LocalContext.current
+    val guideScope = androidx.compose.runtime.rememberCoroutineScope()
+    val guideFocus = remember { FocusRequester() }
+    val guideStatus by com.nuvio.tv.ui.iris.live.IrisEpg.status.collectAsState()
+    LaunchedEffect(Unit) { com.nuvio.tv.ui.iris.live.IrisEpg.cached(guideContext) }
+    val guideDate = guideStatus.fetchedAt?.let {
+        java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault())
+            .format(java.time.format.DateTimeFormatter.ofPattern("d MMMM, HH:mm", java.util.Locale.getDefault()))
+    }
+    val guideRow = IrisGeneralRow(
+        icon = IrisIcons.Live,
+        title = stringResource(R.string.iris_settings_guide_title),
+        subtitle = when {
+            guideStatus.busy -> stringResource(R.string.iris_settings_guide_busy)
+            guideStatus.failed -> stringResource(R.string.iris_settings_guide_failed)
+            guideDate != null -> stringResource(R.string.iris_settings_guide_date, guideDate)
+            else -> stringResource(R.string.iris_settings_guide_none)
+        },
+        focus = guideFocus,
+        onClick = {
+            if (!guideStatus.busy) guideScope.launch { com.nuvio.tv.ui.iris.live.IrisEpg.fresh(guideContext, force = true) }
+        }
+    )
+    val generalRows = listOf(tonightRow, guideRow) + GeneralPages.filter { it in visible }.map { category ->
         IrisGeneralRow(
             icon = when (category) {
                 SettingsCategory.SEARCH -> IrisIcons.Search

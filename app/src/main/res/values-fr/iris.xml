@@ -500,4 +500,9 @@
     <string name="iris_voice_retry">Réessayer</string>
     <string name="iris_voice_open_search">Ouvrir la recherche</string>
     <string name="iris_voice_close">Fermer</string>
+    <string name="iris_settings_guide_title">Guide des programmes</string>
+    <string name="iris_settings_guide_date">Mis à jour le %1$s · OK pour le mettre à jour</string>
+    <string name="iris_settings_guide_none">Pas encore téléchargé · OK pour le télécharger</string>
+    <string name="iris_settings_guide_busy">Téléchargement en cours…</string>
+    <string name="iris_settings_guide_failed">Échec du téléchargement · OK pour réessayer</string>
 </resources>
